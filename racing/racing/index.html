@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>لعبة سباق سيارات</title>
+<style>
+body{margin:0;background:#fdfcfa;color:#4a3333;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;text-align:center;padding:16px}
+h1{font-size:26px;margin:8px 0}
+p.i{color:#6b5b5b;margin:4px 0 14px}
+.w{display:flex;flex-direction:column;align-items:center;gap:12px}
+.s{display:flex;justify-content:space-between;width:min(100%,300px);font-weight:600}
+.st{position:relative;width:min(100%,300px);touch-action:none;user-select:none}
+canvas{display:block;width:100%;height:auto;border-radius:12px}
+.o{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(0,0,0,.6);color:#fff;border-radius:12px;font-size:22px}
+button{font:inherit;border:1px solid #ddd;background:#fff;border-radius:8px;min-height:52px;padding:0 20px;touch-action:manipulation}
+.o button{width:140px}
+.pad{display:flex;gap:12px;width:min(100%,300px);direction:ltr}
+.pad button{flex:1}
+.sign{font-family:"Brush Script MT","Segoe Script",cursive;font-size:26px;margin:16px 0 4px;direction:ltr}
+.f{color:#8a7b7b;font-size:14px}
+</style>
+</head>
+<body>
+<h1>لعبة سباق سيارات</h1>
+<p class="i">تفادى العربيات. كل عربية تعدّيها بـ 10 نقاط والسرعة بتزيد.</p>
+<div class="w">
+<div class="s"><span>النقاط: <b id="sc">0</b></span><span>أفضل نتيجة: <b id="bs">0</b></span></div>
+<div class="st" id="st"><canvas id="c" width="300" height="480"></canvas>
+<div class="o" id="ov" dir="ltr"><strong id="msg">سباق السيارات</strong><button id="go" type="button">ابدأ</button></div></div>
+<div class="pad"><button id="l" type="button">◀ شمال</button><button id="r" type="button">يمين ▶</button></div>
+<p class="f">على الموبايل: اضغط على النص الشمال أو اليمين من الشاشة، أو استخدم الزرارين. على الكمبيوتر: الأسهم.</p>
+</div>
+<p class="sign">Eng Mostafa Ghanem</p>
+<p class="f">نسخة تجريبية بسيطة.</p>
+<script>
+const W=300,H=480,LANES=3,LW=W/LANES,CW=44,CH=74;
+const COLORS=['#e4572e','#3a86ff','#f4b400','#8e44ad','#2a9d8f'];
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const s={lane:1,x:LW*1.5,enemies:[],score:0,speed:3,offset:0,spawn:0,over:false,running:false};
+let best=0;
+const $=id=>document.getElementById(id);
+function car(x,y,col){ctx.fillStyle=col;ctx.fillRect(x-CW/2,y,CW,CH);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x-CW/2+6,y+16,CW-12,14);ctx.fillRect(x-CW/2+6,y+48,CW-12,10);ctx.fillStyle='#111';[8,50].forEach(d=>{ctx.fillRect(x-CW/2-4,y+d,4,16);ctx.fillRect(x+CW/2,y+d,4,16)})}
+function move(d){if(s.over||!s.running)return;s.lane=Math.max(0,Math.min(LANES-1,s.lane+d))}
+function start(){Object.assign(s,{lane:1,x:LW*1.5,enemies:[],score:0,speed:3,offset:0,spawn:0,over:false,running:true});$('sc').textContent=0;$('ov').style.display='none'}
+function end(){s.running=false;s.over=true;best=Math.max(best,s.score);$('bs').textContent=best;$('msg').textContent='خسرت! نقاطك '+s.score;$('go').textContent='العب تاني';$('ov').style.display='flex'}
+$('go').onclick=start;
+$('l').onpointerdown=e=>{e.preventDefault();move(-1)};
+$('r').onpointerdown=e=>{e.preventDefault();move(1)};
+$('st').onpointerdown=e=>{if(e.target.id==='go')return;const r=$('st').getBoundingClientRect();move(e.clientX-r.left<r.width/2?-1:1)};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key==='Enter'&&!s.running)start()});
+function loop(){
+if(s.running){
+s.x+=(s.lane*LW+LW/2-s.x)*.25;s.offset=(s.offset+s.speed)%40;s.spawn-=s.speed;
+if(s.spawn<=0){s.enemies.push({lane:Math.floor(Math.random()*LANES),y:-CH,color:COLORS[Math.floor(Math.random()*COLORS.length)],speed:s.speed*(.5+Math.random()*.3)});s.spawn=Math.max(130,260-s.score*.4)}
+for(const e of s.enemies)e.y+=s.speed-e.speed*.3+1;
+const b=s.enemies.length;s.enemies=s.enemies.filter(e=>e.y<H);s.score+=(b-s.enemies.length)*10;s.speed=Math.min(9,3+s.score/120);
+$('sc').textContent=s.score;
+const py=H-CH-20;
+for(const e of s.enemies){const ex=e.lane*LW+LW/2;if(Math.abs(ex-s.x)<CW-6&&e.y+CH-6>py&&e.y+6<py+CH){end();break}}
+}
+ctx.fillStyle='#3d3d44';ctx.fillRect(0,0,W,H);ctx.fillStyle='#2e8b57';ctx.fillRect(0,0,6,H);ctx.fillRect(W-6,0,6,H);
+ctx.fillStyle='#fff';for(let l=1;l<LANES;l++)for(let y=-40+s.offset;y<H;y+=40)ctx.fillRect(l*LW-2,y,4,22);
+for(const e of s.enemies)car(e.lane*LW+LW/2,e.y,e.color);
+car(s.x,H-CH-20,'#d90429');
+requestAnimationFrame(loop)}
+loop();
+</script>
+</body>
+</html>
