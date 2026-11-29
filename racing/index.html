@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>لعبة سباق سيارات</title>
 <style>
@@ -34,13 +35,13 @@ button{font:inherit;border:1px solid #ddd;background:#fff;border-radius:8px;min-
 <p class="sign">Eng Mostafa Ghanem</p>
 <p class="f">نسخة تجريبية بسيطة.</p>
 <script>
-const W=300,H=480,LANES=3,LW=W/LANES,CW=44,CH=74;
+const W=300,H=480,LANES=3,LW=W/LANES,CW=54,CH=74;
 const COLORS=['#e4572e','#3a86ff','#f4b400','#8e44ad','#2a9d8f'];
 const c=document.getElementById('c'),ctx=c.getContext('2d');
 const s={lane:1,x:LW*1.5,enemies:[],score:0,speed:3,offset:0,spawn:0,over:false,running:false};
 let best=0;
 const $=id=>document.getElementById(id);
-function car(x,y,col,name){ctx.fillStyle=col;ctx.fillRect(x-CW/2,y,CW,CH);if(!name){ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x-CW/2+6,y+16,CW-12,14);ctx.fillRect(x-CW/2+6,y+48,CW-12,10)}ctx.fillStyle='#111';[8,50].forEach(d=>{ctx.fillRect(x-CW/2-4,y+d,4,16);ctx.fillRect(x+CW/2,y+d,4,16)});if(name){ctx.save();ctx.translate(x,y+CH/2+2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.font='bold 13px Tahoma,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(name,0,0);ctx.restore()}}
+function car(x,y,col,name){ctx.fillStyle=col;ctx.fillRect(x-CW/2,y,CW,CH);if(!name){ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x-CW/2+6,y+16,CW-12,14);ctx.fillRect(x-CW/2+6,y+48,CW-12,10)}ctx.fillStyle='#111';[8,50].forEach(d=>{ctx.fillRect(x-CW/2-4,y+d,4,16);ctx.fillRect(x+CW/2,y+d,4,16)});if(name){ctx.fillStyle='#fff';ctx.fillRect(x-CW/2+4,y+20,CW-8,36);ctx.fillStyle='#d90429';ctx.font='bold 12px Tahoma,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText('مصطفى',x,y+32);ctx.fillText('وزينب',x,y+46)}}
 function move(d){if(s.over||!s.running)return;s.lane=Math.max(0,Math.min(LANES-1,s.lane+d))}
 function start(){Object.assign(s,{lane:1,x:LW*1.5,enemies:[],score:0,speed:3,offset:0,spawn:0,over:false,running:true});$('sc').textContent=0;$('ov').style.display='none'}
 function end(){s.running=false;s.over=true;best=Math.max(best,s.score);$('bs').textContent=best;$('msg').textContent='خسرت! نقاطك '+s.score;$('go').textContent='العب تاني';$('ov').style.display='flex'}
