@@ -40,7 +40,7 @@ const c=document.getElementById('c'),ctx=c.getContext('2d');
 const s={lane:1,x:LW*1.5,enemies:[],score:0,speed:3,offset:0,spawn:0,over:false,running:false};
 let best=0;
 const $=id=>document.getElementById(id);
-function car(x,y,col){ctx.fillStyle=col;ctx.fillRect(x-CW/2,y,CW,CH);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x-CW/2+6,y+16,CW-12,14);ctx.fillRect(x-CW/2+6,y+48,CW-12,10);ctx.fillStyle='#111';[8,50].forEach(d=>{ctx.fillRect(x-CW/2-4,y+d,4,16);ctx.fillRect(x+CW/2,y+d,4,16)})}
+function car(x,y,col,name){ctx.fillStyle=col;ctx.fillRect(x-CW/2,y,CW,CH);if(!name){ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x-CW/2+6,y+16,CW-12,14);ctx.fillRect(x-CW/2+6,y+48,CW-12,10)}ctx.fillStyle='#111';[8,50].forEach(d=>{ctx.fillRect(x-CW/2-4,y+d,4,16);ctx.fillRect(x+CW/2,y+d,4,16)});if(name){ctx.save();ctx.translate(x,y+CH/2+2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#fff';ctx.font='bold 13px Tahoma,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(name,0,0);ctx.restore()}}
 function move(d){if(s.over||!s.running)return;s.lane=Math.max(0,Math.min(LANES-1,s.lane+d))}
 function start(){Object.assign(s,{lane:1,x:LW*1.5,enemies:[],score:0,speed:3,offset:0,spawn:0,over:false,running:true});$('sc').textContent=0;$('ov').style.display='none'}
 function end(){s.running=false;s.over=true;best=Math.max(best,s.score);$('bs').textContent=best;$('msg').textContent='خسرت! نقاطك '+s.score;$('go').textContent='العب تاني';$('ov').style.display='flex'}
@@ -62,7 +62,7 @@ for(const e of s.enemies){const ex=e.lane*LW+LW/2;if(Math.abs(ex-s.x)<CW-6&&e.y+
 ctx.fillStyle='#3d3d44';ctx.fillRect(0,0,W,H);ctx.fillStyle='#2e8b57';ctx.fillRect(0,0,6,H);ctx.fillRect(W-6,0,6,H);
 ctx.fillStyle='#fff';for(let l=1;l<LANES;l++)for(let y=-40+s.offset;y<H;y+=40)ctx.fillRect(l*LW-2,y,4,22);
 for(const e of s.enemies)car(e.lane*LW+LW/2,e.y,e.color);
-car(s.x,H-CH-20,'#d90429');
+car(s.x,H-CH-20,'#d90429','مصطفى وزينب');
 requestAnimationFrame(loop)}
 loop();
 </script>
