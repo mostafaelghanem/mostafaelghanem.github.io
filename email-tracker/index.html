@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متابعة الإيميلات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fdfbf9;color:#251f21;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px}
+.wrap{width:100%;max-width:720px}
+h1{font-size:26px;margin:0 0 6px;text-align:center}
+p.sub{color:#6b6064;margin:0 0 6px;text-align:center}
+a.home{display:block;text-align:center;color:#2f7f6f;font-size:14px;margin-bottom:20px}
+.note{background:#fff8ec;border:1px solid #f0e2c0;border-radius:12px;padding:12px 16px;font-size:13.5px;color:#7a6435;margin-bottom:18px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.stat{flex:1;min-width:96px;background:#fff;border:1px solid #e3dcd8;border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;transition:.15s}
+.stat:hover{border-color:#2f7f6f;transform:translateY(-2px)}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12.5px;color:#6b6064}
+.stat.hot{border-color:#d97706;background:#fffaf0}
+form{background:#fff;border:1px solid #e3dcd8;border-radius:14px;padding:18px;margin-bottom:18px}
+form h2{margin:0 0 12px;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:#6b6064;margin-bottom:2px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #d9d2ce;border-radius:9px;font:inherit;font-size:14.5px;background:#fff;color:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #2f7f6f55;border-color:#2f7f6f}
+textarea{resize:vertical;min-height:56px}
+.hint{font-size:12px;color:#6b6064;margin-top:2px}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid transparent;padding:10px 18px;font-size:15px}
+button.primary{background:#2f7f6f;color:#fff;flex:1}
+button.primary:hover{background:#266a5c}
+button.ghost{background:#fff;border-color:#d9d2ce;color:#251f21}
+button.ghost:hover{border-color:#2f7f6f}
+.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:2;min-width:140px}
+.toolbar select{flex:1;min-width:120px}
+.tools{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tools button{font-size:13.5px;padding:7px 12px}
+.entry{background:#fff;border:1px solid #e3dcd8;border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.entry.overdue{border-color:#d97706;background:#fffaf0}
+.entry .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.entry b.co{font-size:16.5px}
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;white-space:nowrap}
+.b-sent{background:#2563eb}.b-replied{background:#2f7f6f}.b-interview{background:#7c5cd6}.b-rejected{background:#c0392b}.b-follow{background:#d97706}
+.meta{font-size:13.5px;color:#6b6064;margin-top:4px}
+.follow{font-size:13px;margin-top:4px;font-weight:600}
+.follow.late{color:#b45309}
+.follow.soon{color:#2f7f6f}
+.notes{font-size:13.5px;margin-top:6px;white-space:pre-wrap}
+.acts{margin-top:8px;display:flex;gap:14px}
+.acts button{background:none;border:none;padding:0;font-size:13.5px;color:#2f7f6f;text-decoration:underline}
+.acts button.del{color:#c0392b}
+.empty{text-align:center;color:#6b6064;padding:30px 10px;font-size:14.5px}
+footer{margin-top:auto;padding-top:34px;color:#6b6064;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>متابعة الإيميلات</h1>
+<p class="sub">سجّل كل إيميل بتبعته وتابع مين رد ومين محتاج متابعة</p>
+<a class="home" href="/">← كل التطبيقات</a>
+
+<div class="note">
+كل البيانات بتتحفظ في المتصفح على جهازك بس، ومفيش أي حاجة بتتبعت لأي سيرفر.
+الصفحة بتنضّم وبتفتّكرك بالمتابعة بس — مش بتبعت إيميلات ولا بتتحقق من فتحها.
+بيانات كل جهاز لوحدها: عشان تنقل من الموبايل للابتوب استخدم "تصدير نسخة احتياطية" و"استيراد نسخة".
+لو مسحت بيانات المتصفح السجل هيتمسح، فحمّل نسخة احتياطية كل شوية.
+</div>
+
+<div class="stats" id="stats"></div>
+
+<form id="f" autocomplete="off">
+<h2 id="formTitle">إضافة إيميل</h2>
+<div class="grid">
+<div><label for="company">الجهة / الشركة *</label><input id="company" required placeholder="مثال: الشركة القابضة لكهرباء مصر"></div>
+<div><label for="address">الإيميل اللي بعتت عليه</label><input id="address" dir="ltr" placeholder="hr@example.com"></div>
+<div><label for="subject">الموضوع / الوظيفة</label><input id="subject" placeholder="مثال: التقديم على وظيفة مهندس كهرباء"></div>
+<div><label for="sentDate">تاريخ الإرسال *</label><input id="sentDate" type="date" required></div>
+<div><label for="status">الحالة</label><select id="status">
+<option value="sent">تم الإرسال</option>
+<option value="replied">فيه رد</option>
+<option value="interview">مقابلة</option>
+<option value="rejected">مرفوض</option>
+</select></div>
+<div><label for="followUp">تاريخ المتابعة</label><input id="followUp" type="date">
+<div class="hint">افتراضي بعد ٧ أيام من الإرسال — هنعلّم عليه لما ييجي ميعاده</div></div>
+</div>
+<div style="margin-top:10px"><label for="notes">ملاحظات</label><textarea id="notes" placeholder="أي تفاصيل: اسم الشخص، الرقم المرجعي، رد مختصر..."></textarea></div>
+<div class="btns">
+<button type="submit" class="primary" id="saveBtn">أضف الإيميل</button>
+<button type="button" class="ghost" id="cancelBtn" style="display:none">إلغاء التعديل</button>
+</div>
+</form>
+
+<div class="toolbar">
+<input id="q" placeholder="دوّر بالشركة أو الموضوع أو الإيميل...">
+<select id="fStatus">
+<option value="all">كل الحالات</option>
+<option value="follow">محتاج متابعة</option>
+<option value="sent">تم الإرسال</option>
+<option value="replied">فيه رد</option>
+<option value="interview">مقابلة</option>
+<option value="rejected">مرفوض</option>
+</select>
+</div>
+
+<div class="tools">
+<button class="ghost" id="csvBtn">تصدير Excel/CSV</button>
+<button class="ghost" id="jsonBtn">تصدير نسخة احتياطية</button>
+<button class="ghost" id="importBtn">استيراد نسخة</button>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+</div>
+
+<section id="list"></section>
+<footer>Eng Mostafa Ghanem</footer>
+</div>
+
+<script>
+"use strict";
+const KEY="emailTrackerEntries.v1";
+const STATUSES={sent:"تم الإرسال",replied:"فيه رد",interview:"مقابلة",rejected:"مرفوض"};
+const $=id=>document.getElementById(id);
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){entries=[]}
+let editId=null, followTouched=false;
+
+function save(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmt(s){if(!s)return"—";try{return new Date(s+"T12:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})}catch(e){return s}}
+function dayWord(n){if(n===1)return"يوم واحد";if(n===2)return"يومين";if(n>=3&&n<=10)return n+" أيام";return n+" يوم"}
+function daysDiff(a,b){return Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/86400000)}
+function needsFollow(e){return e.status==="sent"&&e.followUp&&e.followUp<=todayStr()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function followLine(e){
+  if(!e.followUp||e.status!=="sent")return"";
+  const d=daysDiff(e.followUp,todayStr());
+  if(d<0)return'<div class="follow late">فات ميعاد المتابعة من '+dayWord(-d)+'</div>';
+  if(d===0)return'<div class="follow late">ميعاد المتابعة النهارده</div>';
+  return'<div class="follow soon">المتابعة بعد '+dayWord(d)+' ('+fmt(e.followUp)+')</div>';
+}
+
+function renderStats(){
+  const t=entries.length,f=entries.filter(needsFollow).length,r=entries.filter(e=>e.status==="replied").length,i=entries.filter(e=>e.status==="interview").length,x=entries.filter(e=>e.status==="rejected").length;
+  const card=(n,l,k,hot)=>'<div class="stat'+(hot&&n>0?" hot":"")+'" data-k="'+k+'"><b>'+n+'</b><span>'+l+'</span></div>';
+  $("stats").innerHTML=card(t,"الكل","all")+card(f,"محتاج متابعة","follow",true)+card(r,"فيه رد","replied")+card(i,"مقابلات","interview")+card(x,"مرفوض","rejected");
+  document.querySelectorAll(".stat").forEach(s=>s.onclick=()=>{$("fStatus").value=s.dataset.k;render()});
+}
+
+function sortedFiltered(){
+  const q=$("q").value.trim().toLowerCase(),fs=$("fStatus").value;
+  return entries.filter(e=>{
+    if(fs==="follow"&&!needsFollow(e))return false;
+    if(fs!=="all"&&fs!=="follow"&&e.status!==fs)return false;
+    if(q&&![e.company,e.address,e.subject,e.notes].join(" ").toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>{
+    const fa=needsFollow(a)?0:1,fb=needsFollow(b)?0:1;
+    if(fa!==fb)return fa-fb;
+    const da=a.followUp||"9999",db=b.followUp||"9999";
+    if(da!==db)return da<db?-1:1;
+    return (b.sentDate||"")<(a.sentDate||"")?-1:1;
+  });
+}
+
+function render(){
+  renderStats();
+  const list=sortedFiltered();
+  if(!list.length){$("list").innerHTML='<div class="empty">'+(entries.length?"مفيش نتايج مطابقة للبحث":"لسه مفيش إيميلات مسجّلة — ضيف أول إيميل من الفورم فوق")+"</div>";return}
+  $("list").innerHTML=list.map(e=>
+    '<div class="entry'+(needsFollow(e)?" overdue":"")+'">'+
+    '<div class="top"><b class="co">'+esc(e.company)+'</b><span><span class="badge b-'+e.status+'">'+STATUSES[e.status]+'</span>'+(needsFollow(e)?' <span class="badge b-follow">محتاج متابعة</span>':"")+"</span></div>"+
+    (e.subject?'<div class="meta">'+esc(e.subject)+"</div>":"")+
+    '<div class="meta">اتبعت: '+fmt(e.sentDate)+(e.address?' · إلى <span dir="ltr">'+esc(e.address)+"</span>":"")+"</div>"+
+    followLine(e)+
+    (e.notes?'<div class="notes">'+esc(e.notes)+"</div>":"")+
+    '<div class="acts"><button data-act="edit" data-id="'+e.id+'">تعديل</button><button class="del" data-act="del" data-id="'+e.id+'">مسح</button></div></div>'
+  ).join("");
+  $("list").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    if(b.dataset.act==="del")delEntry(b.dataset.id);else editEntry(b.dataset.id);
+  });
+}
+
+function clearForm(){$("f").reset();$("sentDate").value=todayStr();$("followUp").value=addDays(todayStr(),7);editId=null;followTouched=false;$("formTitle").textContent="إضافة إيميل";$("saveBtn").textContent="أضف الإيميل";$("cancelBtn").style.display="none"}
+
+$("sentDate").addEventListener("change",()=>{if(!followTouched&&$("sentDate").value)$("followUp").value=addDays($("sentDate").value,7)});
+$("followUp").addEventListener("input",()=>{followTouched=true});
+
+$("f").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const e={company:$("company").value.trim(),address:$("address").value.trim(),subject:$("subject").value.trim(),sentDate:$("sentDate").value,status:$("status").value,followUp:$("followUp").value,notes:$("notes").value.trim()};
+  if(!e.company||!e.sentDate)return;
+  if(editId){const i=entries.findIndex(x=>x.id===editId);if(i>-1)entries[i]=Object.assign({},entries[i],e)}
+  else{e.id=uid();entries.unshift(e)}
+  save();clearForm();render();
+});
+
+$("cancelBtn").onclick=clearForm;
+
+function editEntry(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  editId=id;$("company").value=e.company||"";$("address").value=e.address||"";$("subject").value=e.subject||"";$("sentDate").value=e.sentDate||"";$("status").value=e.status||"sent";$("followUp").value=e.followUp||"";$("notes").value=e.notes||"";
+  followTouched=true;$("formTitle").textContent="تعديل إيميل";$("saveBtn").textContent="حفظ التعديل";$("cancelBtn").style.display="inline-block";
+  window.scrollTo({top:0,behavior:"smooth"});$("company").focus();
+}
+
+function delEntry(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  if(!confirm('مسح "'+e.company+'" من السجل؟'))return;
+  entries=entries.filter(x=>x.id!==id);save();render();
+  if(editId===id)clearForm();
+}
+
+$("q").addEventListener("input",render);
+$("fStatus").addEventListener("change",render);
+
+function download(name,content,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+$("csvBtn").onclick=()=>{
+  if(!entries.length){alert("مفيش إيميلات مسجّلة لسه");return}
+  const cols=["الشركة","الإيميل","الموضوع","تاريخ الإرسال","الحالة","تاريخ المتابعة","ملاحظات"];
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const rows=entries.map(e=>[e.company,e.address,e.subject,e.sentDate,STATUSES[e.status]||e.status,e.followUp,e.notes].map(q).join(","));
+  download("emails-"+todayStr()+".csv","\uFEFF"+cols.map(q).join(",")+"\n"+rows.join("\n"),"text/csv;charset=utf-8");
+};
+
+$("jsonBtn").onclick=()=>{
+  if(!entries.length){alert("مفيش إيميلات مسجّلة لسه");return}
+  download("email-tracker-backup-"+todayStr()+".json",JSON.stringify(entries,null,2),"application/json");
+};
+
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const arr=JSON.parse(r.result);
+      if(!Array.isArray(arr))throw 0;
+      let n=0;
+      arr.forEach(o=>{
+        if(o&&typeof o==="object"&&o.company){
+          entries.unshift({id:uid(),company:String(o.company),address:String(o.address||""),subject:String(o.subject||""),sentDate:o.sentDate||todayStr(),status:STATUSES[o.status]?o.status:"sent",followUp:o.followUp||"",notes:String(o.notes||"")});n++;
+        }
+      });
+      save();render();alert("اتستورد "+n+" إيميل");
+    }catch(e){alert("الملف مش صالح — اختار ملف النسخة الاحتياطية اللي نزّلته من الصفحة")}
+    $("importFile").value="";
+  };
+  r.readAsText(f);
+});
+
+clearForm();render();
+</script>
+</body>
+</html>
