@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وظايف في محافظتك</title>
+<meta name="description" content="اكتب اسم المحافظة وافتح بحث الوظايف جاهز على وِزّف وفرصنا وIndeed وLinkedIn وبيت">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fdfbf9;color:#251f21;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 18px 24px}
+.wrap{width:100%;max-width:520px}
+h1{font-size:26px;margin:0 0 6px;text-align:center}
+p.sub{color:#6b6064;margin:0 0 26px;text-align:center;font-size:15px}
+.panel{background:#fff;border:1px solid #e3dcd8;border-radius:16px;padding:18px 18px 14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 6px;color:#3c3336}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #d9d1cc;border-radius:10px;background:#fdfbf9;color:#251f21}
+input:focus{outline:2px solid #2f7f6f;outline-offset:1px;border-color:#2f7f6f}
+.field{margin-bottom:14px}
+.hint{font-size:12.5px;color:#8a7f83;margin-top:6px}
+#sug{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#sug li{background:#eef6f3;border:1px solid #cfe4dd;color:#1f5f53;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+#sug li:hover{background:#dcefe8}
+#out{margin-top:22px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid #e3dcd8;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.card b{font-size:17px}
+.tag{font-size:11.5px;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tag.kw{background:#eef6f3;color:#1f5f53;border:1px solid #cfe4dd}
+.tag.all{background:#fdf1e6;color:#8a4f14;border:1px solid #f0d7bb}
+.card p{margin:0 0 10px;font-size:13.5px;color:#6b6064}
+.url{font-size:12px;color:#8a7f83;word-break:break-all;background:#faf7f5;border-radius:8px;padding:7px 9px;margin-bottom:10px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+a.go{flex:1;min-width:150px;text-align:center;background:#2f7f6f;color:#fff;text-decoration:none;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600}
+a.go:hover{background:#26685b}
+button.cp{background:#fff;border:1px solid #d9d1cc;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;color:#3c3336;cursor:pointer}
+button.cp:hover{border-color:#2f7f6f;color:#1f5f53}
+.note{background:#fff;border:1px dashed #d9d1cc;border-radius:14px;padding:14px 16px;margin-top:22px;font-size:13.5px;color:#5c5256}
+.note b{color:#3c3336}
+.empty{color:#6b6064;font-size:14px;text-align:center;padding:14px 0}
+footer{margin-top:auto;padding-top:34px;color:#6b6064;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>وظايف في محافظتك</h1>
+<p class="sub">اكتب اسم المحافظة بالعربي أو الإنجليزي، والصفحة تجهّزلك بحث جاهز على كل موقع بضغطة.</p>
+
+<div class="panel">
+  <div class="field">
+    <label for="gov">المحافظة</label>
+    <input id="gov" type="text" placeholder="مثال: أسيوط / Assiut" autocomplete="off" inputmode="search">
+    <div class="hint">مش لازم تكتب الاسم مظبوط، بتقبل أخطاء الكتابة.</div>
+    <ul id="sug"></ul>
+  </div>
+  <div class="field" style="margin-bottom:4px">
+    <label for="kw">التخصص / اسم الوظيفة</label>
+    <input id="kw" type="text" value="مهندس كهرباء" autocomplete="off">
+    <div class="hint">تقدر تغيّرها لأي وظيفة، عربي أو إنجليزي (مثال: electrical engineer).</div>
+  </div>
+</div>
+
+<div id="out"></div>
+
+<div class="note">
+  <b>الصفحة دي بتجهّز لينك بحث بس.</b> مش بتجمع وظايف ولا بتعرض إعلانات، ومفيش أي بيانات بتتخزن أو بتتبعت لأي مكان. أول ما تدوس على أي موقع هو اللي بيفتح ويجيب النتايج بنفسه، وعدد الوظايف بيتغير كل يوم.
+</div>
+
+<footer>Eng Mostafa Ghanem</footer>
+</div>
+
+<script>
+var G=[
+ {ar:"القاهرة",al:["القاهره","cairo"],en:"Cairo",wz:"Cairo",fs:"القاهرة",b:"cairo"},
+ {ar:"الجيزة",al:["الجيزه","giza","gizah"],en:"Giza",wz:"Giza",fs:"الجيزة",b:"giza"},
+ {ar:"الإسكندرية",al:["الاسكندريه","اسكندرية","اسكندريه","alexandria","alex"],en:"Alexandria",wz:"Alexandria",fs:"الاسكندرية",b:"alexandria"},
+ {ar:"الدقهلية",al:["الدقهليه","dakahlia","daqahliya","mansoura","المنصورة"],en:"Dakahlia",wz:"Dakahlia",fs:"الدقهلية",b:"dakahlia"},
+ {ar:"الشرقية",al:["الشرقيه","sharqia","sharkia","zagazig","الزقازيق"],en:"Sharqia",wz:"Sharqia",fs:"الشرقية",b:"sharqia"},
+ {ar:"القليوبية",al:["القليوبيه","qalyubia","qaliubia","banha","benha","بنها"],en:"Qalyubia",wz:"Qalubia",fs:"القليوبية",b:"qalyubia"},
+ {ar:"المنوفية",al:["المنوفيه","menoufia","monufia","shebin","شبين"],en:"Menoufia",wz:"Monufya",fs:"المنوفية",b:"menoufia"},
+ {ar:"الغربية",al:["الغربيه","gharbia","tanta","طنطا"],en:"Gharbia",wz:"Gharbia",fs:"الغربية",b:"gharbia"},
+ {ar:"كفر الشيخ",al:["كفرالشيخ","kafr el sheikh","kafr elsheikh","kafrelsheikh"],en:"Kafr El Sheikh",wz:"Kafr-El-Sheikh",fs:"كفر-الشيخ",b:"kafr-el-sheikh"},
+ {ar:"دمياط",al:["damietta","domyat","dumyat"],en:"Damietta",wz:"Damietta",fs:"دمياط",b:"damietta"},
+ {ar:"بورسعيد",al:["بور سعيد","port said","portsaid"],en:"Port Said",wz:"Port-Said",fs:"بورسعيد",b:"port-said"},
+ {ar:"الإسماعيلية",al:["الاسماعيليه","اسماعيلية","ismailia","ismaelia"],en:"Ismailia",wz:"Ismailia",fs:"الاسماعيلية",b:"ismailia"},
+ {ar:"السويس",al:["suez","suways"],en:"Suez",wz:"Suez",fs:"السويس",b:"suez"},
+ {ar:"شمال سيناء",al:["شمالسيناء","north sinai","arish","العريش"],en:"North Sinai",wz:"North-Sinai",fs:"شمال-سيناء",b:"north-sinai"},
+ {ar:"جنوب سيناء",al:["جنوبسيناء","south sinai","sharm","شرم الشيخ","دهب"],en:"South Sinai",wz:"South-Sinai",fs:"جنوب-سيناء",b:"south-sinai"},
+ {ar:"البحيرة",al:["البحيره","beheira","behira","damanhour","دمنهور"],en:"Beheira",wz:"Beheira",fs:"البحيرة",b:"beheira"},
+ {ar:"الفيوم",al:["fayoum","fayyum","faiyum"],en:"Fayoum",wz:"Fayoum",fs:"الفيوم",b:"fayoum"},
+ {ar:"بني سويف",al:["بنيسويف","beni suef","benisuef","benisuif"],en:"Beni Suef",wz:"Beni-Suef",fs:"بني-سويف",b:"beni-suef"},
+ {ar:"المنيا",al:["minya","menia","el minya","ملوي","mallawi"],en:"Minya",wz:"Minya",fs:"المنيا",b:"minya"},
+ {ar:"أسيوط",al:["اسيوط","asyut","assiut","assuit"],en:"Asyut",wz:"Assiut",fs:"اسيوط",b:"asyut"},
+ {ar:"سوهاج",al:["sohag","suhag","suhaj"],en:"Sohag",wz:"Sohag",fs:"سوهاج",b:"sohag"},
+ {ar:"قنا",al:["qena","kena","qina"],en:"Qena",wz:"Qena",fs:"قنا",b:"qena"},
+ {ar:"الأقصر",al:["الاقصر","luxor","luqsor"],en:"Luxor",wz:"Luxor",fs:"الأقصر",b:"luxor"},
+ {ar:"أسوان",al:["اسوان","aswan"],en:"Aswan",wz:"Aswan",fs:"اسوان",b:"aswan"},
+ {ar:"البحر الأحمر",al:["البحرالاحمر","red sea","hurghada","الغردقة","الغردقه"],en:"Red Sea",wz:"Red-Sea",fs:"البحر-الأحمر",b:"red-sea"},
+ {ar:"الوادي الجديد",al:["الواديالجديد","الوادى الجديد","new valley","kharga","الخارجة"],en:"New Valley",wz:"New-Valley",fs:"الوادي-الجديد",b:"new-valley",li:"Wadi El Gedid"},
+ {ar:"مطروح",al:["matruh","matrouh","marsa matruh","مرسى مطروح"],en:"Matruh",wz:"Matruh",fs:"مطروح",b:"matruh"}
+];
+
+function norm(s){
+  s=(s||"").toString().toLowerCase().trim();
+  s=s.replace(/[\u064B-\u0652\u0670\u0640]/g,"");
+  s=s.replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ة/g,"ه");
+  s=s.replace(/محافظه|محافظة|governorate|gov\.?|province/g,"");
+  s=s.replace(/[\s\-_.,'’`]/g,"");
+  return s;
+}
+function lev(a,b){
+  if(a===b)return 0;
+  var m=a.length,n=b.length,i,j,prev=[],cur=[];
+  for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){
+    cur=[i];
+    for(j=1;j<=n;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    prev=cur;
+  }
+  return prev[n];
+}
+function score(g,q){
+  var best=99,keys=[g.ar,g.en].concat(g.al||[]);
+  for(var i=0;i<keys.length;i++){
+    var k=norm(keys[i]);
+    if(!k)continue;
+    if(k===q)return 0;
+    if(k.indexOf(q)===0)best=Math.min(best,1);
+    else if(q.length>=4&&k.indexOf(q)>-1)best=Math.min(best,2);
+    var d=lev(k,q);
+    var tol=q.length<=3?1:(q.length<=6?1:2);
+    if(d<=tol)best=Math.min(best,d+1);
+  }
+  return best;
+}
+function findGovs(q){
+  q=norm(q);
+  if(!q)return [];
+  var res=[];
+  for(var i=0;i<G.length;i++){var s=score(G[i],q);if(s<90)res.push({g:G[i],s:s});}
+  res.sort(function(a,b){return a.s-b.s;});
+  return res.slice(0,5).map(function(x){return x.g;});
+}
+
+var $gov=document.getElementById("gov"),$kw=document.getElementById("kw"),
+    $sug=document.getElementById("sug"),$out=document.getElementById("out");
+
+function enc(s){return encodeURIComponent(s).replace(/%20/g,"%20");}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+
+function build(g){
+  var kw=($kw.value||"").trim()||"مهندس كهرباء";
+  var kwe=enc(kw);
+  var isLatin=/^[\x00-\x7F]+$/.test(kw);
+  var li=g.li||g.en;
+  var sites=[
+   {n:"WUZZUF",tag:"all",d:"أكبر موقع وظايف في مصر. بيفتح كل وظايف المحافظة، وتفلتر بالتخصص جوه الموقع.",
+    u:"https://wuzzuf.net/a/Jobs-in-"+g.wz},
+   {n:"فرصنا Forasna",tag:"kw",d:"موقع مصري فيه وظايف محافظات كتير، وبيدور بالتخصص جوه المحافظة.",
+    u:"https://forasna.com/a/وظائف-"+enc(g.fs)+"?query="+kwe},
+   {n:"Indeed مصر",tag:"kw",d:"أكبر محرك بحث وظايف عالمي، بيدور بالكلمة والمحافظة.",
+    u:"https://eg.indeed.com/jobs?q="+kwe+"&l="+enc(g.en)},
+   {n:"LinkedIn",tag:"kw",d:"وظايف الشركات الكبيرة. بعض التفاصيل بتطلب تسجيل دخول.",
+    u:"https://www.linkedin.com/jobs/search?keywords="+kwe+"&location="+enc(li)+"%2C%20Egypt"},
+   {n:"بيت Bayt",tag:isLatin?"kw":"all",
+    d:isLatin?"بيدور بالكلمة جوه المحافظة (بالعربي بيفتح كل وظايف المحافظة).":"بيفتح كل وظايف المحافظة. الكلمة بالإنجليزي تفتح بحث بالتخصص كمان.",
+    u:isLatin?("https://www.bayt.com/en/egypt/jobs/"+slug(kw)+"-jobs-in-"+g.b+"/"):("https://www.bayt.com/en/egypt/jobs/jobs-in-"+g.b+"/")}
+  ];
+  var html='<div class="card"><div class="top"><b>'+g.ar+'</b><span class="tag kw">'+g.en+'</span></div>'+
+    '<p style="margin:0">دوس على أي موقع يفتحلك البحث جاهز. لو مفيش وظايف في المحافظة نفسها، جرّب محافظة قريبة أو غيّر التخصص.</p></div>';
+  for(var i=0;i<sites.length;i++){
+    var s=sites[i];
+    html+='<div class="card"><div class="top"><b>'+s.n+'</b><span class="tag '+(s.tag==="kw"?"kw":"all")+'">'+(s.tag==="kw"?"بالتخصص":"كل الوظايف")+'</span></div>'+
+      '<p>'+s.d+'</p><div class="url">'+s.u.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div>'+
+      '<div class="btns"><a class="go" href="'+s.u.replace(/"/g,"%22")+'" target="_blank" rel="noopener">افتح '+s.n+'</a>'+
+      '<button class="cp" data-u="'+s.u.replace(/"/g,"%22")+'">نسخ اللينك</button></div></div>';
+  }
+  $out.innerHTML=html;
+  var btns=$out.querySelectorAll("button.cp");
+  for(var j=0;j<btns.length;j++){
+    btns[j].addEventListener("click",function(){
+      var u=this.getAttribute("data-u"),t=this;
+      function done(){t.textContent="اتنسخ ✓";setTimeout(function(){t.textContent="نسخ اللينك";},1500);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){fallback(u,done);});}
+      else fallback(u,done);
+    });
+  }
+}
+function fallback(u,cb){
+  var ta=document.createElement("textarea");ta.value=u;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");cb();}catch(e){}
+  document.body.removeChild(ta);
+}
+function renderSug(list){
+  $sug.innerHTML="";
+  for(var i=0;i<list.length;i++){
+    var li=document.createElement("li");
+    li.textContent=list[i].ar;
+    li.setAttribute("data-i",G.indexOf(list[i]));
+    li.addEventListener("click",function(){
+      $gov.value=G[+this.getAttribute("data-i")].ar;
+      $sug.innerHTML="";
+      build(G[+this.getAttribute("data-i")]);
+      window.scrollTo({top:$out.offsetTop-20,behavior:"smooth"});
+    });
+    $sug.appendChild(li);
+  }
+}
+function run(){
+  var v=$gov.value.trim();
+  if(!v){$sug.innerHTML="";$out.innerHTML="";return;}
+  var m=findGovs(v);
+  renderSug(m);
+  if(m.length&&norm(v)===norm(m[0].ar)){build(m[0]);}
+  else if(m.length&&(norm(v)===norm(m[0].en)||(m[0].al||[]).some(function(a){return norm(a)===norm(v);}))){build(m[0]);}
+  else{$out.innerHTML='<div class="empty">اختار المحافظة من اللي فوق، أو كمّل كتابة الاسم.</div>';}
+}
+$gov.addEventListener("input",run);
+$kw.addEventListener("input",function(){
+  var v=$gov.value.trim();
+  if(!v)return;
+  var m=findGovs(v);
+  if(m.length&&(norm(v)===norm(m[0].ar)||norm(v)===norm(m[0].en)||(m[0].al||[]).some(function(a){return norm(a)===norm(v);})))build(m[0]);
+});
+</script>
+</body>
+</html>
