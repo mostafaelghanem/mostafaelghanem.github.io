@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الحيز العمراني</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#251f21;--ink2:#6b6064;--page:#fdfbf9;--line:#e3dcd8;--teal:#2f7f6f;--raised:#f3eeea}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:24px 18px 40px}
+h1{font-size:26px;margin:8px 0}h2{font-size:18px;margin:22px 0 8px}.sub{color:var(--ink2);margin:0 0 14px}
+input,textarea{padding:10px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:16px;width:100%;background:#fff;color:var(--ink)}
+input{min-height:48px}textarea{min-height:110px;direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.btn{min-height:46px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--page);font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--page);border-color:var(--ink)}.btn[data-on=true]{border-color:var(--teal);color:var(--teal)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar .btn{flex:1;min-width:130px}
+#map{height:380px;border:1px solid var(--line);border-radius:10px;margin-top:12px;z-index:0}
+.res{margin-top:14px;border-radius:10px;padding:16px;font-size:18px;font-weight:700;display:none}
+.res.in{display:block;background:#e6f4ef;color:#1d6a58}.res.out{display:block;background:#fbeaea;color:#b3261e}.res.no{display:block;background:#fff6e0;color:#7a5a00}
+.res small{display:block;font-weight:400;font-size:14px;margin-top:4px}
+.note{background:#fff6e0;border-radius:6px;padding:12px;margin-top:16px;font-size:14px}
+.stat{color:var(--ink2);font-size:14px;margin:6px 0}
+.brand{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:22px}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:10px;background:#fff}summary{cursor:pointer;font-weight:600}
+</style></head><body><main>
+<h1>هل النقطة داخل الحيز العمراني؟</h1>
+<p class="sub">ادخل إحداثيات النقطة (خط العرض، خط الطول) أو اضغط على الخريطة، والبرنامج يقولك داخل ولا خارج الحيز</p>
+
+<h2>1) النقطة</h2>
+<input id="pt" dir="ltr" placeholder="مثال: 27.4400, 30.8200  (انسخها من جوجل ماب)">
+<div class="bar"><button class="btn p" id="chk">افحص النقطة</button><button class="btn" id="me">موقعي الحالي</button><button class="btn" id="pick" data-on="false">اختار من الخريطة</button></div>
+<div class="res" id="res"></div>
+
+<div id="map"></div>
+<div class="bar"><button class="btn" id="sat" data-on="false">صورة قمر صناعي</button><button class="btn" id="fit">اعرض الحيز</button></div>
+
+<h2>2) حدود الحيز العمراني</h2>
+<p class="stat" id="stat"></p>
+<p class="sub">مفيش بيانات رسمية جاهزة للتحميل، فاضيف حدود الحيز من خريطة الحيز المعتمدة بأي طريقة من دول. بتتحفظ على جهازك.</p>
+<div class="bar"><button class="btn" id="draw" data-on="false">ارسم الحدود على الخريطة</button><button class="btn" id="undo">تراجع نقطة</button><button class="btn" id="done">إنهاء الرسم</button></div>
+<details><summary>لصق إحداثيات الحدود</summary>
+<p class="sub">كل نقطة في سطر: خط العرض، خط الطول</p>
+<textarea id="paste" placeholder="27.44,30.81&#10;27.44,30.83&#10;27.43,30.83&#10;27.43,30.81"></textarea>
+<div class="bar"><button class="btn" id="addpaste">أضف الحدود</button></div></details>
+<details><summary>رفع ملف KML أو GeoJSON</summary>
+<input type="file" id="file" accept=".kml,.geojson,.json,.txt"></details>
+<div class="bar"><button class="btn" id="clear">مسح كل الحدود</button><button class="btn" id="exp">تصدير الحدود</button></div>
+
+<div class="note">النتيجة بتعتمد بس على الحدود اللي انت أضفتها، ومش بديل عن الاعتماد الرسمي من المحافظة أو الهيئة العامة للتخطيط العمراني. لو النقطة قريبة من الحد، راجع الخريطة المعتمدة.</div>
+<div class="brand">Eng Mostafa Ghanem</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const map=L.map('map').setView([27.44,30.82],12);
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
+let polys=JSON.parse(localStorage.hayz||'[]'); // each: array of [lat,lng]
+const layer=L.layerGroup().addTo(map), dl=L.layerGroup().addTo(map);
+let marker=null,drawing=false,pickMode=false,cur=[];
+function save(){localStorage.hayz=JSON.stringify(polys)}
+function render(){layer.clearLayers();polys.forEach(p=>L.polygon(p,{color:'#2f7f6f',weight:2,fillOpacity:.15}).addTo(layer));
+ $('stat').textContent=polys.length?('عدد المضلعات المحفوظة: '+polys.length):'لسه مفيش حدود مضافة.'}
+function fit(){if(polys.length)map.fitBounds(L.featureGroup(layer.getLayers()).getBounds(),{padding:[20,20]})}
+function inRing(lat,lng,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [yi,xi]=r[i],[yj,xj]=r[j];
+ if(((yi>lat)!==(yj>lat))&&(lng<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c}return c}
+function distSeg(lat,lng,a,b){const k=Math.cos(lat*Math.PI/180),px=lng*k,py=lat,ax=a[1]*k,ay=a[0],bx=b[1]*k,by=b[0];
+ const dx=bx-ax,dy=by-ay;let t=dx||dy?((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy):0;t=Math.max(0,Math.min(1,t));
+ return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))*111320}
+function minDist(lat,lng){let m=Infinity;polys.forEach(r=>{for(let i=0;i<r.length;i++)m=Math.min(m,distSeg(lat,lng,r[i],r[(i+1)%r.length]))});return m}
+function parsePt(s){const m=s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[،;]/g,',').match(/-?\d+(?:\.\d+)?/g);
+ if(!m||m.length<2)return null;let a=+m[0],b=+m[1];if(Math.abs(a)>90&&Math.abs(b)<=90)[a,b]=[b,a];return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
+function check(lat,lng){
+ if(marker)marker.remove();marker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],Math.max(map.getZoom(),15));
+ $('pt').value=lat.toFixed(6)+', '+lng.toFixed(6);const r=$('res');
+ if(!polys.length){r.className='res no';r.innerHTML='لسه مفيش حدود حيز مضافة<small>أضف حدود الحيز العمراني الأول من الأسفل</small>';return}
+ const inside=polys.some(p=>inRing(lat,lng,p)),d=minDist(lat,lng);
+ const ds=d<1000?Math.round(d)+' متر':(d/1000).toFixed(2)+' كم';
+ r.className='res '+(inside?'in':'out');
+ r.innerHTML=(inside?'✔ النقطة داخل الحيز العمراني':'✖ النقطة خارج الحيز العمراني')+'<small>'+(inside?'أقرب حد على بعد ':'تبعد عن أقرب حد ')+ds+'</small>'}
+$('chk').onclick=()=>{const p=parsePt($('pt').value);if(!p){$('res').className='res no';$('res').textContent='اكتب الإحداثيات بشكل صحيح: خط العرض ثم خط الطول';return}check(p[0],p[1])};
+$('me').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>check(p.coords.latitude,p.coords.longitude),()=>alert('مقدرتش أحدد موقعك'),{enableHighAccuracy:true}):alert('المتصفح مش بيدعم تحديد الموقع');
+$('pick').onclick=()=>{pickMode=!pickMode;drawing=false;$('draw').dataset.on='false';$('pick').dataset.on=pickMode}
+$('draw').onclick=()=>{drawing=!drawing;pickMode=false;$('pick').dataset.on='false';$('draw').dataset.on=drawing;if(!drawing)finish()}
+function redraw(){dl.clearLayers();cur.forEach(c=>L.circleMarker(c,{radius:5,color:'#b3261e'}).addTo(dl));if(cur.length>1)L.polyline(cur,{color:'#b3261e',dashArray:'5'}).addTo(dl)}
+function finish(){drawing=false;$('draw').dataset.on='false';if(cur.length>=3){polys.push(cur);save();render()}else if(cur.length)alert('لازم 3 نقط على الأقل');cur=[];redraw()}
+$('done').onclick=finish;$('undo').onclick=()=>{cur.pop();redraw()};
+map.on('click',e=>{if(drawing){cur.push([e.latlng.lat,e.latlng.lng]);redraw()}else if(pickMode)check(e.latlng.lat,e.latlng.lng)});
+$('addpaste').onclick=()=>{const pts=$('paste').value.split(/\n/).map(parsePt).filter(Boolean);if(pts.length<3){alert('لازم 3 نقط على الأقل');return}polys.push(pts);save();render();fit();$('paste').value=''};
+function addCoords(arr){ // [lng,lat] ring
+ const r=arr.map(c=>[c[1],c[0]]);if(r.length>3&&r[0][0]===r[r.length-1][0]&&r[0][1]===r[r.length-1][1])r.pop();if(r.length>=3)polys.push(r)}
+function walk(g){if(!g)return;if(g.type==='FeatureCollection')g.features.forEach(f=>walk(f.geometry));else if(g.type==='Feature')walk(g.geometry);
+ else if(g.type==='GeometryCollection')g.geometries.forEach(walk);else if(g.type==='Polygon')addCoords(g.coordinates[0]);else if(g.type==='MultiPolygon')g.coordinates.forEach(p=>addCoords(p[0]))}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text(),n=polys.length;
+ try{if(t.trim()[0]==='{')walk(JSON.parse(t));else{const x=new DOMParser().parseFromString(t,'text/xml');
+  x.querySelectorAll('Polygon').forEach(pg=>{const c=pg.querySelector('outerBoundaryIs coordinates')||pg.querySelector('coordinates');
+   if(c)addCoords(c.textContent.trim().split(/\s+/).map(s=>s.split(',').map(Number)))})}}catch(err){alert('الملف مش مفهوم');return}
+ if(polys.length===n)alert('مالقيتش مضلعات في الملف');save();render();fit();e.target.value=''};
+$('clear').onclick=()=>{if(confirm('مسح كل الحدود؟')){polys=[];save();render();if(marker){marker.remove();marker=null}$('res').className='res'}};
+$('exp').onclick=()=>{const g={type:'FeatureCollection',features:polys.map(p=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[p.concat([p[0]]).map(c=>[c[1],c[0]])]}}))};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(g)],{type:'application/json'}));a.download='hayz.geojson';a.click()};
+$('sat').onclick=()=>{const on=$('sat').dataset.on!=='true';$('sat').dataset.on=on;if(on){map.removeLayer(osm);esri.addTo(map)}else{map.removeLayer(esri);osm.addTo(map)}};
+$('fit').onclick=fit;render();fit();
+</script></body></html>
