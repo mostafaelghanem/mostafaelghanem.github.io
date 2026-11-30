@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شحن كارت أورنچ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fdfbf9;color:#251f21;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px}
+.wrap{width:100%;max-width:440px}
+header{text-align:center;margin-bottom:22px}
+.badge{display:inline-block;background:#ff7900;color:#fff;font-weight:700;font-size:20px;border-radius:14px;padding:10px 26px;margin-bottom:8px}
+h1{font-size:17px;font-weight:600;color:#6b6064;margin:6px 0 0}
+label{font-size:14px;color:#6b6064;display:block;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #e3dcd8;background:#fff;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer;color:#251f21}
+.chip.on{border-color:#ff7900;color:#ff7900;font-weight:700}
+input#num{width:100%;font-size:22px;letter-spacing:2px;padding:14px;border:1.5px solid #e3dcd8;border-radius:12px;direction:ltr;text-align:center;font-family:ui-monospace,Menlo,monospace}
+input#num:focus{outline:2px solid #ff7900;border-color:#ff7900}
+.codebox{background:#fff;border:1.5px dashed #ff7900;border-radius:14px;padding:18px;margin-top:20px;text-align:center}
+.code{font-size:26px;direction:ltr;font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:1px;word-break:break-all}
+.code .ph{color:#c8beb9;font-size:20px}
+.btns{display:flex;gap:10px;margin-top:14px}
+a.call,button.copy{flex:1;text-align:center;text-decoration:none;border:none;border-radius:12px;padding:14px;font-size:17px;font-weight:700;cursor:pointer}
+a.call{background:#ff7900;color:#fff;display:flex;align-items:center;justify-content:center}
+a.call.off{background:#c8beb9;pointer-events:none}
+button.copy{background:#fff;color:#ff7900;border:1.5px solid #ff7900}
+.note{background:#fff;border:1px solid #e3dcd8;border-radius:12px;padding:14px 16px;font-size:14px;color:#6b6064;margin-top:18px}
+.src{font-size:13px;margin-top:14px;text-align:center}
+.src a{color:#ff7900}
+footer{margin-top:auto;padding-top:30px;color:#6b6064;font-size:13px;text-align:center}
+a.back{color:#6b6064;font-size:14px;text-decoration:none;display:inline-block;margin-bottom:10px}
+</style></head><body><div class="wrap">
+<a class="back" href="/recharge/">← كل الشبكات</a>
+<header><div class="badge">أورنچ</div><h1>شحن كارت أورنچ</h1></header>
+<label>الكارت لإيه؟</label>
+<div class="chips" id="chips">
+<button class="chip on" data-p="رصيد">رصيد</button>
+<button class="chip" data-p="دقايق">دقايق</button>
+<button class="chip" data-p="نت">نت</button>
+<button class="chip" data-p="نت + دقايق">نت + دقايق</button>
+</div>
+
+<div class="codebox"><div class="code" id="code">#102#</div>
+<div class="btns"><a class="call" id="call" href="tel:%23102%23">📞 اطلب #102#</a><a class="call" id="call2" href="tel:400" style="background:#251f21">📞 كلم 400</a></div></div>
+<div class="note" id="note">أورنچ مالهاش كود مباشر فيه رقم الكارت: اطلب #102# واتبع الخطوات وهتدخل رقم الكارت، أو كلم 400. ده لكل أنواع كروت أورنچ.</div>
+<div class="src"><a href="https://www.orange.eg/ar/help/payment-facilities">المصدر: موقع أورنچ مصر - طرق السداد وشحن الرصيد</a></div>
+</div>
+<footer>Eng Mostafa Ghanem · الصفحة دي مش بتشحن لوحدها، بتجهزلك الكود بس وأنت اللي بتكلم</footer>
+<script>
+var TPL='#102#';
+var inp=document.getElementById('num');
+var codeEl=document.getElementById('code');
+var callA=document.getElementById('call');
+function render(){
+ if(!inp)return;
+ var n=inp.value.replace(/[^0-9]/g,'');
+ if(inp.value!==n)inp.value=n;
+ var code=TPL.replace('{n}',n||'');
+ if(n){codeEl.innerHTML=code.replace(n,'<b>'+n+'</b>');callA.classList.remove('off');callA.href='tel:'+code.replace('#','%23');}
+ else{codeEl.innerHTML=TPL.replace('{n}','<span class="ph">رقم الكارت</span>');callA.classList.add('off');callA.href='#';}
+}
+var chips=document.querySelectorAll('.chip');
+chips.forEach(function(c){c.onclick=function(){chips.forEach(function(x){x.classList.remove('on')});c.classList.add('on');};});
+var cp=document.getElementById('copy');
+if(cp)cp.onclick=function(){var t=codeEl.textContent;if(navigator.clipboard)navigator.clipboard.writeText(t);cp.textContent='اتنسخ ✓';setTimeout(function(){cp.textContent='نسخ الكود';},1500);};
+if(inp){inp.addEventListener('input',render);render();}
+</script></body></html>
