@@ -149,6 +149,7 @@ var $gov=document.getElementById("gov"),$kw=document.getElementById("kw"),
 function enc(s){return encodeURIComponent(s).replace(/%20/g,"%20");}
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 
+function dec(u){try{return decodeURIComponent(u);}catch(e){return u;}}
 function build(g){
   var kw=($kw.value||"").trim()||"مهندس كهرباء";
   var kwe=enc(kw);
@@ -172,7 +173,7 @@ function build(g){
   for(var i=0;i<sites.length;i++){
     var s=sites[i];
     html+='<div class="card"><div class="top"><b>'+s.n+'</b><span class="tag '+(s.tag==="kw"?"kw":"all")+'">'+(s.tag==="kw"?"بالتخصص":"كل الوظايف")+'</span></div>'+
-      '<p>'+s.d+'</p><div class="url">'+s.u.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div>'+
+      '<p>'+s.d+'</p><div class="url">'+dec(s.u).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div>'+
       '<div class="btns"><a class="go" href="'+s.u.replace(/"/g,"%22")+'" target="_blank" rel="noopener">افتح '+s.n+'</a>'+
       '<button class="cp" data-u="'+s.u.replace(/"/g,"%22")+'">نسخ اللينك</button></div></div>';
   }
