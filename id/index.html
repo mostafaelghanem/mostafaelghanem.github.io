@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قراءة الرقم القومي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fdfbf9;color:#251f21;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px}
+.wrap{width:100%;max-width:440px}a.back{color:#6b6064;font-size:14px;text-decoration:none;display:inline-block;margin-bottom:10px}
+h1{font-size:26px;margin:0 0 6px}p.sub{color:#6b6064;margin:0 0 20px}
+.warn{background:#fff6e5;border:1px solid #f0d9a8;border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:20px}
+input{width:100%;font-size:22px;letter-spacing:2px;padding:12px 14px;border:1px solid #d6cdc9;border-radius:12px;direction:ltr;text-align:center;font-family:inherit}
+input:focus{outline:2px solid #2f7f6f}
+.box{background:#fff;border:1px solid #e3dcd8;border-radius:14px;padding:6px 18px;margin-top:18px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f0eae7}.row:last-child{border:0}
+.row span{color:#6b6064}.row b{text-align:left}
+.msg{margin-top:18px;padding:12px 16px;border-radius:12px;font-size:15px}
+.err{background:#fdecec;border:1px solid #f1b8b8;color:#8a1f1f}.ok{background:#e9f6f1;border:1px solid #b7dccf;color:#1d5f4f}
+.parts{direction:ltr;text-align:center;font-size:20px;letter-spacing:3px;margin-top:14px;font-family:ui-monospace,Menlo,monospace}
+.parts i{font-style:normal;padding:2px 4px;border-radius:6px}
+.note{font-size:13px;color:#6b6064;margin-top:18px}
+footer{margin-top:auto;padding-top:34px;color:#6b6064;font-size:13px}
+</style></head><body><div class="wrap">
+<a class="back" href="/">← كل التطبيقات</a>
+<h1>قراءة الرقم القومي</h1>
+<p class="sub">اكتب الـ 14 رقم وشوف الأرقام نفسها بتقول إيه</p>
+<div class="warn"><b>مهم:</b> الصفحة دي مش بتتحقق من هوية أي حد ومش بتجيب أي بيانات شخصية. هي بس بتفك الأرقام اللي جوه الرقم القومي نفسه (تاريخ الميلاد، المحافظة، النوع). مفيش اتصال بأي قاعدة بيانات.</div>
+<input id="n" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="الرقم القومي (14 رقم)" aria-label="الرقم القومي">
+<div id="out"></div>
+<div class="note">كل الحساب بيتم على جهازك داخل المتصفح. الرقم مش بيتحفظ ومش بيتبعت لأي مكان.</div>
+</div>
+<footer>Eng Mostafa Ghanem</footer>
+<script>
+var G={"01":"القاهرة","02":"الإسكندرية","03":"بورسعيد","04":"السويس","11":"دمياط","12":"الدقهلية","13":"الشرقية","14":"القليوبية","15":"كفر الشيخ","16":"الغربية","17":"المنوفية","18":"البحيرة","19":"الإسماعيلية","21":"الجيزة","22":"بني سويف","23":"الفيوم","24":"المنيا","25":"أسيوط","26":"سوهاج","27":"قنا","28":"أسوان","29":"الأقصر","31":"البحر الأحمر","32":"الوادي الجديد","33":"مطروح","34":"شمال سيناء","35":"جنوب سيناء","88":"مولود خارج مصر"};
+var AR="٠١٢٣٤٥٦٧٨٩";
+function norm(s){return s.replace(/[٠-٩]/g,function(d){return AR.indexOf(d)}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d)}).replace(/[\s\-]/g,"")}
+var M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function show(h){document.getElementById("out").innerHTML=h}
+function err(t){show('<div class="msg err">'+t+'</div>')}
+function run(){
+ var s=norm(document.getElementById("n").value);
+ if(!s){show("");return}
+ if(!/^\d+$/.test(s)){err("الرقم لازم يكون أرقام بس.");return}
+ if(s.length<14){err("الرقم القومي 14 رقم. لسه كاتب "+s.length+" بس.");return}
+ if(s.length>14){err("الرقم أطول من 14 رقم.");return}
+ var c=s[0];
+ if(c!=="2"&&c!=="3"){err("أول رقم لازم يكون 2 (مواليد 1900 إلى 1999) أو 3 (مواليد 2000 فما فوق).");return}
+ var y=(c==="2"?1900:2000)+parseInt(s.substr(1,2),10),m=parseInt(s.substr(3,2),10),d=parseInt(s.substr(5,2),10);
+ var dt=new Date(y,m-1,d);
+ if(m<1||m>12||d<1||dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d){err("تاريخ الميلاد جوه الرقم ("+s.substr(1,6)+") مش تاريخ حقيقي.");return}
+ var now=new Date();
+ if(dt>now){err("تاريخ الميلاد جوه الرقم في المستقبل.");return}
+ var g=s.substr(7,2);
+ if(!G[g]){err("كود المحافظة ("+g+") مش من الأكواد المعروفة.");return}
+ var age=now.getFullYear()-y,mo=now.getMonth()-(m-1),dd=now.getDate()-d;
+ if(mo<0||(mo===0&&dd<0))age--;
+ var months=(now.getFullYear()-y)*12+now.getMonth()-(m-1)-(now.getDate()<d?1:0);
+ var ageTxt=age>=1?age+" سنة":months+" شهر";
+ var sex=parseInt(s[12],10)%2===1?"ذكر":"أنثى";
+ var gl=g==="88"?"محافظة الميلاد":"محافظة الميلاد (التسجيل)";
+ show('<div class="msg ok">الرقم شكله سليم من ناحية الصيغة. ده مش معناه إنه رقم حقيقي أو لشخص معين.</div>'+
+ '<div class="parts"><i style="background:#ffe9c7">'+s[0]+'</i><i style="background:#dcefe9">'+s.substr(1,6)+'</i><i style="background:#e5e0f5">'+g+'</i><i style="background:#fde0e0">'+s.substr(9,4)+'</i><i style="background:#eee">'+s[13]+'</i></div>'+
+ '<div class="box"><div class="row"><span>تاريخ الميلاد</span><b>'+d+" "+M[m-1]+" "+y+'</b></div>'+
+ '<div class="row"><span>السن حاليًا</span><b>'+ageTxt+'</b></div>'+
+ '<div class="row"><span>'+gl+'</span><b>'+G[g]+'</b></div>'+
+ '<div class="row"><span>النوع</span><b>'+sex+'</b></div></div>'+
+ '<div class="note">الأرقام بالألوان: الأول القرن، بعده تاريخ الميلاد، بعده كود المحافظة، بعده الرقم التسلسلي (آخر رقم فيه بيحدد النوع: فردي ذكر وزوجي أنثى)، وآخر رقم هو رقم المراجعة. رقم المراجعة مش بنتحقق منه لأن طريقة حسابه مش منشورة رسميًا.</div>');
+}
+document.getElementById("n").addEventListener("input",run);
+</script></body></html>
