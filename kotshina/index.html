@@ -34,12 +34,16 @@ h1{font-size:20px;margin:0}
 .opt .row{min-height:0}
 .rules{font-size:14px;line-height:1.8}
 footer{font-size:12px;opacity:.7;padding:10px}
+.dh{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#fffffff2;border:2px solid #c1121f;color:#8a0f1c;border-radius:12px;padding:10px 22px;font-weight:bold;font-size:17px;text-align:center;z-index:20;display:none;line-height:1.8;animation:fd 4.6s forwards}
+@keyframes fd{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
+.rs{position:fixed;top:-30px;z-index:19;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
 </style>
 </head>
 <body>
 <header><h1>🃏 كوتشينة - بصرة</h1><div><button class="btn sec" id="rb">القواعد</button> <button class="btn" id="nb">لعبة جديدة</button></div></header>
 <div class="score">
-<div>أنت: <b id="sMe">0</b></div><div>الكمبيوتر: <b id="sCpu">0</b></div><div>الهدف: <b>100</b></div><div>الكوتشينة: <b id="deckN">0</b></div>
+<div>أنت: <b id="sMe">0</b></div><div>الكمبيوتر: <b id="sCpu">0</b></div><div>ورد كل: <b>100</b></div><div>الكوتشينة: <b id="deckN">0</b></div>
 </div>
 <div class="area"><div class="lbl">الكمبيوتر (<span id="cpuN">0</span> ورقة) - أخد <span id="cpuCap">0</span> ورقة</div><div class="row" id="cpuHand"></div></div>
 <div class="area"><div class="lbl">الأرض</div><div class="row table" id="table"></div></div>
@@ -47,6 +51,7 @@ footer{font-size:12px;opacity:.7;padding:10px}
 <div class="area mine"><div class="lbl">ورقك - أخدت <span id="meCap">0</span> ورقة</div><div class="row" id="myHand"></div></div>
 <footer>Eng Mostafa Ghanem · اللعبة شغالة على جهازك بس</footer>
 
+<div class="dh" id="dh">سبحان الله وبحمده<br>سبحان الله العظيم</div>
 <div class="modal" id="pick"><div class="box"><div style="font-weight:bold">اختار تلم إيه:</div><div id="opts"></div></div></div>
 <div class="modal" id="end"><div class="box"><div id="endTxt" class="rules"></div><p><button class="btn" id="again">كمّل</button></p></div></div>
 <div class="modal" id="rules"><div class="box rules">
@@ -58,12 +63,12 @@ footer{font-size:12px;opacity:.7;padding:10px}
 • لو لمّيت كل الأرض بورقة غير الولد = بصرة (10 نقط).<br>
 • آخر واحد لمّ ياخد باقي الأرض في آخر الدور.<br>
 <b>النقط:</b> أكتر أوراق 30، أكتر سباتي 7، 10 ديناري 3، 2 سباتي 2، كل آس 1، كل ولد 1، كل بصرة 10.<br>
-أول واحد يوصل 100 يكسب.
+كل ما مجموعك يعدّي 100 نقطة بتنزل ورد وتسبيح. اللعب مستمر لحد ما تدوس لعبة جديدة.
 <p><button class="btn" onclick="rules.classList.remove('on')">تمام</button></p></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const SU=['♠','♥','♦','♣'],RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-let deck,table,hands,caps,bas,lastCap,turn,total=[0,0],busy=false;
+let mile=0,deck,table,hands,caps,bas,lastCap,turn,total=[0,0],busy=false;
 function mk(){const d=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({s,r:r+1});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
 function cardEl(c,onclick,extra){const e=document.createElement('div');e.className='card'+(SU[c.s]=='♥'||SU[c.s]=='♦'?' red':'')+(extra?' '+extra:'');e.innerHTML='<span>'+RK[c.r-1]+'</span><span class="c">'+SU[c.s]+'</span><span class="b">'+RK[c.r-1]+'</span>';if(onclick)e.onclick=onclick;return e}
 function backEl(){const e=document.createElement('div');e.className='card back';return e}
@@ -109,6 +114,8 @@ function cpu(){if(!hands[1].length){turn=0;if(!hands[0].length)return next();ret
  // if no capture, throw lowest-value card
  if(!best.o){const ns=hands[1].filter(c=>c.r!=11);const pool=(ns.length?ns:hands[1]).slice().sort((x,y)=>(x.r>10?0:x.r)-(y.r>10?0:y.r));best={c:pool[0],o:null}}
  finish(1,best.c,best.o)}
+function dhikr(){const d=$('dh');d.style.display='block';d.style.animation='none';void d.offsetWidth;d.style.animation='';setTimeout(()=>d.style.display='none',4700);
+ for(let i=0;i<36;i++)setTimeout(()=>{const r=document.createElement('div');r.className='rs';r.textContent='🌹';r.style.left=Math.random()*96+'vw';r.style.fontSize=(16+Math.random()*16)+'px';r.style.animationDuration=(2.5+Math.random()*2)+'s';document.body.appendChild(r);setTimeout(()=>r.remove(),5000)},i*90)}
 function endRound(){if(table.length&&lastCap>=0){caps[lastCap].push(...table);table=[]}
  const sc=[0,0];
  for(let p=0;p<2;p++){caps[p].forEach(c=>{if(c.r==1)sc[p]++;if(c.r==11)sc[p]++;if(c.r==10&&c.s==2)sc[p]+=3;if(c.r==2&&c.s==3)sc[p]+=2});sc[p]+=bas[p]*10}
@@ -116,10 +123,10 @@ function endRound(){if(table.length&&lastCap>=0){caps[lastCap].push(...table);ta
  const ca=caps[0].filter(c=>c.s==3).length,cb=caps[1].filter(c=>c.s==3).length;if(ca>cb)sc[0]+=7;else if(cb>ca)sc[1]+=7;
  total[0]+=sc[0];total[1]+=sc[1];render();
  let t='<b>نتيجة الدور</b><br>أنت: '+sc[0]+' نقطة (أوراق '+a+'، سباتي '+ca+'، بصرة '+bas[0]+')<br>الكمبيوتر: '+sc[1]+' نقطة (أوراق '+b+'، سباتي '+cb+'، بصرة '+bas[1]+')<br>المجموع: أنت '+total[0]+' - الكمبيوتر '+total[1]+'<br>';
- if(total[0]>=100||total[1]>=100){t+=total[0]>total[1]?'<b>🎉 مبروك يا هندسة، كسبت!</b>':total[1]>total[0]?'<b>الكمبيوتر كسب المرة دي، العب تاني.</b>':'<b>تعادل!</b>';total=[0,0];$('again').textContent='لعبة جديدة'}else $('again').textContent='الدور الجاي';
+ $('again').textContent='الدور الجاي';const m=Math.floor(Math.max(total[0],total[1])/100);if(m>mile){mile=m;setTimeout(dhikr,400)}
  $('endTxt').innerHTML=t;$('end').classList.add('on')}
 $('again').onclick=()=>{$('end').classList.remove('on');newRound()};
-$('nb').onclick=()=>{total=[0,0];newRound()};
+$('nb').onclick=()=>{total=[0,0];mile=0;newRound()};
 $('rb').onclick=()=>$('rules').classList.add('on');
 newRound();
 </script>
