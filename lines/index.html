@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متابعة خطوط الموبايل</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f5f9;color:#1b2430}
+header{background:#1f3a5f;color:#fff;padding:18px 14px;text-align:center}header h1{margin:0 0 4px;font-size:22px}header p{margin:0;font-size:13px;opacity:.85}
+main{max-width:860px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+.notice{background:#fff8e1;border:1px solid #f0d78a;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;color:#555;display:block;margin-bottom:2px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #ccd3de;border-radius:8px;font:inherit;background:#fff}
+input[type=number],input[dir=ltr]{direction:ltr;text-align:right}
+button{font:inherit;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:#1f3a5f;color:#fff}
+button.sec{background:#e3e8f0;color:#1b2430}button.del{background:#c0392b}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bar>*{flex:1;min-width:120px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:#555}
+.line{border-inline-start:6px solid #999}
+.op-vodafone{border-color:#e60000}.op-etisalat{border-color:#5cb531}.op-orange{border-color:#ff7900}.op-we{border-color:#5b2a86}
+.line h3{margin:0 0 4px;font-size:17px}.num{direction:ltr;display:inline-block;font-weight:bold;letter-spacing:1px}
+.meta{font-size:13px;color:#444;margin:3px 0}.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;color:#fff;background:#2e7d32}
+.badge.soon{background:#e68a00}.badge.late{background:#c0392b}.badge.none{background:#888}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.acts a{background:#e3e8f0;color:#1b2430;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:13px}
+#alerts div{background:#fdecea;border:1px solid #f5b7b1;border-radius:8px;padding:8px;margin-bottom:6px;font-size:14px}
+footer{text-align:center;font-size:12px;color:#666;padding:16px}
+</style></head><body>
+<header><h1>📱 متابعة خطوط الموبايل</h1><p>سجّل خطوطك ومواعيد تجديد الباقات وخد تنبيه قبل ما تخلص</p></header>
+<main>
+<div class="card notice">الصفحة دفتر شخصي لخطوطك أنت بس. كل البيانات محفوظة في متصفحك على جهازك ومش بتتبعت لأي مكان. مش بتعرف صاحب رقم ولا مكان أي موبايل، ومش بتتصل بشركات الاتصالات: أزرار الأكواد بتفتح الطلب في تطبيق الاتصال عندك وإنت اللي بتضغط اتصال. التنبيهات بتظهر هنا في الصفحة لما تفتحها (مش إشعارات على الموبايل).</div>
+<div id="alerts"></div>
+<div class="card stats"><div><b id="sTotal">0</b><span>عدد الخطوط</span></div><div><b id="sSoon">0</b><span>تجديد قريب</span></div><div><b id="sLate">0</b><span>متأخر</span></div><div><b id="sCost">0</b><span>إجمالي الشهري (ج)</span></div></div>
+<div class="card"><h3 style="margin-top:0" id="formTitle">إضافة خط</h3>
+<form id="f"><input type="hidden" id="id">
+<div class="grid">
+<div><label>الشبكة</label><select id="op"><option value="vodafone">فودافون</option><option value="etisalat">اتصالات</option><option value="orange">أورانج</option><option value="we">WE</option></select></div>
+<div><label>رقم الخط</label><input id="number" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx" required></div>
+<div><label>الاسم / صاحب الخط (للتمييز)</label><input id="label" placeholder="مثال: خطي الأساسي، خط الشغل"></div>
+<div><label>نوع الخط</label><select id="type"><option>كارت</option><option>فاتورة</option><option>كنترول</option><option>نت فقط</option></select></div>
+<div><label>الباقة / النظام</label><input id="bundle" placeholder="مثال: فليكس 70"></div>
+<div><label>تكلفة التجديد (ج)</label><input id="cost" type="number" min="0" step="0.5"></div>
+<div><label>تاريخ التجديد / الانتهاء</label><input id="renew" type="date"></div>
+<div><label>نبهني قبلها بـ (أيام)</label><input id="remind" type="number" min="0" value="3"></div>
+</div>
+<div style="margin-top:8px"><label>الرصيد / ملاحظات</label><textarea id="notes" rows="2" placeholder="مثال: الرصيد 40ج يوم 30/11، الخط على الراوتر"></textarea></div>
+<div class="acts"><button type="submit">حفظ</button><button type="button" class="sec" id="cancel">إلغاء التعديل</button></div></form></div>
+<div class="card"><div class="bar"><input id="q" placeholder="بحث بالرقم أو الاسم أو الباقة"><select id="fop"><option value="">كل الشبكات</option><option value="vodafone">فودافون</option><option value="etisalat">اتصالات</option><option value="orange">أورانج</option><option value="we">WE</option></select><select id="sort"><option value="renew">الترتيب: الأقرب تجديداً</option><option value="added">الترتيب: الأحدث إضافة</option><option value="op">الترتيب: الشبكة</option></select></div>
+<div class="acts" style="margin:0"><button class="sec" id="csv">تصدير CSV</button><button class="sec" id="bak">نسخة احتياطية (JSON)</button><button class="sec" id="imp">استرجاع نسخة</button><input type="file" id="file" accept=".json" hidden></div></div>
+<div id="list"></div>
+<div class="card" style="font-size:13px"><b>أكواد الاستعلام عن الرصيد (من مواقع الشركات الرسمية):</b><ul style="margin:6px 0 0;padding-inline-start:20px;line-height:1.9">
+<li>فودافون: <span class="num">*868#</span> (20 قرش) — web.vodafone.com.eg/ar/short-numbers</li>
+<li>WE: <span class="num">*550#</span> (5 قروش) — te.eg</li>
+<li>أورانج: <span class="num">#100#</span> ثم اختار الرصيد، أو <span class="num">#13#</span> لرسالة بمصاريف آخر 24 ساعة (orange.eg)</li>
+<li>اتصالات: <span class="num">*130#</span> — من كتيب اتصالات الرسمي القديم (2018)، لو ماشتغلش كلم 555 أو استخدم تطبيق My Etisalat</li></ul>
+<div style="margin-top:6px;color:#666">الأكواد ممكن تتغير وتكلف حسب نظامك، اتأكد من شركتك.</div></div>
+</main>
+<footer>صُنع بواسطة Eng Mostafa Ghanem · <a href="../">كل التطبيقات</a></footer>
+<script>
+const KEY='mlines.v1',OPN={vodafone:'فودافون',etisalat:'اتصالات',orange:'أورانج',we:'WE'};
+const CODE={vodafone:['*868#','رصيد'],we:['*550#','رصيد'],orange:['#100#','قائمة الرصيد'],etisalat:['*130#','رصيد']};
+let L=[];try{L=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){L=[]}
+const $=i=>document.getElementById(i),save=()=>localStorage.setItem(KEY,JSON.stringify(L));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR='٠١٢٣٤٥٦٧٨٩';const norm=s=>s.replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
+function days(d){if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+'T00:00:00')-t)/864e5)}
+function st(l){const d=days(l.renew);if(d===null)return['none','بدون تاريخ',0];if(d<0)return['late','متأخر '+(-d)+' يوم',2];if(d<=(+l.remind||0))return['soon',d===0?'النهارده':'باقي '+d+' يوم',1];return['','باقي '+d+' يوم',0]}
+function render(){
+ const q=$('q').value.trim().toLowerCase(),fo=$('fop').value,so=$('sort').value;
+ let a=L.filter(l=>(!fo||l.op===fo)&&(!q||[l.number,l.label,l.bundle,l.notes].join(' ').toLowerCase().includes(q)));
+ a.sort((x,y)=>so==='op'?x.op.localeCompare(y.op):so==='added'?y.t-x.t:(days(x.renew)===null)-(days(y.renew)===null)||days(x.renew)-days(y.renew));
+ $('list').innerHTML=a.map(l=>{const s=st(l),c=CODE[l.op];return`<div class="card line op-${l.op}"><h3>${esc(OPN[l.op])} — ${esc(l.label||'بدون اسم')} <span class="badge ${s[0]}">${s[1]}</span></h3>
+ <div class="meta"><span class="num">${esc(l.number)}</span> · ${esc(l.type)}${l.bundle?' · '+esc(l.bundle):''}${l.cost?' · '+esc(l.cost)+' ج':''}</div>
+ ${l.renew?`<div class="meta">التجديد: ${esc(l.renew)}</div>`:''}${l.notes?`<div class="meta">📝 ${esc(l.notes)}</div>`:''}
+ <div class="acts"><a href="tel:${encodeURIComponent(c[0])}">اتصل ${esc(c[0])} (${c[1]})</a><button class="sec" onclick="edit('${l.id}')">تعديل</button><button class="sec" onclick="renewed('${l.id}')">اتجدد +30 يوم</button><button class="del" onclick="del('${l.id}')">حذف</button></div></div>`}).join('')||'<div class="card" style="text-align:center;color:#666">لسه مفيش خطوط. ضيف أول خط من الفورم فوق.</div>';
+ const ss=L.map(st);$('sTotal').textContent=L.length;$('sSoon').textContent=ss.filter(s=>s[2]===1).length;$('sLate').textContent=ss.filter(s=>s[2]===2).length;$('sCost').textContent=L.reduce((n,l)=>n+(+l.cost||0),0);
+ $('alerts').innerHTML=L.filter(l=>st(l)[2]>0).map(l=>`<div>⏰ ${esc(OPN[l.op])} ${esc(l.number)} (${esc(l.label||'')}): ${st(l)[1]}</div>`).join('');
+}
+$('f').onsubmit=e=>{e.preventDefault();const n=norm($('number').value);if(n.length<8){alert('الرقم قصير');return}
+ const o={id:$('id').value||('l'+Date.now()),t:Date.now(),op:$('op').value,number:n,label:$('label').value.trim(),type:$('type').value,bundle:$('bundle').value.trim(),cost:$('cost').value,renew:$('renew').value,remind:$('remind').value,notes:$('notes').value.trim()};
+ const i=L.findIndex(x=>x.id===o.id);if(i>=0){o.t=L[i].t;L[i]=o}else L.push(o);save();reset();render()};
+function reset(){$('f').reset();$('id').value='';$('remind').value=3;$('formTitle').textContent='إضافة خط'}
+$('cancel').onclick=reset;
+window.edit=id=>{const l=L.find(x=>x.id===id);['op','number','label','type','bundle','cost','renew','remind','notes'].forEach(k=>$(k).value=l[k]||'');$('id').value=id;$('formTitle').textContent='تعديل خط';scrollTo({top:0,behavior:'smooth'})};
+window.del=id=>{if(confirm('تحذف الخط ده من الدفتر؟')){L=L.filter(x=>x.id!==id);save();render()}};
+window.renewed=id=>{const l=L.find(x=>x.id===id),b=l.renew&&days(l.renew)>=0?new Date(l.renew+'T00:00:00'):new Date();b.setDate(b.getDate()+30);l.renew=b.getFullYear()+'-'+String(b.getMonth()+1).padStart(2,'0')+'-'+String(b.getDate()).padStart(2,'0');save();render()};
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+$('csv').onclick=()=>{const h=['الشبكة','الرقم','الاسم','النوع','الباقة','التكلفة','التجديد','ملاحظات'];const r=L.map(l=>[OPN[l.op],l.number,l.label,l.type,l.bundle,l.cost,l.renew,l.notes].map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(','));dl('mobile-lines.csv','\ufeff'+[h.join(',')].concat(r).join('\n'),'text/csv')};
+$('bak').onclick=()=>dl('mobile-lines-backup.json',JSON.stringify(L),'application/json');
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const a=JSON.parse(r.result);if(!Array.isArray(a))throw 0;if(confirm('هيستبدل الدفتر الحالي بالنسخة ('+a.length+' خط). متأكد؟')){L=a;save();render()}}catch(x){alert('الملف مش نسخة صحيحة')}};r.readAsText(f)};
+['q','fop','sort'].forEach(i=>$(i).oninput=render);render();
+</script></body></html>
