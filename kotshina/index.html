@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>كوتشينة - بصرة</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0b5d3b;background:radial-gradient(circle at 50% 40%,#12804f,#07402a);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:560px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}
+.btn{background:#f5c542;color:#222;border:0;border-radius:10px;padding:8px 14px;font-weight:bold;font-size:15px;cursor:pointer;font-family:inherit}
+.btn.sec{background:#ffffff30;color:#fff}
+.score{width:100%;max-width:560px;display:flex;justify-content:space-around;font-size:14px;padding:0 10px}
+.score b{color:#f5c542}
+.area{width:100%;max-width:560px;padding:8px 10px}
+.lbl{font-size:13px;opacity:.85;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:86px;align-items:center}
+.table{background:#00000030;border-radius:14px;padding:10px;min-height:120px}
+.card{width:54px;height:80px;background:#fff;border-radius:7px;color:#111;display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;font-weight:bold;font-size:17px;box-shadow:0 2px 5px #0006;direction:ltr;position:relative;user-select:none}
+.card.red{color:#c4161c}
+.card .c{font-size:26px;text-align:center;line-height:1}
+.card .b{align-self:flex-end;transform:rotate(180deg)}
+.card.back{background:repeating-linear-gradient(45deg,#8a1c2b,#8a1c2b 5px,#b52a3c 5px,#b52a3c 10px);border:3px solid #fff}
+.mine .card{cursor:pointer;transition:transform .15s}
+.mine .card:active{transform:translateY(-8px)}
+.card.sel{outline:3px solid #f5c542;transform:translateY(-6px)}
+#msg{min-height:42px;text-align:center;font-size:15px;padding:6px 10px;max-width:560px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal.on{display:flex}
+.box{background:#0e4a31;border-radius:14px;padding:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+.opt{border:2px solid #fff4;border-radius:10px;padding:8px;margin:8px 0;cursor:pointer}
+.opt:active{background:#fff2}
+.opt .row{min-height:0}
+.rules{font-size:14px;line-height:1.8}
+footer{font-size:12px;opacity:.7;padding:10px}
+</style>
+</head>
+<body>
+<header><h1>🃏 كوتشينة - بصرة</h1><div><button class="btn sec" id="rb">القواعد</button> <button class="btn" id="nb">لعبة جديدة</button></div></header>
+<div class="score">
+<div>أنت: <b id="sMe">0</b></div><div>الكمبيوتر: <b id="sCpu">0</b></div><div>الهدف: <b>100</b></div><div>الكوتشينة: <b id="deckN">0</b></div>
+</div>
+<div class="area"><div class="lbl">الكمبيوتر (<span id="cpuN">0</span> ورقة) - أخد <span id="cpuCap">0</span> ورقة</div><div class="row" id="cpuHand"></div></div>
+<div class="area"><div class="lbl">الأرض</div><div class="row table" id="table"></div></div>
+<div id="msg"></div>
+<div class="area mine"><div class="lbl">ورقك - أخدت <span id="meCap">0</span> ورقة</div><div class="row" id="myHand"></div></div>
+<footer>Eng Mostafa Ghanem · اللعبة شغالة على جهازك بس</footer>
+
+<div class="modal" id="pick"><div class="box"><div style="font-weight:bold">اختار تلم إيه:</div><div id="opts"></div></div></div>
+<div class="modal" id="end"><div class="box"><div id="endTxt" class="rules"></div><p><button class="btn" id="again">كمّل</button></p></div></div>
+<div class="modal" id="rules"><div class="box rules">
+<b>طريقة اللعب (بصرة)</b><br>
+• كل لاعب بياخد 4 ورقات، و4 ورقات مكشوفة على الأرض.<br>
+• تنزل ورقة: لو فيه على الأرض ورقة بنفس الرقم تلمهم كلهم.<br>
+• الأرقام (آس=1 لحد 10) كمان تلم أي ورقات مجموعهم مع ورقتك = 11.<br>
+• الولد (J) يلم كل الأرض. البنت والشايب بيلموا زيهم بس.<br>
+• لو لمّيت كل الأرض بورقة غير الولد = بصرة (10 نقط).<br>
+• آخر واحد لمّ ياخد باقي الأرض في آخر الدور.<br>
+<b>النقط:</b> أكتر أوراق 30، أكتر سباتي 7، 10 ديناري 3، 2 سباتي 2، كل آس 1، كل ولد 1، كل بصرة 10.<br>
+أول واحد يوصل 100 يكسب.
+<p><button class="btn" onclick="rules.classList.remove('on')">تمام</button></p></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const SU=['♠','♥','♦','♣'],RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let deck,table,hands,caps,bas,lastCap,turn,total=[0,0],busy=false;
+function mk(){const d=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({s,r:r+1});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
+function cardEl(c,onclick,extra){const e=document.createElement('div');e.className='card'+(SU[c.s]=='♥'||SU[c.s]=='♦'?' red':'')+(extra?' '+extra:'');e.innerHTML='<span>'+RK[c.r-1]+'</span><span class="c">'+SU[c.s]+'</span><span class="b">'+RK[c.r-1]+'</span>';if(onclick)e.onclick=onclick;return e}
+function backEl(){const e=document.createElement('div');e.className='card back';return e}
+function newRound(){deck=mk();table=deck.splice(0,4);hands=[[],[]];caps=[[],[]];bas=[0,0];lastCap=-1;turn=0;
+ // avoid jack on the table at start
+ while(table.some(c=>c.r==11)){deck.push(...table);table=deck.splice(0,4)}
+ deal();render();say('دورك. دوس على ورقة تنزلها.')}
+function deal(){for(let i=0;i<4;i++){hands[0].push(deck.shift());hands[1].push(deck.shift())}}
+function options(c){const o=[];if(c.r==11){return table.length?[table.slice()]:[]}
+ const eq=table.filter(t=>t.r==c.r);if(eq.length)o.push(eq);
+ if(c.r<=10){const nums=table.filter(t=>t.r<=10);const need=11-c.r;const n=nums.length;
+  for(let m=1;m<(1<<n);m++){let sum=0,sub=[];for(let i=0;i<n;i++)if(m>>i&1){sum+=nums[i].r;sub.push(nums[i])}
+   if(sum==need)o.push(sub)}}
+ return o}
+function sameSet(a,b){return a.length==b.length&&a.every(x=>b.includes(x))}
+function play(p,c,opt){hands[p].splice(hands[p].indexOf(c),1);
+ if(opt){opt.forEach(t=>table.splice(table.indexOf(t),1));caps[p].push(c,...opt);lastCap=p;
+  if(!table.length&&c.r!=11){bas[p]++;return 'بصرة! +10'}return 'لمّ '+(opt.length+1)+' ورقات'}
+ table.push(c);return 'نزل '+RK[c.r-1]+SU[c.s]}
+function say(t){$('msg').textContent=t}
+function render(){$('cpuHand').replaceChildren(...hands[1].map(backEl));
+ $('table').replaceChildren(...table.map(t=>cardEl(t)));
+ $('myHand').replaceChildren(...hands[0].map(c=>cardEl(c,()=>mine(c))));
+ $('cpuN').textContent=hands[1].length;$('deckN').textContent=deck.length;$('meCap').textContent=caps[0].length;$('cpuCap').textContent=caps[1].length;
+ $('sMe').textContent=total[0];$('sCpu').textContent=total[1]}
+function mine(c){if(turn!=0||busy)return;const o=options(c);
+ if(o.length<=1){finish(0,c,o[0]);return}
+ const box=$('opts');box.replaceChildren();
+ o.forEach(s=>{const d=document.createElement('div');d.className='opt';const r=document.createElement('div');r.className='row';s.forEach(t=>r.appendChild(cardEl(t)));d.appendChild(r);d.onclick=()=>{$('pick').classList.remove('on');finish(0,c,s)};box.appendChild(d)});
+ const d=document.createElement('div');d.className='opt';d.textContent='مش هلم، أنزل الورقة بس';d.onclick=()=>{$('pick').classList.remove('on');finish(0,c,null)};box.appendChild(d);
+ $('pick').classList.add('on')}
+function finish(p,c,opt){const m=play(p,c,opt);say((p?'الكمبيوتر: ':'أنت: ')+m);render();turn=1-p;busy=true;
+ setTimeout(()=>{busy=false;next()},p?700:900)}
+function next(){
+ if(!hands[0].length&&!hands[1].length){if(deck.length){deal();render()}else return endRound()}
+ if(turn==1){cpu()}else if(!hands[0].length){turn=1;cpu()}}
+function cpu(){if(!hands[1].length){turn=0;if(!hands[0].length)return next();return}
+ let best=null,bs=-1e9;
+ for(const c of hands[1]){const o=options(c);
+  if(!o.length){const s=-5+(c.r==11?-8:0)+(table.length==0?0:0);if(s>bs){bs=s;best={c,o:null}}continue}
+  for(const s of o){let v=s.length*3+(s.some(t=>t.s==2&&t.r==10)?6:0)+(s.some(t=>t.s==3&&t.r==2)?4:0)+(s.length==table.length&&c.r!=11?12:0)-(c.r==11?(s.length>2?-2:6):0);
+   if(v>bs){bs=v;best={c,o:s}}}}
+ // if no capture, throw lowest-value card
+ if(!best.o){const ns=hands[1].filter(c=>c.r!=11);const pool=(ns.length?ns:hands[1]).slice().sort((x,y)=>(x.r>10?0:x.r)-(y.r>10?0:y.r));best={c:pool[0],o:null}}
+ finish(1,best.c,best.o)}
+function endRound(){if(table.length&&lastCap>=0){caps[lastCap].push(...table);table=[]}
+ const sc=[0,0];
+ for(let p=0;p<2;p++){caps[p].forEach(c=>{if(c.r==1)sc[p]++;if(c.r==11)sc[p]++;if(c.r==10&&c.s==2)sc[p]+=3;if(c.r==2&&c.s==3)sc[p]+=2});sc[p]+=bas[p]*10}
+ const a=caps[0].length,b=caps[1].length;if(a>b)sc[0]+=30;else if(b>a)sc[1]+=30;
+ const ca=caps[0].filter(c=>c.s==3).length,cb=caps[1].filter(c=>c.s==3).length;if(ca>cb)sc[0]+=7;else if(cb>ca)sc[1]+=7;
+ total[0]+=sc[0];total[1]+=sc[1];render();
+ let t='<b>نتيجة الدور</b><br>أنت: '+sc[0]+' نقطة (أوراق '+a+'، سباتي '+ca+'، بصرة '+bas[0]+')<br>الكمبيوتر: '+sc[1]+' نقطة (أوراق '+b+'، سباتي '+cb+'، بصرة '+bas[1]+')<br>المجموع: أنت '+total[0]+' - الكمبيوتر '+total[1]+'<br>';
+ if(total[0]>=100||total[1]>=100){t+=total[0]>total[1]?'<b>🎉 مبروك يا هندسة، كسبت!</b>':total[1]>total[0]?'<b>الكمبيوتر كسب المرة دي، العب تاني.</b>':'<b>تعادل!</b>';total=[0,0];$('again').textContent='لعبة جديدة'}else $('again').textContent='الدور الجاي';
+ $('endTxt').innerHTML=t;$('end').classList.add('on')}
+$('again').onclick=()=>{$('end').classList.remove('on');newRound()};
+$('nb').onclick=()=>{total=[0,0];newRound()};
+$('rb').onclick=()=>$('rules').classList.add('on');
+newRound();
+</script>
+</body>
+</html>
