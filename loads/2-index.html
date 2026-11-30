@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لعبة توزيع الأحمال</title>
+<style>
+:root{--ink:#251f21;--ink2:#6b6064;--page:#fdfbf9;--line:#e3dcd8;--teal:#2f7f6f;--raised:#f3eeea;--red:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+main{max-width:860px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:25px;margin:6px 0}h2{font-size:19px;margin:0 0 6px}.sub{color:var(--ink2);margin:0 0 10px;font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:var(--page);padding:8px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:12px}
+.score{font-size:20px;font-weight:700;color:var(--teal)}
+.sec{border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px;margin-top:16px}
+.btn{min-height:46px;padding:0 20px;border-radius:6px;border:1px solid var(--line);background:var(--page);font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.ld{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ld:last-child{border-bottom:0}
+.ld .n{flex:1;min-width:150px}.ld .n small{display:block;color:var(--ink2);font-size:12px}
+.sel{display:flex;gap:6px}.sel button{min-width:46px;min-height:42px;border:1px solid var(--line);border-radius:6px;background:var(--page);font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.sel button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--raised);font-size:13px;text-align:center}
+.card b{display:block;font-size:16px;color:var(--teal)}
+.card.hot b{color:var(--red)}
+.msg{margin-top:12px;padding:12px;border-radius:6px;background:var(--raised);font-size:15px;display:none}
+.msg.ok{display:block;background:#e6f4ef;color:#1d6a58}.msg.bad{display:block;background:#fbeaea;color:var(--red)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+th,td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:center;white-space:nowrap}
+th{color:var(--ink2);font-weight:600;background:var(--raised)}tfoot td{font-weight:700;background:var(--raised)}
+.tr{display:flex;gap:8px;flex-wrap:wrap}.tr button{flex:1;min-width:80px;min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--page);font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.tr button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.note{background:#fff6e0;border-radius:6px;padding:12px;margin-top:14px;font-size:13px}
+.brand{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:22px}
+svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+svg text{font-family:system-ui,Tahoma,Arial,sans-serif}
+#banner{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:30;background:#fff;border:2px solid #c1121f;border-radius:12px;padding:10px 22px;text-align:center;font-weight:700;color:#8a0f1c;font-size:18px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.15);width:min(90vw,340px)}
+.rose{position:fixed;top:-40px;z-index:29;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head><body>
+<div id="banner"><div>سبحان الله وبحمده</div><div>سبحان الله العظيم</div></div>
+<main>
+<div class="top"><div><h1>لعبة توزيع الأحمال</h1></div><div class="score">النقاط: <span id="sc">0</span></div></div>
+<p class="sub">مصنع فيه 10 ماتورات 3 فاز وماكينة تغليف، ومحول بيغذي لوحة توزيع. وزّع الأحمال صح، وكل 100 نقطة ليك مفاجأة.</p>
+
+<svg id="sld" viewBox="0 0 640 230" aria-label="مخطط أحادي الخط"></svg>
+
+<div class="sec"><h2>1) وزّع الأحمال 3 فاز على 3 مخارج</h2>
+<p class="sub">اختار لكل حمل المخرج (1 أو 2 أو 3) في لوحة التوزيع. الهدف إن الأحمال تتوزع متوازنة على المخارج (فرق الطلب بين أكبر وأصغر مخرج أقل من 5% من المتوسط). الكسارة والضاغط أحمال تقيلة، متحطهمش مع بعض.</p>
+<div id="l3"></div>
+<div class="cards" id="fc"></div>
+<button class="btn p" id="ck1">تحقق من التوزيع</button><div class="msg" id="m1"></div></div>
+
+<div class="sec"><h2>2) وزّع الأحمال أحادية الفاز على الفازات</h2>
+<p class="sub">الإضاءة والمآخذ والتكييف وسخان التغليف أحمال فاز واحد. وزعها على L1 وL2 وL3 عشان التيار يتوزع (الهدف: عدم اتزان أقل من 5%). الماتورات 3 فاز متزنة بطبيعتها.</p>
+<div id="l1"></div>
+<div class="cards" id="pc"></div>
+<button class="btn p" id="ck2">تحقق من الفازات</button><div class="msg" id="m2"></div></div>
+
+<div class="sec"><h2>3) اختار المحول</h2>
+<p class="sub">اختار قدرة المحول (kVA). القاعدة: الطلب الكلي بعد معامل الاستفادة ومعامل التباين 0.9 مايزيدش عن 80% من قدرة المحول، وتسيب هامش للتوسع.</p>
+<div class="tr" id="tr"></div>
+<div class="cards" id="tc"></div>
+<button class="btn p" id="ck3">تحقق من المحول</button><div class="msg" id="m3"></div></div>
+
+<div class="sec"><h2>جدول الأحمال</h2>
+<p class="sub">بيتحدّث تلقائي مع اختياراتك. المعادلات: kW دخل = قدرة العمود ÷ الكفاءة، kVA = kW ÷ cos φ، التيار 3 فاز = kVA×1000 ÷ (√3×400)، وفاز واحد = kW×1000 ÷ (230×cos φ). القاطع المقترح = أقرب قيمة قياسية ≥ 1.25 × التيار.</p>
+<div class="tw"><table><thead><tr><th>م</th><th>الحمل</th><th>kW عمود</th><th>η</th><th>cos φ</th><th>kW دخل</th><th>kVA</th><th>التيار A</th><th>معامل الاستفادة</th><th>kVA طلب</th><th>التغذية</th><th>القاطع A</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+<div class="note">القيم تقريبية لأغراض التعلم (جهد 400/230 فولت، ماتورات قياسية). للتنفيذ الفعلي راجع الكود المصري وجداول المصنّع وحسابات تيار البدء.</div>
+<div style="margin-top:12px"><button class="btn" id="csv">تحميل الجدول (CSV)</button> <button class="btn" id="rs">ابدأ من جديد</button></div></div>
+
+<div class="brand">Eng Mostafa Ghanem</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// 3-phase loads: name, shaft kW, eff, pf, demand(utilization) factor
+const L3=[
+['م1 مضخة تغذية',7.5,.90,.84,.8],['م2 مضخة تبريد',7.5,.90,.84,.8],['م3 ضاغط هواء',22,.93,.86,.85],
+['م4 مروحة شفط',11,.91,.85,.9],['م5 سير ناقل 1',5.5,.89,.83,.9],['م6 سير ناقل 2',5.5,.89,.83,.9],
+['م7 خلاط',15,.92,.86,.75],['م8 كسارة',30,.93,.87,.7],['م9 مروحة تهوية',4,.88,.82,1],['م10 رافعة',11,.91,.85,.5],
+['ماكينة التغليف (3 فاز)',9,1,.85,.8]].map(a=>({n:a[0],p:a[1],e:a[2],pf:a[3],df:a[4],ph:3}));
+const L1=[['إضاءة الصالة',3,.95,.9],['إضاءة خارجية',1.5,.95,.9],['المآخذ',3,.9,.6],['تكييف المكتب',2.5,.85,.8],['تكييف الإدارة',2.5,.85,.8],['سخان وتحكم التغليف',2.2,1,.8]]
+.map(a=>({n:a[0],p:a[1],e:1,pf:a[2],df:a[3],ph:1}));
+const SZ=[100,160,250,315,400,630,800,1000],BR=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600];
+const DIV=0.9,V3=400,V1=230;
+[...L3,...L1].forEach(l=>{l.kw=l.p/l.e;l.kva=l.kw/l.pf;l.i=l.ph==3?l.kva*1000/(Math.sqrt(3)*V3):l.kw*1000/(V1*l.pf);l.dk=l.kva*l.df;l.di=l.i*l.df;l.br=BR.find(b=>b>=1.25*l.i)||'>1600'});
+let A3=Array(L3.length).fill(0),A1=Array(L1.length).fill(0),T=0,best=[0,0,0,0],lastC=0;
+const f1=x=>x.toFixed(1);
+function sel(el,list,as,k,labs,cb){el.innerHTML='';list.forEach((l,i)=>{const d=document.createElement('div');d.className='ld';
+d.innerHTML='<div class="n">'+l.n+'<small><bdi dir="ltr">'+f1(l.p)+' kW • '+f1(l.i)+' A</bdi> • معامل الاستفادة <bdi dir="ltr">'+l.df+'</bdi></small></div><div class="sel"></div>';
+const s=d.querySelector('.sel');labs.forEach((t,j)=>{const b=document.createElement('button');b.textContent=t;if(as[i]==j+1)b.className='on';b.onclick=()=>{as[i]=j+1;cb()};s.appendChild(b)});el.appendChild(d)})}
+function feeders(){const r=[0,0,0].map(()=>({k:0,i:0,b:0,n:0}));L3.forEach((l,i)=>{const a=A3[i];if(a){const f=r[a-1];f.k+=l.dk;f.i+=l.di;f.n++}});
+r.forEach(f=>f.b=BR.find(b=>b>=1.25*f.i)||0);return r}
+function phases(){const p=[0,0,0];L1.forEach((l,i)=>{if(A1[i])p[A1[i]-1]+=l.di});return p}
+function demand(){return DIV*[...L3,...L1].reduce((s,l)=>s+l.dk,0)}
+function draw(){
+sel($('l3'),L3,A3,0,['1','2','3'],draw);sel($('l1'),L1,A1,0,['L1','L2','L3'],draw);
+const F=feeders();$('fc').innerHTML=F.map((f,i)=>'<div class="card">مخرج '+(i+1)+'<b>'+f1(f.k)+' kVA</b>'+f.n+' أحمال • '+f1(f.i)+' A<br>قاطع '+(f.b||'-')+' A</div>').join('');
+const P=phases(),avg=(P[0]+P[1]+P[2])/3;const unb=avg?Math.max(...P.map(x=>Math.abs(x-avg)))/avg*100:0;
+const In=Math.sqrt(P[0]*P[0]+P[1]*P[1]+P[2]*P[2]-P[0]*P[1]-P[1]*P[2]-P[0]*P[2]);
+$('pc').innerHTML=P.map((x,i)=>'<div class="card">L'+(i+1)+'<b>'+f1(x)+' A</b></div>').join('')+'<div class="card" style="grid-column:1/-1">عدم الاتزان: <b style="display:inline">'+f1(unb)+'%</b> • تيار النيوترال التقريبي: '+f1(In)+' A</div>';
+const D=demand();$('tr').innerHTML='';SZ.forEach(s=>{const b=document.createElement('button');b.textContent=s+' kVA';if(T==s)b.className='on';b.onclick=()=>{T=s;draw()};$('tr').appendChild(b)});
+const ld=T?D/T*100:0;$('tc').innerHTML='<div class="card">الطلب الكلي<b>'+f1(D)+' kVA</b></div><div class="card '+(ld>100?'hot':'')+'">تحميل المحول<b>'+(T?f1(ld)+'%':'-')+'</b></div><div class="card">تيار الجهد المنخفض<b>'+(T?f1(T*1000/(Math.sqrt(3)*V3))+' A':'-')+'</b></div>';
+table(F);sld(F,T,D)}
+function table(F){let h='';[...L3,...L1].forEach((l,i)=>{const a=l.ph==3?A3[i]:A1[i];const m=l.ph==3?(a?'مخرج '+a:'-'):(a?'L'+a:'-');
+h+='<tr><td>'+(i+1)+'</td><td style="text-align:right">'+l.n+'</td><td>'+f1(l.p)+'</td><td>'+(l.e==1?'-':l.e)+'</td><td>'+l.pf+'</td><td>'+f1(l.kw)+'</td><td>'+f1(l.kva)+'</td><td>'+f1(l.i)+'</td><td>'+l.df+'</td><td>'+f1(l.dk)+'</td><td>'+m+'</td><td>'+l.br+'</td></tr>'});
+$('tb').innerHTML=h;const a=[...L3,...L1];const tk=a.reduce((s,l)=>s+l.kw,0),tv=a.reduce((s,l)=>s+l.kva,0),td=a.reduce((s,l)=>s+l.dk,0);
+$('tf').innerHTML='<tr><td colspan="5">الإجمالي (موصّل)</td><td>'+f1(tk)+'</td><td>'+f1(tv)+'</td><td></td><td></td><td>'+f1(td)+'</td><td colspan="2"></td></tr><tr><td colspan="9">الطلب بعد معامل التباين '+DIV+'</td><td>'+f1(td*DIV)+'</td><td colspan="2"></td></tr>'}
+function sld(F,T,D){const x=[330,470,610];let s='<rect x="10" y="10" width="620" height="210" fill="#fff"/>';
+s+='<circle cx="60" cy="40" r="20" fill="none" stroke="#251f21" stroke-width="2"/><circle cx="60" cy="62" r="20" fill="none" stroke="#251f21" stroke-width="2"/><line x1="60" y1="10" x2="60" y2="20" stroke="#251f21" stroke-width="2"/><text x="60" y="100" text-anchor="middle" font-size="13" font-weight="700">محول '+(T?T+' kVA':'؟')+'</text><text x="60" y="116" text-anchor="middle" font-size="11" fill="#6b6064">11kV/0.4kV</text>';
+s+='<line x1="60" y1="82" x2="60" y2="140" stroke="#251f21" stroke-width="2"/><line x1="60" y1="140" x2="190" y2="140" stroke="#251f21" stroke-width="2"/><rect x="190" y="130" width="14" height="20" fill="#fff" stroke="#251f21" stroke-width="2"/><text x="197" y="168" text-anchor="middle" font-size="11">القاطع الرئيسي</text><text x="197" y="182" text-anchor="middle" font-size="11" fill="#2f7f6f">'+(T?(BR.find(b=>b>=T*1000/(Math.sqrt(3)*V3))||'')+' A':'')+'</text>';
+s+='<line x1="204" y1="140" x2="250" y2="140" stroke="#251f21" stroke-width="2"/><rect x="250" y="126" width="12" height="40" fill="#2f7f6f"/><text x="256" y="190" text-anchor="middle" font-size="11">قضبان اللوحة</text>';
+s+='<line x1="256" y1="126" x2="256" y2="60" stroke="#251f21" stroke-width="2"/>';
+F.forEach((f,i)=>{const px=x[i];s+='<line x1="256" y1="'+(60+i*0)+'" x2="'+px+'" y2="60" stroke="#251f21" stroke-width="2"/><rect x="'+(px-7)+'" y="60" width="14" height="20" fill="#fff" stroke="#251f21" stroke-width="2"/><line x1="'+px+'" y1="80" x2="'+px+'" y2="105" stroke="#251f21" stroke-width="2"/><circle cx="'+px+'" cy="120" r="14" fill="none" stroke="#251f21" stroke-width="2"/><text x="'+px+'" y="125" text-anchor="middle" font-size="14" font-weight="700">M</text><text x="'+px+'" y="152" text-anchor="middle" font-size="12" font-weight="700">مخرج '+(i+1)+'</text><text x="'+px+'" y="168" text-anchor="middle" font-size="11" fill="#2f7f6f">'+f1(f.k)+' kVA</text><text x="'+px+'" y="184" text-anchor="middle" font-size="11" fill="#6b6064">'+f.n+' أحمال</text>'});
+s+='<text x="320" y="30" font-size="11" fill="#6b6064" text-anchor="middle">طلب كلي '+f1(D)+' kVA</text>';$('sld').innerHTML=s}
+// scoring
+function total(){return best.reduce((a,b)=>a+b,0)}
+function award(){const t=total();$('sc').textContent=t;if(Math.floor(t/100)>lastC){lastC=Math.floor(t/100);celebrate()}else lastC=Math.max(lastC,Math.floor(t/100))}
+function celebrate(){const b=$('banner');b.style.display='block';for(let i=0;i<40;i++){const r=document.createElement('div');r.className='rose';r.textContent='🌹';r.style.left=Math.random()*96+'vw';r.style.fontSize=(18+Math.random()*16)+'px';r.style.animationDuration=(2.5+Math.random()*2.5)+'s';r.style.animationDelay=(Math.random()*1.2)+'s';document.body.appendChild(r);setTimeout(()=>r.remove(),6500)}setTimeout(()=>b.style.display='none',4200)}
+function msg(id,ok,t){const m=$(id);m.className='msg '+(ok?'ok':'bad');m.innerHTML=t}
+$('ck1').onclick=()=>{if(A3.includes(0)){msg('m1',false,'لسه فيه أحمال ماتوزعتش.');return}
+const F=feeders(),k=F.map(f=>f.k),avg=(k[0]+k[1]+k[2])/3,sp=(Math.max(...k)-Math.min(...k))/avg*100;
+let pts=sp<=5?150:sp<=10?110:sp<=20?60:20;
+const big=(A3[2]==A3[7]);if(big)pts=Math.max(0,pts-40);
+best[0]=Math.max(best[0],pts);award();
+msg('m1',sp<=5&&!big,'فرق الطلب بين المخارج: '+f1(sp)+'%. '+(big?'الكسارة والضاغط على نفس المخرج، ده بيزود هبوط الجهد وقت التشغيل (-40). ':'')+(sp<=5?'توزيع ممتاز.':'جرّب تبدّل أحمال بين أكبر مخرج وأصغر واحد.')+' نقاط الخطوة: '+pts)};
+$('ck2').onclick=()=>{if(A1.includes(0)){msg('m2',false,'لسه فيه أحمال ماتوزعتش.');return}
+const P=phases(),avg=(P[0]+P[1]+P[2])/3,u=Math.max(...P.map(x=>Math.abs(x-avg)))/avg*100;
+const pts=u<=5?100:u<=10?70:u<=20?40:10;best[1]=Math.max(best[1],pts);award();
+msg('m2',u<=5,'عدم اتزان التيار: '+f1(u)+'%. '+(u<=5?'اتزان ممتاز.':'الحمل الكبير في فاز واحد بيعمل تيار نيوترال وسخونة. جرّب تغيّر.')+' نقاط الخطوة: '+pts)};
+$('ck3').onclick=()=>{if(!T){msg('m3',false,'اختار قدرة المحول الأول.');return}
+const D=demand(),rec=SZ.find(s=>D/s<=.8),ld=D/T*100;let pts,t;
+if(T==rec){pts=100;t='اختيار سليم. التحميل '+f1(ld)+'% وفيه هامش للتوسع.'}
+else if(T<D){pts=0;t='المحول ده بيتحمّل أكتر من قدرته ('+f1(ld)+'%). غير مقبول.'}
+else if(T<rec){pts=30;t='التحميل '+f1(ld)+'%: شغال بس من غير هامش توسع كفاية.'}
+else if(T==SZ[SZ.indexOf(rec)+1]){pts=60;t='آمن لكن أكبر شوية من اللازم، التحميل '+f1(ld)+'%. المحول الأقل كان كفاية.'}
+else{pts=30;t='محول كبير أوي، التحميل '+f1(ld)+'% وفلوس زيادة وفاقد على الفاضي.'}
+best[2]=Math.max(best[2],pts);if(best[0]==150&&best[1]==100&&best[2]==100)best[3]=50;award();
+msg('m3',T==rec,t+(best[3]?' مكافأة التميز: +50.':'')+' نقاط الخطوة: '+pts)};
+$('rs').onclick=()=>{A3.fill(0);A1.fill(0);T=0;best=[0,0,0,0];lastC=0;$('sc').textContent=0;['m1','m2','m3'].forEach(i=>$(i).className='msg');draw()};
+$('csv').onclick=()=>{const rows=[['م','الحمل','kW عمود','كفاءة','cos','kW دخل','kVA','التيار A','معامل الاستفادة','kVA طلب','التغذية','القاطع A']];
+[...L3,...L1].forEach((l,i)=>{const a=l.ph==3?A3[i]:A1[i];rows.push([i+1,l.n,l.p,l.e,l.pf,f1(l.kw),f1(l.kva),f1(l.i),l.df,f1(l.dk),a?(l.ph==3?'مخرج '+a:'L'+a):'',l.br])});
+const b=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='load-schedule.csv';a.click()};
+draw();
+</script>
+</body></html>
