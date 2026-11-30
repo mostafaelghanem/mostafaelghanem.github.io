@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حساب مقطع الكابل</title>
+<style>
+:root{--ink:#251f21;--ink2:#6b6064;--page:#fdfbf9;--line:#e3dcd8;--teal:#2f7f6f;--raised:#f3eeea}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:24px 18px 40px}
+h1{font-size:26px;margin:8px 0}h2{font-size:19px;margin:26px 0 10px}.sub{color:var(--ink2);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px}.lbl{color:var(--ink2);font-size:13px}
+input,select{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:16px;width:100%;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--page);color:var(--ink);font:inherit;cursor:pointer}
+.chip[data-on=true]{border-color:var(--teal);color:var(--teal);font-weight:600}
+.act{display:flex;gap:10px;margin-top:20px}.btn{min-height:48px;padding:0 22px;border-radius:6px;border:1px solid var(--line);background:var(--page);font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--page);border-color:var(--ink);flex:1}
+.res{margin-top:24px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:18px}
+.big{font-size:30px;font-weight:700;color:var(--teal);margin:4px 0 2px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}.row b{font-weight:600}.row span{color:var(--ink2)}
+.ok{color:var(--teal);font-weight:600}.bad{color:#b3261e;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+th{color:var(--ink2);font-weight:600}
+.mt{margin-top:10px;padding:10px 12px;background:var(--raised);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:14px;text-align:left;direction:ltr}
+.warn{background:#fff6e0;border-radius:6px;padding:12px;margin-top:16px;font-size:14px}
+.err{background:#fbeaea;border-radius:6px;padding:12px;margin-top:16px}
+.brand{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:22px}
+.foot{color:var(--ink2);font-size:13px;text-align:center;margin-top:10px}
+a{color:var(--teal)}
+</style></head><body>
+<main>
+<h1>حساب مساحة مقطع الكابل</h1>
+<p class="sub">ادخل التيار والطول، والبرنامج يطلعلك المقطع المناسب من التحميل وهبوط الجهد</p>
+
+<h2>البيانات</h2>
+<div class="field" style="margin-bottom:14px"><span class="lbl">النظام</span>
+<div class="chips" id="sys">
+<button class="chip" data-v="1" data-on="true">أحادي الوجه 220 فولت</button>
+<button class="chip" data-v="3">ثلاثي الوجه 380 فولت</button>
+</div></div>
+<div class="field" style="margin-bottom:14px"><span class="lbl">مادة الموصل</span>
+<div class="chips" id="mat">
+<button class="chip" data-v="cu" data-on="true">نحاس</button>
+<button class="chip" data-v="al">ألومنيوم</button>
+</div></div>
+<div class="grid">
+<div class="field"><span class="lbl">التيار (أمبير)</span><input id="i" type="number" min="0" step="any" placeholder="مثال: 60"></div>
+<div class="field"><span class="lbl">طول الكابل (متر)</span><input id="l" type="number" min="0" step="any" placeholder="مثال: 50"></div>
+<div class="field"><span class="lbl">الجهد (فولت)</span><input id="v" type="number" min="0" step="any" value="220"></div>
+<div class="field"><span class="lbl">معامل القدرة cos φ</span><input id="pf" type="number" min="0.5" max="1" step="0.01" value="0.8"></div>
+<div class="field"><span class="lbl">هبوط الجهد المسموح %</span>
+<select id="vd"><option value="3">3% (إضاءة)</option><option value="4" selected>4%</option><option value="5">5% (أحمال قوى)</option></select></div>
+<div class="field"><span class="lbl">أو جرّب مقطع معين (مم²) - اختياري</span>
+<select id="manual"><option value="">بدون تحديد</option></select></div>
+</div>
+<div class="act"><button class="btn p" id="go">احسب</button></div>
+<div id="out"></div>
+
+<div class="warn">القيم المستخدمة تقريبية: أمبيرية الكابل عزل PVC عند 30°م، ومقاومية النحاس γ=56 والألومنيوم γ=35. للتنفيذ النهائي راجع جداول الشركة المصنعة والكود المصري، وراعِ معاملات التصحيح (درجة الحرارة، طريقة التمديد، تجميع الكابلات).</div>
+
+<div class="brand">Eng Mostafa Ghanem</div>
+<div class="foot">حساب مقطع الكابل من التيار والطول وهبوط الجهد</div>
+</main>
+<script>
+const SIZES=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300];
+// أمبيرية تقريبية (أمبير) - عزل PVC، 3 موصلات محملة، 30°م
+const CU={1.5:15,2.5:20,4:27,6:35,10:48,16:64,25:85,35:105,50:130,70:160,95:195,120:225,150:260,185:295,240:345,300:400};
+const AL={10:39,16:51,25:68,35:84,50:104,70:128,95:156,120:180,150:208,185:236,240:276,300:320};
+const G={cu:56,al:35};
+function chips(id){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;el.querySelectorAll('.chip').forEach(c=>c.dataset.on='false');b.dataset.on='true';if(id==='sys')document.getElementById('v').value=b.dataset.v==='3'?380:220;});}
+chips('sys');chips('mat');
+function val(id){const el=document.getElementById(id);return el.dataset?0:0}
+function get(id){return document.getElementById(id).value}
+function sel(id){return document.querySelector('#'+id+' .chip[data-on=true]').dataset.v}
+const man=document.getElementById('manual');
+SIZES.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;man.appendChild(o)});
+function ampacity(m,s){return m==='cu'?CU[s]:AL[s]}
+function sizesFor(m){return m==='cu'?SIZES:SIZES.filter(s=>s>=10)}
+function fmt(n,d=2){return n.toLocaleString('en-US',{maximumFractionDigits:d})}
+document.getElementById('go').addEventListener('click',()=>{
+const out=document.getElementById('out');out.innerHTML='';
+const I=parseFloat(get('i')),L=parseFloat(get('l')),V=parseFloat(get('v')),pf=parseFloat(get('pf')),vdmax=parseFloat(get('vd'));
+const sys=sel('sys'),mat=sel('mat'),k=sys==='3'?Math.sqrt(3):2,g=G[mat],three=sys==='3';
+if(!(I>0)||!(L>0)||!(V>0)||!(pf>0&&pf<=1)){out.innerHTML='<div class="err">ادخل التيار والطول والجهد ومعامل قدرة صحيح.</div>';return}
+const avail=sizesFor(mat);
+// المقطع من التحميل
+let sAmp=avail.find(s=>ampacity(mat,s)>=I);
+// المقطع من هبوط الجهد: S = k*L*I*pf*100 / (g * VD% * V)
+const sReq=k*L*I*pf*100/(g*vdmax*V);
+let sVD=avail.find(s=>s>=sReq);
+let cand=avail.filter(s=>(!sAmp||s>=sAmp)&&(!sVD||s>=sVD));
+let sFinal=cand[0];
+const manual=get('manual');
+let sShow=manual?parseFloat(manual):sFinal;
+let html='<div class="res">';
+if(!sAmp)html+='<div class="err">التيار أكبر من أمبيرية أكبر مقطع في الجدول (300 مم²). محتاج أكثر من كابل لكل وجه.</div>';
+if(!sFinal&&sAmp){html+='<div class="err">هبوط الجهد عند المسافة دي أكبر من المسموح حتى عند 300 مم². قلل الطول أو الحمل أو ارفع عدد الكابلات.</div>'}
+if(sFinal){
+html+='<div>المقطع المناسب</div><div class="big">'+fmt(sFinal,0)+' مم² '+(mat==='cu'?'نحاس':'ألومنيوم')+'</div>';
+html+='<div class="row"><span>المقطع المطلوب من التحميل (أمبيرية)</span><b>'+(sAmp?fmt(sAmp,0)+' مم²':'أكبر من 300')+'</b></div>';
+html+='<div class="row"><span>المقطع المطلوب من هبوط الجهد '+vdmax+'%</span><b>'+(sVD?fmt(sVD,0)+' مم²':'أكبر من 300')+'</b></div>';
+html+='<div class="row"><span>المقطع المحسوب من هبوط الجهد قبل التقريب</span><b>'+fmt(sReq,1)+' مم²</b></div>';
+html+='<div class="row"><span>الحاكم في الاختيار</span><b>'+((sVD||0)>=(sAmp||0)?'هبوط الجهد':'التحميل')+'</b></div>';
+html+='</div>';
+}
+if(sShow){
+const amp=ampacity(mat,sShow);
+const vdV=k*L*I*pf/(g*sShow);
+const vdp=vdV/V*100;
+html+='<div class="res"><div>'+(manual?'نتيجة المقطع اللي حددته':'تفاصيل المقطع المختار')+' '+fmt(sShow,0)+' مم²</div>';
+html+='<div class="row"><span>هبوط الجهد</span><b class="'+(vdp<=vdmax?'ok':'bad')+'">'+fmt(vdV)+' فولت ('+fmt(vdp)+'%)</b></div>';
+html+='<div class="row"><span>أمبيرية المقطع</span><b class="'+(amp&&amp>=I?'ok':'bad')+'">'+(amp?amp+' أمبير':'غير موجود في الجدول')+'</b></div>';
+html+='<div class="row"><span>حمل الكابل</span><b class="'+(amp&&I<=amp?'ok':'bad')+'">'+fmt(amp?I/amp*100:0,0)+'% من أمبيريته</b></div>';
+html+='<div class="row"><span>الجهد عند الحمل</span><b>'+fmt(V-vdV,1)+' فولت</b></div>';
+html+='<div class="mt">VD = '+(three?'√3':'2')+' × L × I × cosφ ÷ (γ × S) = '+(three?'1.73':'2')+' × '+L+' × '+I+' × '+pf+' ÷ ('+g+' × '+sShow+') = '+fmt(vdV)+' V</div>';
+html+='</div>';
+}
+// جدول المقاطع
+html+='<h2>جدول المقاطع ('+(mat==='cu'?'نحاس':'ألومنيوم')+')</h2><div class="res" style="padding:8px"><table><tr><th>المقطع مم²</th><th>الأمبيرية</th><th>هبوط الجهد %</th><th>الحكم</th></tr>';
+avail.forEach(s=>{const a=ampacity(mat,s),p=k*L*I*pf/(g*s)/V*100,ok=a>=I&&p<=vdmax;
+html+='<tr'+(s===sShow?' style="background:var(--raised);font-weight:600"':'')+'><td>'+s+'</td><td>'+a+'</td><td>'+fmt(p)+'%</td><td class="'+(ok?'ok':'bad')+'">'+(ok?'مناسب':(a<I?'ضعيف تحميل':'هبوط جهد عالي'))+'</td></tr>'});
+html+='</table></div>';
+out.innerHTML=html;
+});
+</script>
+</body></html>
