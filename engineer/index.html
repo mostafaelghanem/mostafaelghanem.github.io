@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>مهندس الكهرباء</title>
+<style>
+body{margin:0;background:#0f0f1a;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;text-align:center;padding:10px;-webkit-user-select:none;user-select:none}
+h1{font-size:24px;margin:4px 0}
+.w{display:flex;flex-direction:column;align-items:center;gap:8px}
+.s{display:flex;justify-content:space-between;align-items:center;width:min(100%,360px);font-weight:700;font-size:15px}
+.st{position:relative;width:min(100%,360px);touch-action:none}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:#0b1026;touch-action:none}
+.o{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,5,20,.78);border-radius:12px;font-size:20px;padding:0 14px}
+.o small{font-size:14px;color:#c9c9dd;line-height:1.8}
+button{font:inherit;color:#fff;border:1px solid #444;background:#26263a;border-radius:10px;min-height:56px;padding:0 16px;touch-action:none;-webkit-tap-highlight-color:transparent}
+.o button{width:170px;background:#e5173f;border-color:#ff5a7a;font-weight:700}
+.pad{display:flex;gap:10px;width:min(100%,360px);direction:ltr}
+.pad button{flex:1;font-size:16px}
+.sign{font-family:"Brush Script MT","Segoe Script",cursive;font-size:24px;margin:10px 0 2px;direction:ltr}
+.f{color:#8a8aa5;font-size:13px;margin:2px 0;line-height:1.9}
+</style>
+</head>
+<body>
+<h1>مهندس الكهرباء ⚡</h1>
+<div class="w">
+<div class="s"><span>النقاط: <b id="sc">0</b></span><span>المستوى: <b id="lv">1</b></span><span>الكابل: <b id="cb">0</b> م</span></div>
+<div class="st" id="st"><canvas id="c" width="360" height="480"></canvas>
+<div class="o" id="ov"><strong id="msg">نوّر الحي يا هندسة</strong><small id="sub">اسحب من المحول أو من أي سلك عشان توصل الكابل لكل بيت.<br>لو اللوحة فاصلة دوس عليها، ولو المحول محروق دوس عليه يتغير.<br>دوس على سلك من سلكك عشان تشيله وترجّع طوله.</small><button id="go" type="button">ابدأ الشفت</button></div></div>
+<div class="pad"><button id="undo" type="button">↩ تراجع</button><button id="re" type="button">🔄 إعادة المستوى</button></div>
+<p class="f">كل بيت ينوّر = 50 نقطة، وكل متر كابل يتبقى في آخر المستوى = 5 نقاط. كل 100 نقطة تسبيحة وورد 🌹</p>
+</div>
+<p class="sign">Eng Mostafa Ghanem</p>
+<script>
+const W=360,H=480,CS=60,COLS=6,ROWS=8;
+const c=document.getElementById('c'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
+const key=(x,y)=>x+','+y;
+const LEVELS=[
+{name:'أول الحي',src:[0,1],houses:[[5,1],[3,5],[5,6]],cable:22,obs:[]},
+{name:'الكابل المقطوع',src:[0,0],houses:[[5,2],[1,5],[4,6]],cable:14,obs:[[4,3],[1,2]],pre:[[1,0],[2,0],[3,0],[3,1],[3,2]],cut:1},
+{name:'اللوحة فاصلة',src:[0,0],houses:[[5,0],[5,7],[1,7]],cable:24,obs:[[2,2],[3,3]],panel:[3,4]},
+{name:'المحول المحروق',src:[2,0],houses:[[0,3],[5,3],[0,6],[4,7]],cable:26,obs:[[3,2],[2,4],[5,5]],broken:true},
+{name:'الحي الكبير',src:[0,0],houses:[[5,0],[0,7],[5,7],[3,3],[5,4]],cable:30,obs:[[1,2],[3,5],[4,2]],pre:[[1,0],[2,0],[2,1],[2,2],[3,2]],cut:2,panel:[4,5]}
+];
+let lvl=0,score=0,best=+localStorage.getItem('eng_best')||0,own=new Map(),order=[],lit=new Set(),awarded=new Set(),powered=new Set();
+let panelOn=true,transOk=true,replacing=0,dragPath=null,dragStart=null,laidDuring=false,panelHinted=false;
+let roses=[],pop=[],dhikr=0,tasb=0,stars=[],running=false,t=0,banner=0,bannerTxt='',snap=0;
+let AC=null;function aud(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function beep(f,d,ty,v){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+function chime(){beep(660,.12);setTimeout(()=>beep(880,.16),90);setTimeout(()=>beep(1320,.2),190)}
+function jingle(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.16),i*120))}
+function L(){return LEVELS[lvl]}
+function initLevel(){const d=L();own.clear();order=[];lit.clear();awarded.clear();powered.clear();dragPath=null;roses=[];pop=[];panelHinted=false;
+panelOn=!d.panel;transOk=!d.broken;replacing=0;snap=score;
+stars=[];for(let i=0;i<42;i++)stars.push({x:Math.random()*W,y:Math.random()*H*.55,r:Math.random()*1.4+.4,tw:Math.random()*6});
+banner=2.2;bannerTxt='المستوى '+(lvl+1)+': '+d.name;
+if(d.broken)pop.push({x:W/2,y:H/2-60,txt:'المحول محروق! دوس عليه يتغير',a:1.6,big:1});
+if(d.panel)pop.push({x:W/2,y:H/2-34,txt:'اللوحة فاصلة! وصّل وبعدين دوس عليها',a:1.6,big:1});
+$('lv').textContent=lvl+1;hud();computePower()}
+function preLive(){const d=L();if(!d.pre)return[];return d.pre.slice(0,d.cut+1)}
+function preDead(){const d=L();if(!d.pre)return[];return d.pre.slice(d.cut+1)}
+function isPre(x,y){const k=key(x,y);return preLive().concat(preDead()).some(p=>key(p[0],p[1])===k)}
+function isHouse(x,y){return L().houses.some(h=>h[0]===x&&h[1]===y)}
+function isObs(x,y){return L().obs.some(o=>o[0]===x&&o[1]===y)}
+function isPanel(x,y){const p=L().panel;return p&&p[0]===x&&p[1]===y}
+function isSrc(x,y){const s=L().src;return s[0]===x&&s[1]===y}
+function cutEdge(k1,k2){const d=L();if(!d.pre||d.cut===undefined)return false;const a=d.pre[d.cut],b=d.pre[d.cut+1];if(!b)return false;const A=key(a[0],a[1]),B=key(b[0],b[1]);return (k1===A&&k2===B)||(k1===B&&k2===A)}
+function conductive(){const m=new Map();for(const k of own.keys())m.set(k,true);
+for(const p of preLive().concat(preDead()))m.set(key(p[0],p[1]),true);return m}
+function computePower(){powered.clear();
+if(transOk&&panelOn){const cond=conductive(),s=L().src,sk=key(s[0],s[1]);const q=[sk];powered.add(sk);
+while(q.length){const k=q.pop(),p=k.split(','),x=+p[0],y=+p[1];
+for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,nk=key(nx,ny);
+if(nx<0||ny<0||nx>=COLS||ny>=ROWS||powered.has(nk)||!cond.has(nk)||cutEdge(k,nk))continue;
+if(isHouse(nx,ny))continue;
+powered.add(nk);q.push(nk)}}}
+for(const h of L().houses){const hk=key(h[0],h[1]);let on=powered.has(hk);
+if(!on)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(powered.has(key(h[0]+dx,h[1]+dy))){on=true;break}
+if(on&&!lit.has(hk)){lit.add(hk);
+if(!awarded.has(hk)){awarded.add(hk);addScore(50,h[0]*CS+CS/2,h[1]*CS+12);chime()}}
+if(!on&&lit.has(hk))lit.delete(hk)}}
+function addScore(n,x,y){const before=Math.floor(score/100);score+=n;$('sc').textContent=score;
+if(score>best){best=score;localStorage.setItem('eng_best',best)}
+if(Math.floor(score/100)>before){dhikr=3.7;tasb++}
+if(x!==undefined)pop.push({x,y:y||60,txt:'+'+n,a:1})}
+function budget(){return L().cable-order.length}
+function hud(){$('cb').textContent=budget()}
+function canLay(x,y){if(x<0||y<0||x>=COLS||y>=ROWS)return false;
+if(isObs(x,y)||isPanel(x,y)||isSrc(x,y)||isHouse(x,y))return false;
+if(own.has(key(x,y)))return false;return true}
+function isCondCell(x,y){return own.has(key(x,y))||isPre(x,y)||isSrc(x,y)}
+function lay(x,y){if(!canLay(x,y))return false;
+if(budget()<=0){pop.push({x:W/2,y:70,txt:'الكابل خلص! شيل سلك أو اضغط إعادة',a:1,big:1});beep(180,.25,'square',.1);return false}
+own.set(key(x,y),1);order.push(key(x,y));beep(440+Math.random()*80,.05,'triangle',.07);hud();computePower();return true}
+function removeAt(x,y){const k=key(x,y);if(!own.has(k))return false;
+own.delete(k);const i=order.indexOf(k);if(i>=0)order.splice(i,1);
+prune();hud();computePower();beep(240,.08,'sine',.08);return true}
+function prune(){const s=L().src,sk=key(s[0],s[1]);
+const reach=new Set([sk]);const q=[sk];
+while(q.length){const k=q.pop(),p=k.split(','),x=+p[0],y=+p[1];
+for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nk=key(x+dx,y+dy);
+if(reach.has(nk)||cutEdge(k,nk))continue;
+if(own.has(nk)||isPre(x+dx,y+dy)){reach.add(nk);q.push(nk)}}}
+for(const k of[...own.keys()])if(!reach.has(k)){own.delete(k);const i=order.indexOf(k);if(i>=0)order.splice(i,1)}}
+function ptr(e){const r=c.getBoundingClientRect();const px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;
+return{x:Math.floor(px/CS),y:Math.floor(py/CS),px,py}}
+c.addEventListener('pointerdown',e=>{if(!running)return;aud();e.preventDefault();const p=ptr(e);
+if(isPanel(p.x,p.y)&&!panelOn){panelOn=true;pop.push({x:p.px,y:p.py-20,txt:'رجّعت اللوحة ✅',a:1});beep(520,.15,'triangle',.15);computePower();checkDone();return}
+if(isSrc(p.x,p.y)&&!transOk){if(replacing<=0){replacing=1.2;beep(300,.3,'sawtooth',.1)}return}
+if(isCondCell(p.x,p.y)){dragPath=[[p.x,p.y]];dragStart=[p.x,p.y];laidDuring=false}});
+c.addEventListener('pointermove',e=>{if(!dragPath||!running)return;e.preventDefault();const p=ptr(e);
+const tip=dragPath[dragPath.length-1];
+if(p.x===tip[0]&&p.y===tip[1])return;
+const dx=Math.abs(p.x-tip[0]),dy=Math.abs(p.y-tip[1]);
+if(dx+dy!==1)return;
+const tipK=key(tip[0],tip[1]);
+if(dragPath.length>=2&&p.x===dragPath[dragPath.length-2][0]&&p.y===dragPath[dragPath.length-2][1]&&own.has(tipK)&&order[order.length-1]===tipK){
+own.delete(tipK);order.pop();dragPath.pop();hud();computePower();return}
+if(isCondCell(p.x,p.y)){dragPath.push([p.x,p.y]);return}
+if(lay(p.x,p.y)){dragPath.push([p.x,p.y]);laidDuring=true;
+const d=L();
+if(d.panel&&!panelOn&&!panelHinted){let allAdj=true;
+for(const h of d.houses){let adj=false;const cond=conductive();
+for(const[ddx,ddy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nk=key(h[0]+ddx,h[1]+ddy);if(cond.has(nk)||nk===key(d.src[0],d.src[1])){adj=true;break}}
+if(!adj){allAdj=false;break}}
+if(allAdj){panelHinted=true;pop.push({x:W/2,y:70,txt:'اللوحة فاصلة! دوس عليها ترجع الكهربا',a:1.4,big:1})}}
+}});
+window.addEventListener('pointerup',()=>{if(dragPath){if(!laidDuring&&dragStart&&own.has(key(dragStart[0],dragStart[1])))removeAt(dragStart[0],dragStart[1]);
+dragPath=null;checkDone()}});
+function checkDone(){const d=L();if(d.houses.every(h=>lit.has(key(h[0],h[1])))){running=false;
+const bonus=budget()*5;addScore(bonus);jingle();
+setTimeout(()=>{lvl++;
+if(lvl>=LEVELS.length){$('msg').textContent='الحي كله نور بسببك يا هندسة 🌟';
+$('sub').innerHTML='نقاطك: '+score+' &nbsp;|&nbsp; الأفضل: '+best+'<br>ربنا يباركلك وينوّر طريقك زي ما نوّرت الحي';
+$('go').textContent='العب تاني';lvl=0}
+else{$('msg').textContent='نوّرت الحي 🎉 بونص كابل +'+bonus;
+$('sub').textContent='جاهز للمستوى اللي بعده؟';$('go').textContent='المستوى التالي'}
+$('ov').style.display='flex'},900)}}
+$('go').addEventListener('click',()=>{aud();if(lvl===0&&$('go').textContent==='العب تاني'){score=0;$('sc').textContent=0;tasb=0}
+initLevel();running=true;$('ov').style.display='none'});
+$('undo').addEventListener('click',()=>{if(!running)return;aud();const k=order.pop();if(k){own.delete(k);prune();hud();computePower();beep(240,.08)}});
+$('re').addEventListener('click',()=>{if(!running)return;aud();score=snap;$('sc').textContent=score;initLevel();beep(330,.12)});
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function house(x,y,on){const px=x*CS,py=y*CS;
+if(on){const g=ctx.createRadialGradient(px+30,py+30,4,px+30,py+30,44);g.addColorStop(0,'rgba(255,210,122,.5)');g.addColorStop(1,'rgba(255,210,122,0)');ctx.fillStyle=g;ctx.fillRect(px-14,py-14,88,88)}
+ctx.fillStyle=on?'#3d3550':'#1c1a2e';rr(px+8,py+16,44,36,4);ctx.fill();
+ctx.fillStyle=on?'#5a4a6a':'#26223c';ctx.beginPath();ctx.moveTo(px+4,py+18);ctx.lineTo(px+30,py+2);ctx.lineTo(px+56,py+18);ctx.closePath();ctx.fill();
+ctx.fillStyle=on?'#ffd27a':'#10101e';
+ctx.fillRect(px+14,py+24,10,10);ctx.fillRect(px+36,py+24,10,10);
+ctx.fillStyle=on?'#c98a3d':'#16142a';ctx.fillRect(px+25,py+36,10,16)}
+function transformer(x,y){const px=x*CS+30,py=y*CS+30;
+ctx.strokeStyle='#6b4a2a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(px,py+26);ctx.lineTo(px,py-24);ctx.stroke();
+ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px-16,py-16);ctx.lineTo(px+16,py-16);ctx.stroke();
+ctx.fillStyle=transOk?'#8a93a6':'#4a4a52';rr(px-14,py-10,28,20,3);ctx.fill();
+ctx.fillStyle=transOk?'#d9dee8':'#333';for(const o of[-8,0,8])ctx.fillRect(px+o-1.5,py-16,3,6);
+if(!transOk){if(replacing>0){ctx.strokeStyle='#ffd60a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,py,24,-Math.PI/2,-Math.PI/2+(1.2-replacing)/1.2*Math.PI*2);ctx.stroke()}
+else{ctx.fillStyle='#ff7b00';for(let i=0;i<3;i++){const a=Math.random()*6.3;ctx.beginPath();ctx.arc(px+Math.cos(a)*8,py-14+Math.sin(a)*5,2.2,0,7);ctx.fill()}}}
+else{ctx.save();ctx.shadowColor='#ffd60a';ctx.shadowBlur=12;ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.arc(px,py,5,0,7);ctx.fill();ctx.restore()}
+ctx.fillStyle='#e8ecff';ctx.font='bold 10px Tahoma';ctx.textAlign='center';ctx.fillText('المحول',px,py+40)}
+function panel(x,y){const px=x*CS+30,py=y*CS+30;
+ctx.fillStyle='#5b6472';rr(px-16,py-18,32,36,4);ctx.fill();
+ctx.fillStyle=panelOn?'#2ecc71':'#e5173f';ctx.beginPath();ctx.arc(px,py-8,5,0,7);ctx.fill();
+ctx.fillStyle='#dfe4ee';ctx.fillRect(px-8,py+2,16,12);
+ctx.fillStyle=panelOn?'#2ecc71':'#e5173f';ctx.font='bold 11px Tahoma';ctx.textAlign='center';ctx.fillText(panelOn?'شغال':'فاصل',px,py+30)}
+function tree(x,y){const px=x*CS+30,py=y*CS+30;ctx.fillStyle='#4a3520';ctx.fillRect(px-3,py+8,6,14);
+ctx.fillStyle='#17351d';ctx.beginPath();ctx.arc(px,py-2,14,0,7);ctx.fill();ctx.fillStyle='#1e4527';ctx.beginPath();ctx.arc(px-5,py-6,8,0,7);ctx.fill()}
+function rose(x,y,r,rot,col){ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+ctx.fillStyle='#2e8b3c';ctx.beginPath();ctx.ellipse(r*.9,r*.6,r*.7,r*.28,.6,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(-r*.9,r*.7,r*.6,r*.25,-.6,0,7);ctx.fill();
+ctx.fillStyle=col;for(let i=0;i<5;i++){const a=i/5*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(a)*r*.55,Math.sin(a)*r*.55,r*.5,0,7);ctx.fill()}
+ctx.fillStyle='#8a0f1c';ctx.beginPath();ctx.arc(0,0,r*.42,0,7);ctx.fill();ctx.restore()}
+function cableLine(x1,y1,x2,y2,on,dashed){const px1=x1*CS+30,py1=y1*CS+30,px2=x2*CS+30,py2=y2*CS+30;
+ctx.save();ctx.lineCap='round';ctx.lineWidth=6;
+if(dashed){ctx.strokeStyle='#8f8f9a';ctx.setLineDash([7,6])}
+else if(on){ctx.strokeStyle='#ffd60a';ctx.shadowColor='#ffea70';ctx.shadowBlur=8}
+else{ctx.strokeStyle='#7a6a2e'}
+ctx.beginPath();ctx.moveTo(px1,py1);ctx.lineTo(px2,py2);ctx.stroke();ctx.restore()}
+function draw(){t+=1/60;
+const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1026');g.addColorStop(1,'#182240');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(const s of stars){ctx.globalAlpha=.4+.4*Math.sin(t*2+s.tw);ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,s.r,s.r)}ctx.globalAlpha=1;
+ctx.fillStyle='#e8ecff';ctx.beginPath();ctx.arc(315,42,16,0,7);ctx.fill();ctx.fillStyle='#0b1026';ctx.beginPath();ctx.arc(309,38,14,0,7);ctx.fill();
+ctx.fillStyle='rgba(255,255,255,.02)';for(let r=0;r<ROWS;r++)for(let cc=0;cc<COLS;cc++)if((r+cc)%2)ctx.fillRect(cc*CS,r*CS,CS,CS);
+const d=L();if(!d)return;
+for(const o of d.obs)tree(o[0],o[1]);
+const pl=preLive(),pd=preDead();
+for(let i=0;i<pl.length-1;i++)cableLine(pl[i][0],pl[i][1],pl[i+1][0],pl[i+1][1],powered.has(key(pl[i][0],pl[i][1])),false);
+for(let i=0;i<pd.length-1;i++)cableLine(pd[i][0],pd[i][1],pd[i+1][0],pd[i+1][1],powered.has(key(pd[i][0],pd[i][1])),false);
+if(pl.length&&pd.length){const a=pl[pl.length-1],b=pd[0];
+cableLine(a[0],a[1],b[0],b[1],false,true);
+const mx=(a[0]+b[0])/2*CS+30,my=(a[1]+b[1])/2*CS+30;
+ctx.strokeStyle='#ff4d4d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx-6,my-6);ctx.lineTo(mx+6,my+6);ctx.moveTo(mx+6,my-6);ctx.lineTo(mx-6,my+6);ctx.stroke()}
+const drawn=new Set();
+for(const k of own.keys()){const p=k.split(','),x=+p[0],y=+p[1];
+for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nk=key(x+dx,y+dy);
+if((own.has(nk)||nk===key(d.src[0],d.src[1])||isPre(x+dx,y+dy))&&!drawn.has(k+'|'+nk)&&!drawn.has(nk+'|'+k)){
+drawn.add(k+'|'+nk);cableLine(x,y,x+dx,y+dy,powered.has(k)&&powered.has(nk),false)}}}
+for(const h of d.houses)house(h[0],h[1],lit.has(key(h[0],h[1])));
+transformer(d.src[0],d.src[1]);
+if(d.panel)panel(d.panel[0],d.panel[1]);
+for(const p of pop){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,p.a));ctx.fillStyle='#fff';ctx.font=(p.big?'bold 16px':'bold 14px')+' Tahoma';ctx.textAlign='center';ctx.direction='rtl';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText(p.txt,p.x,p.y);ctx.restore()}
+if(dhikr>0){const a=Math.max(0,Math.min(1,dhikr/.5,(3.7-dhikr)/.35));ctx.save();ctx.globalAlpha=a;
+ctx.fillStyle='rgba(255,255,255,.95)';ctx.strokeStyle='#c1121f';ctx.lineWidth=2;rr(6,14,W-12,44,12);ctx.fill();ctx.stroke();
+ctx.fillStyle='#8a0f1c';ctx.font='bold 16px Tahoma,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+ctx.fillText('سبحان الله وبحمده',W/2,28);ctx.fillText('سبحان الله العظيم',W/2,48);ctx.restore();ctx.textBaseline='alphabetic'}
+if(banner>0&&running){const a=Math.max(0,Math.min(1,banner/.5,(2.2-banner)/.3));ctx.save();ctx.globalAlpha=a;
+ctx.fillStyle='rgba(10,10,30,.85)';rr(20,H/2-30,W-40,60,14);ctx.fill();
+ctx.fillStyle='#ffd60a';ctx.font='bold 20px Tahoma';ctx.textAlign='center';ctx.direction='rtl';ctx.fillText(bannerTxt,W/2,H/2+7);ctx.restore()}
+for(const p of roses)rose(p.x+Math.sin(p.ph)*14,p.y,p.r,p.rot,p.col)}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+if(replacing>0){replacing-=dt;if(replacing<=0){transOk=true;pop.push({x:L().src[0]*CS+30,y:L().src[1]*CS-6,txt:'اتغير المحول ✅',a:1});beep(700,.2,'triangle',.15);computePower();checkDone()}}
+if(dhikr>0){dhikr-=dt;if(dhikr>1&&Math.random()<dt*10)roses.push({x:Math.random()*W,y:-14,r:5+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*4,ph:Math.random()*6,vp:2+Math.random()*2,vy:70+Math.random()*80,col:['#d90429','#e5383b','#ff4d6d','#c9184a'][Math.floor(Math.random()*4)]})}
+for(const p of roses){p.y+=p.vy*dt;p.rot+=p.vr*dt;p.ph+=p.vp*dt}roses=roses.filter(p=>p.y<H+20);
+for(const p of pop){p.y-=22*dt;p.a-=dt*.7}pop=pop.filter(p=>p.a>0);
+if(banner>0)banner-=dt;
+draw();requestAnimationFrame(loop)}
+initLevel();computePower();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
