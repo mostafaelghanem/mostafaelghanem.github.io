@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>حل مسائل رياضة تالتة ثانوي: تفاضل وتكامل وجبر وهندسة</title>
+<style>
+:root{--ink:#251f21;--ink2:#6b6064;--page:#fdfbf9;--line:#e3dcd8;--teal:#2f7f6f;--raised:#f3eeea}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+a.back{color:var(--ink2);font-size:14px;text-decoration:none}
+h1{font-size:25px;margin:6px 0 2px}h2{font-size:17px;margin:20px 0 8px}.sub{color:var(--ink2);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--page);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.chip[data-on=true]{border-color:var(--teal);color:var(--teal);font-weight:700;background:#eef6f4}
+.grp .chip{flex:1;min-width:70px;font-weight:600}
+.form{display:flex;flex-direction:column;gap:12px}.field{display:flex;flex-direction:column;gap:4px}.lbl{color:var(--ink2);font-size:13px}
+input{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;width:100%;text-align:left;direction:ltr;background:#fff}
+input:focus{outline:2px solid var(--teal)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;direction:ltr}.keys button{min-width:42px;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--raised);font:inherit;font-size:15px;cursor:pointer}
+.act{display:flex;gap:8px;margin-top:14px}.btn{min-height:48px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--page);font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--page);border-color:var(--ink);flex:1}
+.ans{margin-top:18px;padding:14px;border:1px solid var(--teal);border-radius:10px;background:#eef6f4}
+.ans>div{font-weight:700;font-size:16px;color:#1d5c4f;padding:3px 0;overflow-wrap:anywhere}
+.ans>.t{font-size:12px;color:var(--ink2);font-weight:600}
+.steps{list-style:none;margin:6px 0 0;padding:0;counter-reset:s}.steps li{counter-increment:s;padding:12px 0;border-bottom:1px solid var(--line)}
+.st{font-weight:700}.st:before{content:counter(s) ". ";color:var(--ink2)}.st>div{display:inline}.tx{color:var(--ink2);margin-top:2px;font-size:14px}
+.mt{margin-top:6px;padding:8px 10px;background:var(--raised);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+.err{background:#fbeaea;border-radius:8px;padding:12px;margin-top:16px}.warn{background:#fff6e0;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
+.tips{line-height:1.9;padding-inline-start:20px;font-size:14px}
+.brand{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:22px}
+.foot{color:var(--ink2);font-size:13px;text-align:center;margin-top:8px}
+</style></head><body><main>
+<a class="back" href="/">← كل التطبيقات</a>
+<h1>حل مسائل رياضة تالتة ثانوي</h1>
+<div class="sub">تفاضل وتكامل · جبر · هندسة فراغية. بيحل بالخطوات.</div>
+<h2>القسم</h2><div class="chips grp" id="grp"></div>
+<h2>نوع المسألة</h2><div class="chips" id="chips"></div>
+<h2 id="title"></h2><p id="note" class="sub"></p>
+<div class="form" id="form"></div>
+<div class="keys" id="keys"></div>
+<div class="act"><button class="btn p" id="go">احسب</button><button class="btn" id="ex">مثال</button><button class="btn" id="clr">امسح</button></div>
+<div id="out"></div>
+<h2>إزاي تكتب</h2>
+<ul class="tips"><li>الأس: <bdi dir="ltr">x^2</bdi> أو <bdi dir="ltr">x²</bdi> ، الضرب: <bdi dir="ltr">2x</bdi> أو <bdi dir="ltr">2*x</bdi> ، القسمة: <bdi dir="ltr">/</bdi></li><li>الدوال: <bdi dir="ltr">sin(x) cos(x) tan(x) ln(x) sqrt(x) e^x</bdi> ، والثابت <bdi dir="ltr">pi</bdi></li><li>الأرقام العربي ٠١٢٣ شغالة عادي. المتجهات والنقاط: <bdi dir="ltr">1,2,3</bdi></li></ul>
+<div class="brand" dir="ltr">Eng Mostafa Ghanem</div>
+<div class="foot">نموذج تجريبي. بيحل المسائل المباشرة بالرموز، وما بيحلش المسائل الكلامية. راجع الحل مع مدرسك وطريقة الكتابة في الامتحان.</div>
+</main>
+<script>
+(function(root){
+'use strict';
+const N=v=>({t:'n',v}),X={t:'x'},CE={t:'c',n:'e'},CP={t:'c',n:'pi'};
+const add=(...a)=>({t:'+',a}),mul=(...a)=>({t:'*',a}),pow=(b,e)=>({t:'^',b,e}),fn=(n,a)=>({t:'f',n,a});
+const isN=e=>e.t==='n';
+const hasX=e=>e.t==='x'||(e.t==='n'||e.t==='c'||e.t==='i'?false:e.t==='+'||e.t==='*'?e.a.some(hasX):e.t==='^'?hasX(e.b)||hasX(e.e):hasX(e.a));
+const key=e=>JSON.stringify(e);
+/* ---------- parser ---------- */
+const FN=['asin','acos','atan','sin','cos','tan','cot','sec','csc','ln','exp','sqrt','abs'];
+function normStr(s){
+  s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+   .replace(/٫/g,'.').replace(/،/g,',').replace(/[−–]/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/س/g,'x')
+   .replace(/²/g,'^2').replace(/³/g,'^3').replace(/\*\*/g,'^');
+  return s.toLowerCase();
+}
+function tokenize(s){
+  s=normStr(s);const t=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const v=parseFloat(s.slice(i,j));if(isNaN(v))throw new Error('رقم غير مفهوم');t.push({k:'num',v});i=j;continue}
+    if(/[a-z]/.test(c)){let f=FN.find(n=>s.startsWith(n,i));if(f){t.push({k:'id',v:f});i+=f.length;continue}if(s.startsWith('pi',i)){t.push({k:'id',v:'pi'});i+=2;continue}t.push({k:'id',v:c});i++;continue}
+    if('+-*/^(),|'.includes(c)){t.push({k:'op',v:c});i++;continue}
+    throw new Error('رمز غير مفهوم: '+c);
+  }
+  return t;
+}
+function parse(str,allowI){
+  const T=tokenize(str);let p=0;
+  const peek=()=>T[p],nx=()=>T[p++];
+  const isOp=v=>peek()&&peek().k==='op'&&peek().v===v;
+  function expr(){let l=term();while(isOp('+')||isOp('-')){const o=nx().v;const r=term();l=o==='+'?add(l,r):add(l,mul(N(-1),r))}return l}
+  function startsAtom(){const k=peek();return k&&(k.k==='num'||k.k==='id'||(k.k==='op'&&k.v==='('))}
+  function term(){let l=unary();for(;;){if(isOp('*')){nx();l=mul(l,unary())}else if(isOp('/')){nx();l=mul(l,pow(unary(),N(-1)))}else if(startsAtom()){l=mul(l,unary())}else break}return l}
+  function unary(){if(isOp('-')){nx();return mul(N(-1),unary())}if(isOp('+')){nx();return unary()}return power()}
+  function power(){const b=atom();if(isOp('^')){nx();const e=unary();return mkpow(b,e)}return b}
+  function mkpow(b,e){if(b.t==='c'&&b.n==='e')return fn('exp',e);return pow(b,e)}
+  function atom(){
+    const k=nx();if(!k)throw new Error('المعادلة ناقصة');
+    if(k.k==='num')return N(k.v);
+    if(k.k==='op'&&k.v==='('){const e=expr();if(!isOp(')'))throw new Error('قوس ناقص');nx();return e}
+    if(k.k==='op'&&k.v==='|'){const e=expr();if(!isOp('|'))throw new Error('علامة | ناقصة');nx();return fn('abs',e)}
+    if(k.k==='id'){
+      if(k.v==='x'&&!allowI)return X;if(k.v==='e')return CE;if(k.v==='pi')return CP;
+      if(k.v==='i'&&allowI)return {t:'i'};
+      if(FN.includes(k.v)){let a;if(isOp('(')){nx();a=expr();if(!isOp(')'))throw new Error('قوس ناقص');nx()}else{a=power()}return mkfn(k.v,a)}
+      throw new Error('رمز غير مفهوم: '+k.v);
+    }
+    throw new Error('تعبير غير مفهوم');
+  }
+  function mkfn(n,a){
+    if(n==='sqrt')return pow(a,N(0.5));
+    if(n==='cot')return mul(fn('cos',a),pow(fn('sin',a),N(-1)));
+    if(n==='sec')return pow(fn('cos',a),N(-1));
+    if(n==='csc')return pow(fn('sin',a),N(-1));
+    return fn(n,a);
+  }
+  const e=expr();if(p<T.length)throw new Error('في جزء مش مفهوم في آخر المعادلة');return e;
+}
+/* ---------- numeric eval ---------- */
+function ev(e,x){
+  switch(e.t){
+    case 'n':return e.v;case 'x':return x;case 'c':return e.n==='e'?Math.E:Math.PI;
+    case '+':{let s=0;for(const a of e.a)s+=ev(a,x);return s}
+    case '*':{let s=1;for(const a of e.a)s*=ev(a,x);return s}
+    case '^':{const b=ev(e.b,x),p=ev(e.e,x);return Math.pow(b,p)}
+    case 'f':{const a=ev(e.a,x);switch(e.n){case 'sin':return Math.sin(a);case 'cos':return Math.cos(a);case 'tan':return Math.tan(a);case 'ln':return a>0?Math.log(a):NaN;case 'lnabs':return a!==0?Math.log(Math.abs(a)):NaN;case 'exp':return Math.exp(a);case 'asin':return Math.asin(a);case 'acos':return Math.acos(a);case 'atan':return Math.atan(a);case 'abs':return Math.abs(a)}}
+  }
+  return NaN;
+}
+/* ---------- simplify ---------- */
+function coefOf(t){if(isN(t))return [t.v,N(1)];if(t.t==='*'&&isN(t.a[0])){const r=t.a.slice(1);return [t.a[0].v,r.length===1?r[0]:{t:'*',a:r}]}return [1,t]}
+function deg(r){if(r.t==='x')return 1;if(r.t==='^'&&r.b.t==='x'&&isN(r.e))return r.e.v;if(r.t==='*'){let d=0,ok=true;for(const f of r.a){if(f.t==='x')d+=1;else if(f.t==='^'&&f.b.t==='x'&&isN(f.e))d+=f.e.v;else ok=false}if(ok)return d}return hasX(r)?0.5:0}
+function simp(e){
+  switch(e.t){
+    case 'n':case 'x':case 'c':case 'i':return e;
+    case '+':{
+      let list=[];for(const a of e.a){const s=simp(a);if(s.t==='+')list.push(...s.a);else list.push(s)}
+      let c0=0;const m=new Map();
+      for(const t of list){if(isN(t)){c0+=t.v;continue}const [c,r]=coefOf(t);const k=key(r);if(m.has(k))m.get(k).c+=c;else m.set(k,{c,r})}
+      let terms=[...m.values()].filter(o=>Math.abs(o.c)>1e-12);
+      terms.sort((p,q)=>deg(q.r)-deg(p.r));
+      const out=terms.map(o=>o.c===1?o.r:simp(mul(N(o.c),o.r)));
+      if(Math.abs(c0)>1e-12)out.push(N(c0));
+      if(!out.length)return N(0);if(out.length===1)return out[0];return {t:'+',a:out};
+    }
+    case '*':{
+      let list=[];for(const a of e.a){const s=simp(a);if(s.t==='*')list.push(...s.a);else list.push(s)}
+      let c=1;const m=new Map();let expArgs=[];
+      for(const f of list){
+        if(isN(f)){c*=f.v;continue}
+        if(f.t==='f'&&f.n==='exp'){expArgs.push(f.a);continue}
+        let b=f,p=1;if(f.t==='^'&&isN(f.e)){b=f.b;p=f.e.v}
+        const k=key(b);if(m.has(k))m.get(k).p+=p;else m.set(k,{b,p});
+      }
+      if(c===0)return N(0);
+      const out=[];
+      for(const o of m.values()){if(Math.abs(o.p)<1e-12)continue;out.push(o.p===1?o.b:{t:'^',b:o.b,e:N(o.p)})}
+      if(expArgs.length){const s=simp(expArgs.length===1?expArgs[0]:{t:'+',a:expArgs});if(!(isN(s)&&s.v===0))out.push(fn('exp',s))}
+      if(!out.length)return N(c);
+      if(c===1&&out.length===1)return out[0];
+      return {t:'*',a:c===1?out:[N(c),...out]};
+    }
+    case '^':{
+      const b=simp(e.b),p=simp(e.e);
+      if(isN(p)){if(p.v===0)return N(1);if(p.v===1)return b;if(isN(b)){const v=Math.pow(b.v,p.v);if(isFinite(v))return N(v)}
+        if(b.t==='^'&&isN(b.e)){const q=b.e.v*p.v;if(Number.isInteger(p.v)||b.e.v!==0)return simp(pow(b.b,N(q)))}
+        if(b.t==='*'&&Number.isInteger(p.v)&&Math.abs(p.v)<8){return simp(mul(...b.a.map(f=>pow(f,p)) ))}
+      }
+      if(isN(b)&&b.v===1)return N(1);
+      if(b.t==='c'&&b.n==='e')return fn('exp',p);
+      return pow(b,p);
+    }
+    case 'f':{
+      const a=simp(e.a);
+      if(isN(a)){const v=ev(fn(e.n,a));if(isFinite(v)&&(e.n==='sin'||e.n==='cos'||e.n==='ln'||e.n==='exp'||e.n==='tan'||e.n==='abs')){if(Math.abs(v)<1e-12)return N(0);if(Math.abs(v-1)<1e-12)return N(1);if(e.n==='abs')return N(v)}}
+      if(e.n==='ln'&&a.t==='f'&&a.n==='exp')return a.a;
+      if(e.n==='ln'&&a.t==='c'&&a.n==='e')return N(1);
+      if(e.n==='exp'&&a.t==='f'&&a.n==='ln')return a.a;
+      return fn(e.n,a);
+    }
+  }
+  return e;
+}
+function expand(e){
+  switch(e.t){
+    case '+':return simp({t:'+',a:e.a.map(expand)});
+    case '*':{
+      let terms=[[]];
+      for(const f of e.a){const ef=expand(f);const fs=ef.t==='+'?ef.a:[ef];const nt=[];for(const t of terms)for(const g of fs)nt.push([...t,g]);terms=nt}
+      return simp({t:'+',a:terms.map(t=>({t:'*',a:t}))});
+    }
+    case '^':{
+      const b=expand(e.b);
+      if(isN(e.e)&&Number.isInteger(e.e.v)&&e.e.v>=2&&e.e.v<=12&&b.t==='+'){let r=b;for(let i=1;i<e.e.v;i++)r=expand(mul(r,b));return r}
+      return simp(pow(b,e.e));
+    }
+    default:return e;
+  }
+}
+function subst(e,r){
+  if(e.t==='x')return r;
+  switch(e.t){case '+':return {t:'+',a:e.a.map(a=>subst(a,r))};case '*':return {t:'*',a:e.a.map(a=>subst(a,r))};case '^':return pow(subst(e.b,r),subst(e.e,r));case 'f':return fn(e.n,subst(e.a,r))}
+  return e;
+}
+/* ---------- derivative ---------- */
+function d(e){
+  switch(e.t){
+    case 'n':case 'c':return N(0);case 'x':return N(1);
+    case '+':return add(...e.a.map(d));
+    case '*':{const r=[];e.a.forEach((f,i)=>{const o=e.a.map((g,j)=>j===i?d(g):g);r.push(mul(...o))});return add(...r)}
+    case '^':{
+      const nb=hasX(e.b),ne=hasX(e.e);
+      if(!ne)return mul(e.e,pow(e.b,add(e.e,N(-1))),d(e.b));
+      if(!nb)return mul(e,fn('ln',e.b),d(e.e));
+      return mul(e,add(mul(d(e.e),fn('ln',e.b)),mul(e.e,d(e.b),pow(e.b,N(-1)))));
+    }
+    case 'f':{
+      const a=e.a,da=d(a);
+      switch(e.n){
+        case 'sin':return mul(fn('cos',a),da);
+        case 'cos':return mul(N(-1),fn('sin',a),da);
+        case 'tan':return mul(pow(fn('cos',a),N(-2)),da);
+        case 'ln':return mul(da,pow(a,N(-1)));
+        case 'lnabs':return mul(da,pow(a,N(-1)));
+        case 'exp':return mul(e,da);
+        case 'atan':return mul(da,pow(add(N(1),pow(a,N(2))),N(-1)));
+        case 'asin':return mul(da,pow(add(N(1),mul(N(-1),pow(a,N(2)))),N(-0.5)));
+        case 'acos':return mul(N(-1),da,pow(add(N(1),mul(N(-1),pow(a,N(2)))),N(-0.5)));
+        case 'abs':return mul(a,pow(fn('abs',a),N(-1)),da);
+      }
+    }
+  }
+  throw new Error('مشتقة غير مدعومة');
+}
+const D=e=>simp(d(e));
+/* ---------- printing ---------- */
+function frac(v,tol,mq){tol=tol||1e-9;mq=mq||360;if(Math.abs(v-Math.round(v))<tol)return [Math.round(v),1];for(let q=2;q<=mq;q++){const p=Math.round(v*q);if(Math.abs(v*q-p)<tol)return [p,q]}return null}
+function fmtNum(v){if(Object.is(v,-0))v=0;const f=frac(v);if(f){return f[1]===1?String(f[0]):f[0]+'/'+f[1]}return String(parseFloat(v.toFixed(4)))}
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function balanced(s){let d=0;for(let i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')'){d--;if(d===0&&i<s.length-1)return false}}return d===0}
+const atomic=s=>/^[A-Za-z0-9.πe]+$/.test(s)||(/^[a-z]+\(.*\)$/.test(s)&&balanced(s.slice(s.indexOf('('))))||(/^\(.*\)$/.test(s)&&balanced(s));
+const wrap=s=>atomic(s)||/^[a-zA-Zπ]+[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]*$/.test(s)?s:'('+s+')';
+function str(e){
+  switch(e.t){
+    case 'n':return fmtNum(e.v);case 'x':return 'x';case 'c':return e.n==='e'?'e':'π';case 'i':return 'i';
+    case '+':{let s='';e.a.forEach((t,i)=>{const q=str(t);if(i===0)s=q;else if(q[0]==='-')s+=' - '+q.slice(1);else s+=' + '+q});return s}
+    case '*':{
+      let c=1;const num=[],den=[];
+      for(const f of e.a){if(isN(f)){c*=f.v;continue}if(f.t==='^'&&isN(f.e)&&f.e.v<0){den.push(f.e.v===-1?f.b:pow(f.b,N(-f.e.v)))}else num.push(f)}
+      let p=1,q=1;const fr=frac(Math.abs(c));if(fr){p=fr[0];q=fr[1]}else p=Math.abs(c);
+      const sign=c<0?'-':'';
+      const fs=num.map(f=>{const s=str(f);return f.t==='+'?'('+s+')':s});
+      let ns='';
+      if(p!==1||!fs.length)ns+=(fr?String(p):fmtNum(p));
+      fs.forEach((s,i)=>{if(ns==='')ns+=s;else{const simple=i===0&&p!==1&&/^[a-zA-Zπ(]/.test(s);ns+=(simple?'':'·')+s}});
+      let ds=den.map(f=>{const s=str(f);return f.t==='+'||f.t==='*'?'('+s+')':s}).join('·');
+      if(q!==1)ds=(ds?ds+'·':'')+q;
+      if(ds){const cnt=den.length+(q!==1?1:0);const dd=cnt>1?'('+ds+')':ds;return sign+(ns||'1')+'/'+(atomic(dd)||/^[0-9]+$/.test(dd)||/^[a-zA-Zπ]+[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]*$/.test(dd)?dd:'('+dd+')')}
+      return sign+ns;
+    }
+    case '^':{
+      if(isN(e.e)){
+        if(e.e.v<0)return str(mul(N(1),e));
+        if(e.e.v===0.5){const s=str(e.b);return '√'+(atomic(s)||/^[a-zA-Z]$/.test(s)?s:'('+s+')')}
+        if(Number.isInteger(e.e.v)&&e.e.v<=99)return wrap(str(e.b))+String(e.e.v).split('').map(ch=>SUP[ch]).join('');
+      }
+      {const es=str(e.e);return wrap(str(e.b))+'^'+(/^([a-z]|[0-9]+)$/.test(es)?es:'('+es+')')}
+    }
+    case 'f':{
+      if(e.n==='exp'){const s=str(e.a);return 'e^'+(/^([a-z]|[0-9]+)$/.test(s)?s:'('+s+')')}
+      if(e.n==='lnabs')return 'ln|'+str(e.a)+'|';
+      if(e.n==='abs')return '|'+str(e.a)+'|';
+      return e.n+'('+str(e.a)+')';
+    }
+  }
+  return '?';
+}
+/* ---------- numeric helpers ---------- */
+function findRoots(f,a,b,n){
+  n=n||6000;const xs=[],ys=[];for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;xs.push(x);ys.push(f(x))}
+  const r=[];
+  const push=v=>{if(!r.some(u=>Math.abs(u-v)<1e-6))r.push(v)};
+  for(let i=0;i<n;i++){
+    const y0=ys[i],y1=ys[i+1];if(!isFinite(y0)||!isFinite(y1))continue;
+    if(y0===0){push(xs[i]);continue}
+    if(y0*y1<0){let lo=xs[i],hi=xs[i+1],flo=y0;for(let k=0;k<100;k++){const m=(lo+hi)/2,fm=f(m);if(fm===0){lo=hi=m;break}if(flo*fm<0)hi=m;else{lo=m;flo=fm}}const m=(lo+hi)/2;const fm=f(m);if(Math.abs(fm)<1e-5*(1+Math.abs(y0)+Math.abs(y1)))push(m)}
+  }
+  if(isFinite(ys[n])&&ys[n]===0)push(xs[n]);
+  for(let i=1;i<n;i++){const p=Math.abs(ys[i-1]),q=Math.abs(ys[i]),s=Math.abs(ys[i+1]);
+    if(isFinite(p)&&isFinite(q)&&isFinite(s)&&q<=p&&q<=s&&q<1e-3&&ys[i-1]*ys[i+1]>=0){
+      let lo=xs[i-1],hi=xs[i+1];for(let k=0;k<120;k++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(Math.abs(f(m1))<Math.abs(f(m2)))hi=m2;else lo=m1}
+      const m=(lo+hi)/2;if(Math.abs(f(m))<1e-9)push(m)}}
+  return r.sort((u,v)=>u-v).map(v=>{const q=Math.round(v*1e6)/1e6;return Math.abs(v-q)<1e-8?q:v});
+}
+function simpson(f,a,b,n){n=n||20000;if(n%2)n++;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3}
+const decs=v=>String(parseFloat(v.toFixed(4)));
+function nice(v){if(Math.abs(v)<1e-9)return '0';const f=frac(v);if(f)return f[1]===1?String(f[0]):f[0]+'/'+f[1];
+  for(const [nm,c] of [['π',Math.PI],['√2',Math.SQRT2],['√3',Math.sqrt(3)],['ln2',Math.LN2]]){const g=frac(v/c);if(g&&g[1]<=36)return (g[0]===1?'':g[0]===-1?'-':g[0])+nm+(g[1]===1?'':'/'+g[1]) }
+  return decs(v)}
+const both=v=>{const n=nice(v);const dv=decs(v);return (n===dv||frac(v))?n:n+' ≈ '+dv};
+/* ---------- integration ---------- */
+function linA(u){if(!hasX(u))return null;const du=D(u);if(!isN(du)||du.v===0)return null;return du.v}
+function simpleInt(g){
+  g=simp(g);
+  if(!hasX(g))return simp(mul(g,X));
+  const [c,r]=coefOf(g);
+  if(c!==1){const F=simpleInt(r);return F?simp(mul(N(c),F)):null}
+  if(r.t==='x')return simp(mul(N(0.5),pow(X,N(2))));
+  if(r.t==='^'&&isN(r.e)){const a=linA(r.b);if(a!==null){const n=r.e.v;if(n===-1)return simp(mul(N(1/a),fn('lnabs',r.b)));
+    if(n===-2&&r.b.t==='f'&&r.b.n==='cos'){const a2=linA(r.b.a);if(a2!==null)return simp(mul(N(1/a2),fn('tan',r.b.a)))}
+    return simp(mul(N(1/((n+1)*a)),pow(r.b,N(n+1))))}
+    if(isN(r.e)&&r.e.v===-2&&r.b.t==='f'&&(r.b.n==='cos'||r.b.n==='sin')){const a2=linA(r.b.a);if(a2!==null){if(r.b.n==='cos')return simp(mul(N(1/a2),fn('tan',r.b.a)));return simp(mul(N(-1/a2),fn('cos',r.b.a),pow(fn('sin',r.b.a),N(-1))))}}}
+  if(r.t==='f'){
+    const a=linA(r.a);
+    if(a!==null){const u=r.a;
+      if(r.n==='sin')return simp(mul(N(-1/a),fn('cos',u)));
+      if(r.n==='cos')return simp(mul(N(1/a),fn('sin',u)));
+      if(r.n==='exp')return simp(mul(N(1/a),fn('exp',u)));
+      if(r.n==='ln')return simp(mul(N(1/a),add(mul(u,fn('ln',u)),mul(N(-1),u))));
+      if(r.n==='tan')return simp(mul(N(-1/a),fn('lnabs',fn('cos',u))));
+    }
+  }
+  return null;
+}
+function isPolyMon(f){if(f.t==='x')return 1;if(f.t==='^'&&f.b.t==='x'&&isN(f.e)&&Number.isInteger(f.e.v)&&f.e.v>=1)return f.e.v;return null}
+const T=(t,x,m)=>({t,x,m});
+function intTerm(t,steps){
+  t=simp(t);
+  if(!hasX(t)){const R=simp(mul(t,X));steps.push(T('ثابت','تكامل الثابت c هو c·x',str(t)+' → '+str(R)));return R}
+  const [c,rest]=coefOf(t);
+  if(c!==1){const F=intTerm(rest,steps);return F&&simp(mul(N(c),F))}
+  let F=simpleInt(t);
+  if(F){
+    let rule='';
+    if(t.t==='x'||(t.t==='^'&&t.b.t==='x'&&isN(t.e)&&t.e.v!==-1))rule='قاعدة القوة: ∫xⁿ dx = xⁿ⁺¹/(n+1)';
+    else if(t.t==='^'&&t.b.t==='x'&&isN(t.e)&&t.e.v===-1)rule='∫(1/x) dx = ln|x|';
+    else if(t.t==='f'&&t.n==='exp')rule='∫eᵘ dx = eᵘ/a  (a = معامل x)';
+    else if(t.t==='f'&&(t.n==='sin'||t.n==='cos'))rule='∫sin(u) dx = −cos(u)/a ، ∫cos(u) dx = sin(u)/a  (a = معامل x)';
+    else if(t.t==='^'&&isN(t.e))rule='قاعدة القوة للدالة الخطية: ∫(ax+b)ⁿ dx = (ax+b)ⁿ⁺¹/(a(n+1))';
+    else rule='قاعدة أساسية';
+    steps.push(T('نكامل '+str(t),rule,str(t)+'  →  '+str(F)));return F;
+  }
+  if(t.t==='*'||t.t==='^'||t.t==='f'){
+    const factors=t.t==='*'?t.a:[t];
+    for(let i=0;i<factors.length;i++){
+      const f=factors[i];if(!hasX(f))continue;
+      let u=null,g=null;
+      if(f.t==='^'&&isN(f.e)&&hasX(f.b)&&f.b.t!=='x'){u=f.b;g=pow(X,f.e)}
+      else if(f.t==='f'&&hasX(f.a)&&f.a.t!=='x'){u=f.a;g=fn(f.n,X)}
+      else if(f.t!=='x'&&hasX(f)){u=f;g=X}
+      if(!u)continue;
+      const others=factors.filter((_,j)=>j!==i);
+      const du=D(u);const k=simp(mul(...others,pow(du,N(-1)),N(1)));
+      if(isN(k)&&du.t!=='n'){
+        const G=simpleInt(g);if(!G)continue;
+        const res=simp(mul(k,subst(G,u)));
+        steps.push(T('التعويض (u-substitution)','نفرض u = '+str(u)+' فيكون du = ('+str(du)+') dx',(k.v===1?'':fmtNum(k.v)+' ')+'∫'+str(g).replace(/x/g,'u')+' du = '+str(simp(mul(k,G))).replace(/x/g,'u')+'   ⇒   '+str(res)));
+        return res;
+      }
+    }
+    if(t.t==='*'&&t.a.length===2){
+      let [p,g]=t.a;
+      if(!isPolyMon(p)&&isPolyMon(g)){const tmp=p;p=g;g=tmp}
+      const mon=isPolyMon(p);
+      if(mon&&g.t==='f'&&['exp','sin','cos'].includes(g.n)&&linA(g.a)!==null){
+        const G=simpleInt(g);const dp=D(p);
+        steps.push(T('التكامل بالتجزئة','∫u dv = u·v − ∫v du  حيث u = '+str(p)+' ، dv = '+str(g)+' dx','v = '+str(G)+' ، du = '+str(dp)+' dx'));
+        const rem=intTerm(simp(mul(G,dp)),steps);if(!rem)return null;
+        return simp(add(mul(p,G),mul(N(-1),rem)));
+      }
+      if(mon&&g.t==='f'&&g.n==='ln'&&g.a.t==='x'){
+        const G=simp(mul(N(1/(mon+1)),pow(X,N(mon+1))));
+        steps.push(T('التكامل بالتجزئة','u = ln x ، dv = '+str(p)+' dx','v = '+str(G)+' ، du = (1/x) dx'));
+        const rem=intTerm(simp(mul(G,pow(X,N(-1)))),steps);if(!rem)return null;
+        return simp(add(mul(G,fn('ln',X)),mul(N(-1),rem)));
+      }
+    }
+  }
+  const ex=expand(t);
+  if(key(ex)!==key(t)){
+    const terms=ex.t==='+'?ex.a:[ex];
+    steps.push(T('نفك الأقواس','نوزع الضرب ثم نكامل كل حد',str(t)+' = '+str(ex)));
+    const parts=[];for(const q of terms){const R=intTerm(q,steps);if(!R)return null;parts.push(R)}
+    return simp(add(...parts));
+  }
+  return null;
+}
+function distNum(e){
+  if(e.t==='*'&&e.a.length===2&&isN(e.a[0])&&e.a[1].t==='+')return simp(add(...e.a[1].a.map(q=>mul(e.a[0],q))));
+  if(e.t==='+')return simp(add(...e.a.map(distNum)));
+  return e;
+}
+function integrate(f){
+  const steps=[];const e=simp(f);
+  const terms=e.t==='+'?e.a:[e];
+  const parts=[];
+  for(const t of terms){const R=intTerm(t,steps);if(!R)return {F:null,steps};parts.push(R)}
+  return {F:distNum(simp(add(...parts))),steps};
+}
+/* ---------- tasks ---------- */
+function P(s){return simp(parse(s))}
+const fnOf=e=>x=>ev(e,x);
+function num(s,name){const e=parse(s);if(hasX(e))throw new Error(name+' لازم يكون رقم');const v=ev(e,0);if(!isFinite(v))throw new Error('قيمة '+name+' غير صالحة');return v}
+function domainOf(f){const lo0=-60,hi0=60,n=2400;let lo=null,hi=null;for(let i=0;i<=n;i++){const x=lo0+(hi0-lo0)*i/n;if(isFinite(f(x))){if(lo===null)lo=x;hi=x}}return [lo,hi,lo0,hi0]}
+function ruleOfTerm(t){
+  const [c,r]=coefOf(t);
+  if(!hasX(r))return 'مشتقة الثابت = 0';
+  if(r.t==='x'||(r.t==='^'&&r.b.t==='x'&&isN(r.e)))return 'قاعدة القوة: (xⁿ)′ = n·xⁿ⁻¹';
+  if(r.t==='f'&&r.a.t==='x'){return {sin:'(sin x)′ = cos x',cos:'(cos x)′ = −sin x',tan:'(tan x)′ = sec²x = 1/cos²x',ln:'(ln x)′ = 1/x',exp:'(eˣ)′ = eˣ',atan:'(tan⁻¹x)′ = 1/(1+x²)',asin:'(sin⁻¹x)′ = 1/√(1−x²)',acos:'(cos⁻¹x)′ = −1/√(1−x²)',abs:'(|x|)′ = x/|x|'}[r.n]}
+  if(r.t==='f'||(r.t==='^'&&hasX(r.b)&&!hasX(r.e))){
+    const inner=r.t==='f'?r.a:r.b;return 'قاعدة السلسلة: نشتق الدالة الخارجية ثم نضرب في مشتقة الداخلية  ('+str(inner)+')′ = '+str(D(inner));}
+  if(r.t==='^'&&!hasX(r.b)&&hasX(r.e))return 'مشتقة الدالة الأسية: (aᵘ)′ = aᵘ·ln a·u′';
+  if(r.t==='*'){
+    const num=[],den=[];for(const f of r.a){if(f.t==='^'&&isN(f.e)&&f.e.v<0&&hasX(f.b))den.push(f);else num.push(f)}
+    const nx=num.filter(hasX);
+    if(den.length&&nx.length){const u=simp(mul(...num)),v=simp(mul(...den.map(f=>pow(f.b,N(-f.e.v)))));return 'قاعدة القسمة: (u/v)′ = (u′v − uv′)/v²  حيث u = '+str(u)+' ، v = '+str(v)+' ، u′ = '+str(D(u))+' ، v′ = '+str(D(v))}
+    if(den.length)return 'نكتب المقام كقوة سالبة ونطبق قاعدة السلسلة';
+    if(nx.length>=2)return 'قاعدة الضرب: (u·v)′ = u′v + uv′  حيث u = '+str(nx[0])+' ، v = '+str(simp(mul(...nx.slice(1))))+' ، u′ = '+str(D(nx[0]));
+  }
+  return 'قواعد الاشتقاق';
+}
+function quotForm(e){
+  if(e.t==='+')return null;const [c,r]=coefOf(e);if(r.t!=='*')return null;
+  const nu=[],de=[];for(const f of r.a){if(f.t==='^'&&isN(f.e)&&f.e.v<0&&hasX(f.b))de.push(f);else nu.push(f)}
+  if(!de.length||!nu.some(hasX))return null;
+  const u=simp(mul(N(c),...nu)),v=simp(mul(...de.map(f=>pow(f.b,N(-f.e.v)))));
+  const n=expand(simp(add(mul(D(u),v),mul(N(-1),u,D(v)))));
+  const ns=str(n),vs2=str(v);
+  return (n.t==='+'?'('+ns+')':ns)+'/('+vs2+')²';
+}
+const tasks={};
+tasks.derivative=({f})=>{
+  const e=P(f);const r=D(e);const terms=e.t==='+'?e.a:[e];const steps=[];
+  if(terms.length>1)steps.push(T('نشتق كل حد لوحده','مشتقة المجموع = مجموع المشتقات',str(e)));
+  for(const t of terms)steps.push(T((terms.length>1?'الحد: ':'')+str(t),ruleOfTerm(t),'('+str(t)+')′ = '+str(D(t))));
+  if(terms.length>1)steps.push(T('نجمع النتائج','نبسط الناتج','f′(x) = '+str(r)));
+  const qf=quotForm(e);if(qf)steps.push(T('نوحد المقام','نبسط البسط','f′(x) = '+qf));
+  steps.push(T('المشتقة الثانية (لو احتجتها)','نشتق f′(x) مرة تانية','f″(x) = '+str(D(r))));
+  const ans=['f′(x) = '+str(r)];if(qf)ans.push('أو بعد توحيد المقام: f′(x) = '+qf);
+  return {ans,steps};
+};
+tasks.tangent=({f,x0})=>{
+  const e=P(f),x=num(x0,'قيمة x'),F=fnOf(e);const y=F(x);if(!isFinite(y))throw new Error('الدالة مش معرّفة عند x = '+fmtNum(x));
+  const de=D(e),m=ev(de,x);if(!isFinite(m))throw new Error('المشتقة مش معرّفة عند النقطة');
+  const steps=[T('نوجد النقطة','نعوض x = '+fmtNum(x)+' في f(x)','f('+fmtNum(x)+') = '+nice(y)+'   ⇒ النقطة ('+fmtNum(x)+' ، '+nice(y)+')'),
+   T('نوجد ميل المماس','نشتق ونعوض بالنقطة','f′(x) = '+str(de)+'   ⇒ m = f′('+fmtNum(x)+') = '+nice(m))];
+  const slopeX=mm=>{const fr=frac(Math.abs(mm));const sg=mm<0?'-':'';if(Math.abs(Math.abs(mm)-1)<1e-12)return sg+'x';if(fr&&fr[1]!==1)return sg+(fr[0]===1?'':fr[0])+'x/'+fr[1];return sg+nice(Math.abs(mm))+'x'};
+  const line=(mm,xx,yy)=>{const cc=yy-mm*xx;return 'y = '+(Math.abs(mm)<1e-12?nice(cc):slopeX(mm)+(Math.abs(cc)<1e-12?'':cc>0?' + '+nice(cc):' − '+nice(-cc)))};
+  steps.push(T('معادلة المماس','y − y₁ = m(x − x₁)','y − '+nice(y)+' = '+nice(m)+'(x − '+fmtNum(x)+')  ⇒  '+line(m,x,y)));
+  const ans=['ميل المماس = '+nice(m),'معادلة المماس: '+line(m,x,y)];
+  if(Math.abs(m)<1e-12){steps.push(T('العمودي على المماس','الميل = 0 فالعمودي رأسي','x = '+fmtNum(x)));ans.push('معادلة العمودي على المماس: x = '+fmtNum(x))}
+  else{const mn=-1/m;steps.push(T('معادلة العمودي على المنحنى','ميل العمودي = −1/m = '+nice(mn),line(mn,x,y)));ans.push('معادلة العمودي (Normal): '+line(mn,x,y))}
+  return {ans,steps};
+};
+tasks.extrema=({f,a,b})=>{
+  const e=P(f),F=fnOf(e),de=D(e),d2=D(de),F1=fnOf(de),F2=fnOf(d2);
+  const [lo,hi,lo0,hi0]=domainOf(F);if(lo===null)throw new Error('الدالة مش معرّفة في مدى مناسب');
+  const dmn=(lo<=lo0+1?'-∞':decs(lo))+' ، '+(hi>=hi0-1?'∞':decs(hi));
+  const steps=[T('المشتقة الأولى','نوجد f′(x)','f′(x) = '+str(de)),T('نحل f′(x) = 0','النقط الحرجة هي اللي عندها المشتقة صفر','')];
+  const eps2=(hi-lo)/1e6;
+  const crit=findRoots(F1,lo+eps2,hi-eps2).filter(x=>isFinite(F(x)));
+  steps[1].m=crit.length?crit.map(c=>'x = '+nice(c)).join('   ،   '):'لا يوجد حلول (f′(x) ≠ 0)';
+  const ans=[];
+  steps.push(T('المشتقة الثانية','نحسب f″(x) ونعوض في النقط الحرجة','f″(x) = '+str(d2)));
+  const eh=1e-3*Math.max(1,...crit.map(Math.abs));
+  for(const c of crit){
+    const y=F(c),s2=F2(c);let kind;
+    if(Math.abs(s2)>1e-7)kind=s2>0?'min':'max';
+    else{const l=F1(c-eh),r=F1(c+eh);kind=l<0&&r>0?'min':l>0&&r<0?'max':'flat'}
+    const kn=kind==='min'?'قيمة صغرى محلية':kind==='max'?'قيمة عظمى محلية':'ليست قيمة قصوى';
+    steps.push(T('عند x = '+nice(c),Math.abs(s2)>1e-7?'f″('+nice(c)+') = '+nice(s2)+(s2>0?' > 0  ⇒ صغرى':' < 0  ⇒ عظمى'):'f″ = 0 فنستخدم اختبار إشارة f′ حول النقطة',kn+'  عند ('+nice(c)+' ، '+nice(y)+')'));
+    if(kind!=='flat')ans.push(kn+': f('+nice(c)+') = '+both(y)+'  عند x = '+nice(c));
+  }
+  const pts=[lo<=lo0+1?-Infinity:lo,...crit,hi>=hi0-1?Infinity:hi];
+  const inc=[],dec=[];
+  for(let i=0;i<pts.length-1;i++){
+    const p=pts[i],q=pts[i+1];let m;if(isFinite(p)&&isFinite(q))m=(p+q)/2;else if(!isFinite(p)&&isFinite(q))m=q-1;else if(isFinite(p)&&!isFinite(q))m=p+1;else m=0;
+    if(isFinite(p)&&isFinite(q)&&q-p<1e-9)continue;
+    const s=F1(m);const lab='('+(isFinite(p)?nice(p):'-∞')+' ، '+(isFinite(q)?nice(q):'∞')+')';
+    if(s>0)inc.push(lab);else if(s<0)dec.push(lab);
+  }
+  steps.push(T('جدول الإشارة','إشارة f′ في كل فترة: موجبة = متزايدة ، سالبة = متناقصة','متزايدة في: '+(inc.join(' ∪ ')||'لا يوجد')+'\nمتناقصة في: '+(dec.join(' ∪ ')||'لا يوجد')));
+  ans.unshift('الدالة متزايدة في: '+(inc.join(' ∪ ')||'لا يوجد')+'\nومتناقصة في: '+(dec.join(' ∪ ')||'لا يوجد'));
+  const infl=findRoots(F2,lo+eps2,hi-eps2).filter(x=>isFinite(F(x))&&F2(x-eh)*F2(x+eh)<0);
+  steps.push(T('نقط الانقلاب','نحل f″(x) = 0 ونتأكد أن الإشارة تتغير',infl.length?infl.map(c=>'x = '+nice(c)+' ← ('+nice(c)+' ، '+nice(F(c))+')').join('\n'):'لا يوجد نقط انقلاب'));
+  if(infl.length)ans.push('نقط الانقلاب: '+infl.map(c=>'('+nice(c)+' ، '+nice(F(c))+')').join(' ، '));
+  if(a!==undefined&&b!==undefined&&String(a).trim()!==''&&String(b).trim()!==''){
+    const A=num(a,'بداية الفترة'),B=num(b,'نهاية الفترة');if(A>=B)throw new Error('بداية الفترة لازم تكون أصغر من النهاية');
+    const cand=[A,...crit.filter(c=>c>A&&c<B),B].filter(c=>isFinite(F(c)));
+    const vals=cand.map(c=>[c,F(c)]);
+    const mx=vals.reduce((p,q)=>q[1]>p[1]?q:p),mn=vals.reduce((p,q)=>q[1]<p[1]?q:p);
+    steps.push(T('القيم العظمى والصغرى على الفترة ['+nice(A)+' ، '+nice(B)+']','نقارن f عند الطرفين وعند النقط الحرجة داخل الفترة',vals.map(([c,y])=>'f('+nice(c)+') = '+both(y)).join('\n')));
+    ans.push('على الفترة ['+nice(A)+' ، '+nice(B)+']:\nالقيمة العظمى: '+both(mx[1])+' عند x = '+nice(mx[0])+'\nالقيمة الصغرى: '+both(mn[1])+' عند x = '+nice(mn[0]));
+  }
+  if(!crit.length)ans.push('ملحوظة: مفيش نقط حرجة في مجال الدالة.');
+  return {ans,steps,warn:'مجال الدالة المستخدم: x من '+dmn+'.'};
+};
+tasks.limit=({f,x0})=>{
+  const nl=v=>{const f=frac(v,1e-4,60);return f?(f[1]===1?String(f[0]):f[0]+'/'+f[1]):nice(v)};
+    const e=P(f),F=fnOf(e);const s=String(x0).trim().toLowerCase().replace('∞','inf').replace('infinity','inf');
+  const steps=[];let target,inf=0;
+  if(/^[+-]?inf$/.test(s)){inf=s[0]==='-'?-1:1}else target=num(s,'قيمة x');
+  if(inf){
+    const ts=[1e3,1e5,1e7],vs2=ts.map(t=>F(inf*t));
+    steps.push(T('نعوض بقيم كبيرة جداً','نشوف الدالة بتقرب لإيه',ts.map((t,i)=>'f('+(inf<0?'-':'')+t+') = '+decs(vs2[i])).join('\n')));
+    const L=vs2[2];let ans;
+    if(!isFinite(L)||Math.abs(L)>1e6||Math.abs(L)>Math.abs(vs2[1])*1.5+1)ans=(L>0?'∞':'-∞')+' (النهاية غير منتهية)';else ans=nl(L);
+    return {ans:['النهاية = '+ans],steps,warn:'القيمة محسوبة عددياً. في الامتحان اقسم البسط والمقام على أكبر قوة للمتغير.'};
+  }
+  const direct=F(target);
+  if(isFinite(direct)){steps.push(T('التعويض المباشر','الدالة متصلة عند النقطة فنعوض مباشرة','f('+nice(target)+') = '+nice(direct)));return {ans:['النهاية = '+nice(direct)],steps}}
+  const h=[1e-2,1e-4,1e-6],R=h.map(t=>F(target+t)),Lf=h.map(t=>F(target-t));
+  steps.push(T('التعويض المباشر','النتيجة غير معينة (مثل 0/0) فندرس القيم حول النقطة',''));
+  steps.push(T('من اليمين (x → '+nice(target)+'⁺)','',h.map((t,i)=>'f('+decs(target+t)+') = '+decs(R[i])).join('\n')));
+  steps.push(T('من اليسار (x → '+nice(target)+'⁻)','',h.map((t,i)=>'f('+decs(target-t)+') = '+decs(Lf[i])).join('\n')));
+  const r=R[2],l=Lf[2];let ans;
+  if(isFinite(r)&&isFinite(l)&&Math.abs(r-l)<1e-3*(1+Math.abs(r)))ans='النهاية = '+nl((r+l)/2);
+  else if(isFinite(r)&&isFinite(l)&&Math.abs(r)>1e4&&Math.abs(l)>1e4)ans=(r>0&&l>0)?'النهاية = ∞':(r<0&&l<0)?'النهاية = -∞':'النهاية غير موجودة (اليمين ≠ اليسار)';
+  else ans='النهاية غير موجودة (اليمين ≠ اليسار)';
+  return {ans:[ans],steps,warn:'الحل عددي. في الامتحان حلل البسط والمقام واختصر العامل المشترك.'};
+};
+tasks.integral=({f})=>{
+  const e=P(f);const {F,steps}=integrate(e);
+  if(!F)throw new Error('مقدرتش أكامل الدالة دي رمزياً. جرّب تفك الأقواس بإيدك، أو استخدم التكامل المحدد (بيحسب عددياً).');
+  const st=steps.slice();
+  st.push(T('الناتج النهائي','نضيف ثابت التكامل C','∫('+str(e)+') dx = '+str(F)+' + C'));
+  let ok=true;for(const x of [0.7,1.3,2.1]){const a=ev(D(F),x),b=ev(e,x);if(isFinite(a)&&isFinite(b)&&Math.abs(a-b)>1e-6*(1+Math.abs(b)))ok=false}
+  if(ok)st.push(T('التحقق','نشتق الناتج فنرجع للدالة الأصلية','('+str(F)+')′ = '+str(D(F))));
+  return {ans:['∫('+str(e)+') dx = '+str(F)+' + C'],steps:st};
+};
+tasks.definite=({f,a,b})=>{
+  const e=P(f),A=num(a,'حد التكامل السفلي'),B=num(b,'حد التكامل العلوي'),Fn=fnOf(e);
+  const {F,steps}=integrate(e);const st=[];let val;
+  if(F){st.push(...steps);st.push(T('الدالة الأصلية','F(x) = ∫f(x)dx','F(x) = '+str(F)));
+    const Fa=ev(F,A),Fb=ev(F,B);if(!isFinite(Fa)||!isFinite(Fb))throw new Error('الدالة مش معرّفة على كل الفترة');
+    val=Fb-Fa;st.push(T('نعوض بالحدين','∫ₐᵇ f dx = F(b) − F(a)','F('+nice(B)+') − F('+nice(A)+') = '+nice(Fb)+' − ('+nice(Fa)+') = '+nice(val)))}
+  else{val=simpson(Fn,A,B);st.push(T('تكامل عددي','مفيش دالة أصلية بسيطة، حسبناه بطريقة سيمبسون','≈ '+decs(val)))}
+  return {ans:['التكامل من '+nice(A)+' إلى '+nice(B)+' = '+both(val)],steps:st};
+};
+tasks.area=({f,g,a,b})=>{
+  const e=P(f),A=num(a,'بداية الفترة'),B=num(b,'نهاية الفترة');if(A>=B)throw new Error('بداية الفترة لازم تكون أصغر من النهاية');
+  const hasG=g!==undefined&&String(g).trim()!=='';
+  const h=hasG?simp(add(e,mul(N(-1),P(g)))):e;const H=fnOf(h);
+  const st=[T(hasG?'الفرق بين الدالتين':'الدالة',hasG?'المساحة بين منحنيين = ∫|f − g| dx':'المساحة بين المنحنى ومحور x = ∫|f| dx',(hasG?'f − g = ':'f(x) = ')+str(h))];
+  const roots=findRoots(H,A,B).filter(r=>r>A+1e-9&&r<B-1e-9);
+  const cuts=[A,...roots,B];
+  st.push(T('نقط تغير الإشارة داخل الفترة','نحل '+(hasG?'f − g':'f')+' = 0 لأن المنحنى قد يعبر المحور',roots.length?roots.map(r=>'x = '+nice(r)).join('  ،  '):'لا يوجد: الإشارة ثابتة على الفترة'));
+  const {F}=integrate(h);
+  if(F)st.push(T('الدالة الأصلية','نكامل','F(x) = '+str(F)));
+  let total=0;
+  for(let i=0;i<cuts.length-1;i++){
+    const p=cuts[i],q=cuts[i+1];const v=F?ev(F,q)-ev(F,p):simpson(H,p,q);total+=Math.abs(v);
+    st.push(T('من '+nice(p)+' إلى '+nice(q),v>=0?'المنحنى فوق (موجب) فنأخذ التكامل كما هو':'المنحنى تحت (سالب) فنأخذ القيمة المطلقة',(F?'F('+nice(q)+') − F('+nice(p)+') = ':'≈ ')+nice(v)+'  ⇒ المساحة = '+nice(Math.abs(v))));
+  }
+  return {ans:['المساحة = '+both(total)+' وحدة مربعة'],steps:st};
+};
+tasks.volume=({f,a,b})=>{
+  const e=P(f),A=num(a,'بداية الفترة'),B=num(b,'نهاية الفترة');if(A>=B)throw new Error('بداية الفترة لازم تكون أصغر من النهاية');
+  const sq=expand(pow(e,N(2)));const {F}=integrate(sq);const Fn=fnOf(e);
+  const st=[T('القانون','الحجم الناتج من دوران المنطقة حول محور x:  V = π ∫ₐᵇ [f(x)]² dx','[f(x)]² = '+str(sq))];
+  let k;
+  if(F){const Fa=ev(F,A),Fb=ev(F,B);k=Fb-Fa;st.push(T('نكامل','F(x) = ∫[f(x)]²dx','F(x) = '+str(F)));st.push(T('نعوض بالحدين','F(b) − F(a)','F('+nice(B)+') − F('+nice(A)+') = '+nice(k)))}
+  else{k=simpson(x=>Fn(x)**2,A,B);st.push(T('تكامل عددي','تقريباً','≈ '+decs(k)))}
+  st.push(T('نضرب في π','V = π × '+nice(k),'V = '+nice(k*Math.PI)+' ≈ '+decs(k*Math.PI)));
+  return {ans:['الحجم = '+nice(k*Math.PI)+' ≈ '+decs(k*Math.PI)+' وحدة حجم'],steps:st};
+};
+tasks.rates=({f,x0,dx})=>{
+  const e=P(f),F=fnOf(e),A=num(x0,'قيمة x'),B=num(dx,'الزيادة');if(B===0)throw new Error('الزيادة لازم تكون غير صفر');
+  const de=D(e),m=ev(de,A);const avg=(F(A+B)-F(A))/B;
+  return {ans:['معدل التغير المتوسط = '+both(avg),'معدل التغير اللحظي عند x = '+nice(A)+': '+both(m)],steps:[
+   T('معدل التغير المتوسط','[f(x+h) − f(x)] / h','f('+nice(A+B)+') = '+nice(F(A+B))+'  ،  f('+nice(A)+') = '+nice(F(A))+'\nالمتوسط = '+nice(avg)),
+   T('معدل التغير اللحظي','هو المشتقة f′(x) عند النقطة','f′(x) = '+str(de)+'\nf′('+nice(A)+') = '+nice(m))]};
+};
+/* ---------- algebra: complex numbers ---------- */
+const C=(re,im)=>({re,im});
+const cadd=(a,b)=>C(a.re+b.re,a.im+b.im),cmul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d0=b.re*b.re+b.im*b.im;if(d0===0)throw new Error('القسمة على صفر');return C((a.re*b.re+a.im*b.im)/d0,(a.im*b.re-a.re*b.im)/d0)};
+function cpowInt(z,n){if(n<0)return cdiv(C(1,0),cpowInt(z,-n));let r=C(1,0);for(let i=0;i<n;i++)r=cmul(r,z);return r}
+function cev(e){
+  switch(e.t){case 'n':return C(e.v,0);case 'i':return C(0,1);case 'c':return C(e.n==='e'?Math.E:Math.PI,0);
+    case '+':return e.a.map(cev).reduce(cadd);case '*':return e.a.map(cev).reduce(cmul);
+    case '^':{const b=cev(e.b),p=cev(e.e);if(p.im!==0||!Number.isInteger(p.re)||Math.abs(p.re)>200){if(p.im===0&&p.re===0.5&&b.im===0&&b.re>=0)return C(Math.sqrt(b.re),0);throw new Error('الأس لازم يكون عدد صحيح')}return cpowInt(b,p.re)}
+    case 'x':throw new Error('اكتب أعداد وi بس');
+  }
+  throw new Error('تعبير غير مفهوم');
+}
+function fmtC(z){
+  const r=Math.abs(z.re)<1e-10?0:z.re,i=Math.abs(z.im)<1e-10?0:z.im;
+  if(i===0)return nice(r);
+  const ai=Math.abs(i);const is=(ai===1?'':(frac(ai)&&frac(ai)[1]!==1)||/[√π]/.test(nice(ai))?'('+nice(ai)+')':nice(ai))+'i';
+  if(r===0)return (i<0?'-':'')+is;
+  return nice(r)+(i<0?' − ':' + ')+is;
+}
+const rad2=v=>{const f=frac(v/Math.PI);if(f&&f[1]<=24)return (f[0]===0?'0':(f[0]===1?'':f[0]===-1?'-':f[0])+'π'+(f[1]===1?'':'/'+f[1]));return decs(v)};
+const polar=z=>({r:Math.hypot(z.re,z.im),th:Math.atan2(z.im,z.re),deg:Math.atan2(z.im,z.re)*180/Math.PI});
+tasks.complex=({z})=>{
+  const e=parse(z,true);const res=cev(e);const steps=[];
+  if(e.t==='*'&&e.a.length===2&&e.a[1].t==='^'&&isN(e.a[1].e)&&e.a[1].e.v===-1){
+    const nu=cev(e.a[0]),den=cev(e.a[1].b);const cj=C(den.re,-den.im);
+    steps.push(T('القسمة: نضرب البسط والمقام في مرافق المقام','مرافق ('+fmtC(den)+') هو ('+fmtC(cj)+')','('+fmtC(nu)+') × ('+fmtC(cj)+')  ÷  ['+fmtC(den)+' × '+fmtC(cj)+']'));
+    const nn=cmul(nu,cj),dd=cmul(den,cj);
+    steps.push(T('نضرب','المقام يصبح عدد حقيقي = a² + b²','البسط = '+fmtC(nn)+'   ،   المقام = '+fmtC(dd)));
+    steps.push(T('نقسم','','= '+fmtC(res)));
+  }else steps.push(T('نحسب التعبير','i² = −1','= '+fmtC(res)));
+  const p=polar(res);
+  steps.push(T('المرافق','مرافق a + bi هو a − bi','z̄ = '+fmtC(C(res.re,-res.im))));
+  steps.push(T('المقياس (الطول)','|z| = √(a² + b²)','|z| = √('+nice(res.re**2)+' + '+nice(res.im**2)+') = '+both(p.r)));
+  const ans=['z = '+fmtC(res),'|z| = '+both(p.r)];
+  if(p.r>1e-12){
+    steps.push(T('السعة (الزاوية)','θ = tan⁻¹(b/a) مع مراعاة الربع الذي يقع فيه العدد','θ = '+decs(p.deg)+'° = '+rad2(p.th)));
+    steps.push(T('الصورة المثلثية','z = r(cosθ + i sinθ)','z = '+both(p.r)+' (cos '+decs(p.deg)+'° + i sin '+decs(p.deg)+'°)'));
+    ans.push('السعة θ = '+decs(p.deg)+'° = '+rad2(p.th),'الصورة المثلثية: '+both(p.r)+'(cos '+decs(p.deg)+'° + i sin '+decs(p.deg)+'°)');
+  }
+  ans.push('المرافق = '+fmtC(C(res.re,-res.im)));
+  return {ans,steps};
+};
+tasks.ipow=({n})=>{
+  const k=num(n,'الأس');if(!Number.isInteger(k))throw new Error('الأس لازم يكون عدد صحيح');
+  const r=((k%4)+4)%4;const v=['1','i','−1','−i'][r];
+  return {ans:['i^'+k+' = '+v],steps:[T('خاصية القوى','i¹ = i ، i² = −1 ، i³ = −i ، i⁴ = 1 ثم تتكرر كل 4','الباقي من قسمة '+k+' على 4 = '+r),T('النتيجة','نستخدم الباقي'+(r===0?' (0 يعني i⁴ = 1)':''),'i^'+k+' = '+v)]};
+};
+tasks.demoivre=({z,n})=>{
+  const zz=cev(parse(z,true));const k=num(n,'الأس');if(!Number.isInteger(k))throw new Error('الأس لازم يكون عدد صحيح');
+  const p=polar(zz);if(p.r<1e-12)throw new Error('z = 0');
+  const rn=Math.pow(p.r,k);const res=cpowInt(zz,k);
+  return {ans:['z^'+k+' = '+fmtC(res)],steps:[
+   T('نحول للصورة المثلثية','r = |z| ، θ = السعة','z = '+both(p.r)+'(cos '+decs(p.deg)+'° + i sin '+decs(p.deg)+'°)'),
+   T('نظرية ديموافر','[r(cosθ + i sinθ)]ⁿ = rⁿ(cos nθ + i sin nθ)','z^'+k+' = '+both(rn)+'(cos '+decs(p.deg*k)+'° + i sin '+decs(p.deg*k)+'°)'),
+   T('نرجع للصورة الجبرية','نحسب cos و sin','= '+fmtC(res))]};
+};
+tasks.quad=({a,b,c})=>{
+  const A=num(a,'a'),B=num(b,'b'),Cc=num(c,'c');if(A===0)throw new Error('a لازم يكون غير صفر');
+  const D0=B*B-4*A*Cc;const steps=[T('المعادلة','ax² + bx + c = 0',nice(A)+'x² + ('+nice(B)+')x + ('+nice(Cc)+') = 0'),T('المميز','Δ = b² − 4ac','Δ = ('+nice(B)+')² − 4('+nice(A)+')('+nice(Cc)+') = '+nice(D0))];
+  const ans=[];
+  if(D0>=0){const s=Math.sqrt(D0);const x1=(-B+s)/(2*A),x2=(-B-s)/(2*A);
+    steps.push(T(D0===0?'Δ = 0 جذران حقيقيان متساويان':'Δ > 0 جذران حقيقيان مختلفان','x = (−b ± √Δ) / 2a','x₁ = '+both(x1)+'   ،   x₂ = '+both(x2)));
+    ans.push('x = '+both(x1)+(D0===0?' (جذر مكرر)':' أو x = '+both(x2)))}
+  else{const re=-B/(2*A),im=Math.sqrt(-D0)/(2*Math.abs(A));
+    steps.push(T('Δ < 0 جذران مركبان مترافقان','x = (−b ± i√(−Δ)) / 2a','x = '+fmtC(C(re,im))+'   ،   x = '+fmtC(C(re,-im))));
+    ans.push('x = '+fmtC(C(re,im))+' أو x = '+fmtC(C(re,-im)))}
+  steps.push(T('تحقق من العلاقات','مجموع الجذرين = −b/a ، حاصل ضربهما = c/a','المجموع = '+nice(-B/A)+'   ،   الحاصل = '+nice(Cc/A)));
+  return {ans,steps};
+};
+const binom=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+tasks.binomial=({a,b,n,k})=>{
+  const A=num(a,'a'),B=num(b,'b'),Nn=num(n,'n');if(!Number.isInteger(Nn)||Nn<0||Nn>30)throw new Error('n لازم يكون عدد صحيح من 0 إلى 30');
+  const terms=[];const steps=[];
+  for(let r=0;r<=Nn;r++)terms.push({c:binom(Nn,r)*Math.pow(A,Nn-r)*Math.pow(B,r),p:Nn-r});
+  const fmtT=(c,p)=>{const co=Math.abs(c);const cs=(co===1&&p>0)?'':nice(co);const xs=p===0?'':'x'+(p===1?'':String(p).split('').map(h=>SUP[h]).join(''));return {neg:c<0,s:p===0?nice(co):cs+xs}};
+  let s='';terms.forEach((t,i)=>{const q=fmtT(t.c,t.p);s+=(i===0?(q.neg?'-':''):(q.neg?' − ':' + '))+q.s});
+  steps.push(T('القانون العام','(ax + b)ⁿ = Σ C(n,r)·(ax)ⁿ⁻ʳ·bʳ ، الحد العام: Tᵣ₊₁ = C(n,r)·(ax)ⁿ⁻ʳ·bʳ','n = '+Nn+' ، a = '+nice(A)+' ، b = '+nice(B)));
+  steps.push(T('معاملات ثنائي الحد','C(n,r) لكل r من 0 إلى n',Array.from({length:Nn+1},(_,r)=>'C('+Nn+','+r+') = '+binom(Nn,r)).join('   ')));
+  steps.push(T('النشر','نضرب المعاملات في القوى',s));
+  const ans=['('+(A===1?'':nice(A))+'x'+(B<0?' − '+nice(-B):' + '+nice(B))+')'+String(Nn).split('').map(h=>SUP[h]).join('')+' = '+s];
+  if(k!==undefined&&String(k).trim()!==''){
+    const K=num(k,'رتبة الحد');if(!Number.isInteger(K)||K<1||K>Nn+1)throw new Error('رتبة الحد لازم تكون من 1 إلى '+(Nn+1));
+    const r=K-1;const q=fmtT(terms[r].c,terms[r].p);
+    steps.push(T('الحد رقم '+K,'T'+K+' = C('+Nn+','+r+')·('+nice(A)+'x)^'+(Nn-r)+'·('+nice(B)+')^'+r,(q.neg?'-':'')+q.s));ans.push('الحد رقم '+K+' = '+(q.neg?'-':'')+q.s);
+  }
+  if(Nn%2===0){const r=Nn/2;const q=fmtT(terms[r].c,terms[r].p);ans.push('الحد الأوسط (رقم '+(r+1)+') = '+(q.neg?'-':'')+q.s)}
+  else ans.push('الحدان الأوسطان: رقم '+((Nn+1)/2)+' ورقم '+((Nn+3)/2));
+  return {ans,steps};
+};
+/* ---------- geometry: vectors & 3D ---------- */
+function vec(s,name){
+  const parts=normStr(s).replace(/[()\[\]]/g,'').split(/[,;\s]+/).filter(Boolean);
+  if(parts.length!==3)throw new Error(name+' لازم يكون 3 أرقام مفصولة بفاصلة، مثل 1,2,3');
+  return parts.map(p=>num(p,name));
+}
+const vs=v=>'('+v.map(nice).join(' ، ')+')';
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mag=a=>Math.sqrt(dot(a,a));
+const sqrtNice=v=>{const r=Math.sqrt(v);if(Math.abs(r-Math.round(r))<1e-9)return String(Math.round(r));for(let k=Math.floor(r);k>=2;k--){const q=v/(k*k);if(Math.abs(q-Math.round(q))<1e-9&&Math.round(q)>1)return k+'√'+Math.round(q)}return Math.abs(v-Math.round(v))<1e-9?'√'+Math.round(v):decs(r)};
+tasks.vecdot=({A,B})=>{
+  const a=vec(A,'المتجه A'),b=vec(B,'المتجه B');const d0=dot(a,b),ma=mag(a),mb=mag(b);
+  const steps=[T('الضرب القياسي','A·B = a₁b₁ + a₂b₂ + a₃b₃','= ('+nice(a[0])+')('+nice(b[0])+') + ('+nice(a[1])+')('+nice(b[1])+') + ('+nice(a[2])+')('+nice(b[2])+') = '+nice(d0)),
+   T('طول كل متجه','|A| = √(a₁² + a₂² + a₃²)','|A| = √'+nice(dot(a,a))+' = '+sqrtNice(dot(a,a))+'   ،   |B| = √'+nice(dot(b,b))+' = '+sqrtNice(dot(b,b)))];
+  const ans=['A·B = '+nice(d0)];
+  if(ma>0&&mb>0){const c=Math.max(-1,Math.min(1,d0/(ma*mb)));const th=Math.acos(c)*180/Math.PI;
+    steps.push(T('الزاوية بين المتجهين','cosθ = A·B / (|A||B|)','cosθ = '+nice(d0)+' / ('+decs(ma)+' × '+decs(mb)+') = '+decs(c)+'  ⇒ θ = '+decs(th)+'°'));
+    ans.push('الزاوية بين المتجهين = '+decs(th)+'°');if(Math.abs(d0)<1e-9)ans.push('المتجهان متعامدان');
+    const pr=d0/dot(b,b);const pj=b.map(v=>v*pr);
+    steps.push(T('مسقط A على B','proj = (A·B / |B|²) B','= '+nice(pr)+' × '+vs(b)+' = '+vs(pj)));ans.push('مسقط A على B = '+vs(pj)+'  ، والمركبة القياسية = '+both(d0/mb));}
+  return {ans,steps};
+};
+tasks.veccross=({A,B})=>{
+  const a=vec(A,'المتجه A'),b=vec(B,'المتجه B');const c=cross(a,b);const m=mag(c);
+  const steps=[T('الضرب الاتجاهي','A×B = (a₂b₃−a₃b₂ ، a₃b₁−a₁b₃ ، a₁b₂−a₂b₁)',
+    '= ('+nice(a[1])+'·'+nice(b[2])+' − '+nice(a[2])+'·'+nice(b[1])+' ، '+nice(a[2])+'·'+nice(b[0])+' − '+nice(a[0])+'·'+nice(b[2])+' ، '+nice(a[0])+'·'+nice(b[1])+' − '+nice(a[1])+'·'+nice(b[0])+') = '+vs(c)),
+   T('طول الناتج','|A×B| = √(x² + y² + z²)','= '+sqrtNice(dot(c,c))+' ≈ '+decs(m))];
+  const ans=['A × B = '+vs(c),'مساحة متوازي الأضلاع = |A×B| = '+sqrtNice(dot(c,c))+' ≈ '+decs(m),'مساحة المثلث = ½|A×B| = '+both(m/2)];
+  if(m<1e-9)ans.push('المتجهان متوازيان');
+  return {ans,steps};
+};
+tasks.line3d=({P1,P2})=>{
+  const p=vec(P1,'النقطة الأولى'),q=vec(P2,'النقطة الثانية');const v=q.map((x,i)=>x-p[i]);if(mag(v)<1e-12)throw new Error('النقطتان متطابقتان');
+  const symTxt=v.map((d0,i)=>d0===0?null:'('+['x','y','z'][i]+' − '+nice(p[i])+') / '+(d0<0?'('+nice(d0)+')':nice(d0))).filter(Boolean).join(' = ')+v.map((d0,i)=>d0===0?'  ،  '+['x','y','z'][i]+' = '+nice(p[i]):'').join('');
+  const steps=[T('متجه الاتجاه','d = B − A','d = '+vs(q)+' − '+vs(p)+' = '+vs(v)),
+   T('المعادلة المتجهة','r = A + t·d','r = '+vs(p)+' + t'+vs(v)),
+   T('المعادلات البارامترية','x = x₁ + t·d₁ ، y = y₁ + t·d₂ ، z = z₁ + t·d₃','x = '+nice(p[0])+' + ('+nice(v[0])+')t\ny = '+nice(p[1])+' + ('+nice(v[1])+')t\nz = '+nice(p[2])+' + ('+nice(v[2])+')t'),
+   T('المعادلة الكارتيزية','نحذف t من المعادلات الثلاث (لو أحد المركبات صفر، المتغير ده يبقى ثابت)',symTxt)];
+  return {ans:['متجه الاتجاه = '+vs(v),'المعادلة المتجهة: r = '+vs(p)+' + t'+vs(v),'المعادلة الكارتيزية: '+symTxt],steps};
+};
+function planeStr(n,d0){let s='';['x','y','z'].forEach((ch,i)=>{const c=n[i];if(Math.abs(c)<1e-12)return;const a=Math.abs(c);const cs=a===1?'':nice(a);s+=(s===''?(c<0?'-':''):(c<0?' − ':' + '))+cs+ch});if(Math.abs(d0)>1e-12)s+=(d0<0?' − ':' + ')+nice(Math.abs(d0));return s+' = 0'}
+tasks.plane3=({P1,P2,P3})=>{
+  const a=vec(P1,'النقطة A'),b=vec(P2,'النقطة B'),c=vec(P3,'النقطة C');
+  const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);const n=cross(u,v);if(mag(n)<1e-9)throw new Error('النقاط الثلاث على استقامة واحدة، مفيش مستوى وحيد');
+  const d0=-dot(n,a);
+  const steps=[T('متجهين في المستوى','AB = B − A ، AC = C − A','AB = '+vs(u)+'   ،   AC = '+vs(v)),
+   T('العمودي على المستوى','n = AB × AC','n = '+vs(n)),
+   T('معادلة المستوى','n₁x + n₂y + n₃z + d = 0 ، حيث d = −n·A','d = −('+nice(dot(n,a))+') = '+nice(d0)+'\n'+planeStr(n,d0)),
+   T('تحقق','نعوض النقطتين B و C (لازم الناتج صفر)','n·B + d = '+nice(dot(n,b)+d0)+'   ،   n·C + d = '+nice(dot(n,c)+d0))];
+  return {ans:['معادلة المستوى: '+planeStr(n,d0),'العمودي على المستوى: '+vs(n)],steps};
+};
+tasks.distpp=({P,n,d})=>{
+  const p=vec(P,'النقطة'),nn=vec(n,'العمودي على المستوى (a,b,c)');const dd=num(d,'d');const m=mag(nn);if(m<1e-12)throw new Error('متجه العمودي صفر');
+  const val=dot(nn,p)+dd;const dist=Math.abs(val)/m;
+  return {ans:['المسافة = '+both(dist)+' وحدة طول'+(Math.abs(val)<1e-9?' (النقطة على المستوى)':'')],steps:[
+   T('المستوى','ax + by + cz + d = 0',planeStr(nn,dd)),
+   T('نعوض النقطة في المستوى','|a x₀ + b y₀ + c z₀ + d|','= |'+nice(nn[0])+'·'+nice(p[0])+' + '+nice(nn[1])+'·'+nice(p[1])+' + '+nice(nn[2])+'·'+nice(p[2])+' + '+nice(dd)+'| = '+nice(Math.abs(val))),
+   T('نقسم على طول العمودي','المسافة = |ax₀+by₀+cz₀+d| / √(a²+b²+c²)','= '+nice(Math.abs(val))+' / '+sqrtNice(dot(nn,nn))+' = '+both(dist))]};
+};
+const api={parse,simp,str,D,integrate,tasks,ev,expand,nice};
+if(typeof module!=='undefined')module.exports=api;else root.MATH=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(){
+var TASKS=[
+{g:'تفاضل',id:'derivative',name:'المشتقة',note:'اكتب الدالة f(x) وهتاخد المشتقة الأولى والتانية وخطوات كل حد.',f:[{id:'f',l:'f(x) =',ex:'(x^2+1)/(x-1)'}]},
+{g:'تفاضل',id:'tangent',name:'المماس والعمودي',note:'معادلة المماس والعمودي على المنحنى عند نقطة.',f:[{id:'f',l:'f(x) =',ex:'x^3-3x+1'},{id:'x0',l:'عند x =',ex:'2'}]},
+{g:'تفاضل',id:'extrema',name:'التزايد والقيم القصوى',note:'فترات التزايد والتناقص والقيم العظمى والصغرى ونقط الانقلاب. الفترة اختيارية للقيم على مدى محدد.',f:[{id:'f',l:'f(x) =',ex:'x^3-3x^2+2'},{id:'a',l:'بداية الفترة (اختياري)',ex:'-1',opt:1},{id:'b',l:'نهاية الفترة (اختياري)',ex:'3',opt:1}]},
+{g:'تفاضل',id:'rates',name:'معدل التغير',note:'المعدل المتوسط واللحظي.',f:[{id:'f',l:'f(x) =',ex:'x^2'},{id:'x0',l:'عند x =',ex:'3'},{id:'dx',l:'الزيادة h =',ex:'0.5'}]},
+{g:'تفاضل',id:'limit',name:'النهايات',note:'اكتب الرقم أو inf لما x تروح لمالانهاية.',f:[{id:'f',l:'f(x) =',ex:'(x^2-1)/(x-1)'},{id:'x0',l:'x تؤول إلى',ex:'1'}]},
+{g:'تكامل',id:'integral',name:'تكامل غير محدد',note:'قاعدة القوة والتعويض والتجزئة والدوال المثلثية والأسية.',f:[{id:'f',l:'f(x) =',ex:'x*e^(x^2)'}]},
+{g:'تكامل',id:'definite',name:'تكامل محدد',note:'قيمة التكامل بين حدين.',f:[{id:'f',l:'f(x) =',ex:'3x^2+2x'},{id:'a',l:'من',ex:'0'},{id:'b',l:'إلى',ex:'2'}]},
+{g:'تكامل',id:'area',name:'المساحة',note:'المساحة بين المنحنى ومحور x، أو بين منحنيين (املا g لو عايز).',f:[{id:'f',l:'f(x) =',ex:'x'},{id:'g',l:'g(x) = (اختياري، منحنى تاني)',ex:'x^2',opt:1},{id:'a',l:'من x =',ex:'0'},{id:'b',l:'إلى x =',ex:'1'}]},
+{g:'تكامل',id:'volume',name:'حجم الدوران',note:'حجم الجسم الناتج من دوران المنحنى حول محور x.',f:[{id:'f',l:'f(x) =',ex:'sqrt(x)'},{id:'a',l:'من x =',ex:'0'},{id:'b',l:'إلى x =',ex:'4'}]},
+{g:'جبر',id:'complex',name:'أعداد مركبة',note:'اجمع واطرح واضرب واقسم، والمرافق والمقياس والسعة والصورة المثلثية. اكتب i للعدد التخيلي.',f:[{id:'z',l:'التعبير',ex:'(2+3i)/(1-i)'}]},
+{g:'جبر',id:'ipow',name:'قوى i',note:'قيمة iⁿ.',f:[{id:'n',l:'n =',ex:'27'}]},
+{g:'جبر',id:'demoivre',name:'نظرية ديموافر',note:'z أس n بالصورة المثلثية.',f:[{id:'z',l:'z =',ex:'1+i'},{id:'n',l:'n =',ex:'8'}]},
+{g:'جبر',id:'quad',name:'معادلة من الدرجة الثانية',note:'ax² + bx + c = 0 بجذور حقيقية أو مركبة.',f:[{id:'a',l:'a',ex:'1'},{id:'b',l:'b',ex:'2'},{id:'c',l:'c',ex:'5'}]},
+{g:'جبر',id:'binomial',name:'نظرية ذات الحدين',note:'نشر (ax + b)ⁿ والحد الأوسط وحد برتبة معينة.',f:[{id:'a',l:'a',ex:'2'},{id:'b',l:'b',ex:'-1'},{id:'n',l:'n',ex:'5'},{id:'k',l:'رتبة الحد (اختياري)',ex:'3',opt:1}]},
+{g:'هندسة',id:'vecdot',name:'الضرب القياسي والزاوية',note:'المتجهان بالشكل 1,2,3',f:[{id:'A',l:'المتجه A',ex:'1,2,3'},{id:'B',l:'المتجه B',ex:'4,-5,6'}]},
+{g:'هندسة',id:'veccross',name:'الضرب الاتجاهي والمساحة',note:'الضرب الاتجاهي ومساحة المثلث ومتوازي الأضلاع.',f:[{id:'A',l:'المتجه A',ex:'1,2,3'},{id:'B',l:'المتجه B',ex:'4,5,6'}]},
+{g:'هندسة',id:'line3d',name:'معادلة مستقيم في الفراغ',note:'من نقطتين.',f:[{id:'P1',l:'النقطة A',ex:'1,2,3'},{id:'P2',l:'النقطة B',ex:'3,2,-1'}]},
+{g:'هندسة',id:'plane3',name:'معادلة مستوى',note:'من ثلاث نقاط.',f:[{id:'P1',l:'النقطة A',ex:'1,0,0'},{id:'P2',l:'النقطة B',ex:'0,1,0'},{id:'P3',l:'النقطة C',ex:'0,0,1'}]},
+{g:'هندسة',id:'distpp',name:'بعد نقطة عن مستوى',note:'المستوى ax + by + cz + d = 0',f:[{id:'P',l:'النقطة',ex:'1,2,3'},{id:'n',l:'العمودي على المستوى (a,b,c)',ex:'2,-1,2'},{id:'d',l:'d',ex:'4'}]}
+];
+var GROUPS=['تفاضل','تكامل','جبر','هندسة'];
+var KEYS=['x','^','(',')','/','*','√','π','e','i','sin(','cos(','tan(','ln(','-','+'];
+var $=function(i){return document.getElementById(i)};
+var gi=0,cur=null,focusEl=null;
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+var AR=/(\(?[\u0621-\u064A]+(?:[\s:()]+[\u0621-\u064A]+)*[:)]*)/;
+function mix(s){s=String(s).replace(/^([^:\n]*[\u0621-\u064A][^:\n]*):[ ]*(?=[^\u0621-\u064A\n]+$)/gm,'$1:\n');return s.split('\n').map(function(line){
+  var ar=/[\u0621-\u064A]/.test(line);
+  if(!ar)return '<div dir="ltr" style="text-align:left">'+esc(line.replace(/،/g,','))+'</div>';
+  var h=line.split(AR).map(function(p,i){if(i%2)return esc(p);var m=p.match(/^(\s*)([\s\S]*?)(\s*)$/);return m[2]===''?esc(p):esc(m[1])+'<bdi dir="ltr">'+esc(m[2].replace(/،/g,','))+'</bdi>'+esc(m[3])}).join('');
+  return '<div dir="rtl" style="text-align:right">'+h+'</div>'}).join('')}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function drawGroups(){var g=$('grp');g.innerHTML='';GROUPS.forEach(function(n,i){var b=mk('button','chip',n);b.dataset.on=String(i===gi);b.onclick=function(){gi=i;cur=TASKS.filter(function(t){return t.g===GROUPS[gi]})[0];drawGroups();drawTasks();drawForm()};g.appendChild(b)})}
+function drawTasks(){var c=$('chips');c.innerHTML='';TASKS.filter(function(t){return t.g===GROUPS[gi]}).forEach(function(t){var b=mk('button','chip',t.name);b.dataset.on=String(t===cur);b.onclick=function(){cur=t;drawTasks();drawForm()};c.appendChild(b)})}
+function drawForm(){
+  $('title').textContent=cur.name;$('note').textContent=cur.note;$('out').innerHTML='';
+  var f=$('form');f.innerHTML='';
+  cur.f.forEach(function(x){var w=mk('div','field');w.appendChild(mk('div','lbl',x.l));var i=document.createElement('input');i.id='f_'+x.id;i.setAttribute('autocomplete','off');i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');i.inputMode='text';i.placeholder=x.ex;i.onfocus=function(){focusEl=i};i.onkeydown=function(e){if(e.key==='Enter')run()};w.appendChild(i);f.appendChild(w)});
+  focusEl=null;
+}
+function drawKeys(){var k=$('keys');KEYS.forEach(function(s){var b=mk('button','',s);b.type='button';b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){var el=focusEl||document.querySelector('#form input');if(!el)return;var a=el.selectionStart==null?el.value.length:el.selectionStart,z=el.selectionEnd==null?a:el.selectionEnd;el.value=el.value.slice(0,a)+s+el.value.slice(z);var p=a+s.length;el.focus();try{el.setSelectionRange(p,p)}catch(e){}};k.appendChild(b)})}
+function vals(){var v={};cur.f.forEach(function(x){v[x.id]=$('f_'+x.id).value.trim()});return v}
+function run(){
+  var v=vals(),out=$('out');out.innerHTML='';
+  var miss=cur.f.filter(function(x){return !x.opt&&!v[x.id]});
+  if(miss.length){out.innerHTML='<div class="err">املا الخانة: '+esc(miss[0].l)+'</div>';return}
+  try{
+    var r=MATH.tasks[cur.id](v);
+    var h='<div class="ans"><div class="t">الإجابة</div>'+r.ans.map(function(a){return '<div>'+mix(a)+'</div>'}).join('')+'</div>';
+    if(r.warn)h+='<div class="warn">'+esc(r.warn)+'</div>';
+    h+='<h2>خطوات الحل</h2><ol class="steps">'+r.steps.map(function(s){return '<li><div class="st">'+mix(s.t)+'</div>'+(s.x?'<div class="tx">'+mix(s.x)+'</div>':'')+(s.m?'<div class="mt">'+mix(s.m)+'</div>':'')+'</li>'}).join('')+'</ol>';
+    out.innerHTML=h;
+  }catch(e){out.innerHTML='<div class="err">'+esc(e&&e.message?e.message:'مقدرتش أحل المسألة دي. راجع طريقة الكتابة.')+'</div>'}
+}
+$('go').onclick=run;
+$('ex').onclick=function(){cur.f.forEach(function(x){$('f_'+x.id).value=x.ex});run()};
+$('clr').onclick=function(){cur.f.forEach(function(x){$('f_'+x.id).value=''});$('out').innerHTML=''};
+cur=TASKS[0];drawGroups();drawTasks();drawForm();drawKeys();
+})();
+</script></body></html>
