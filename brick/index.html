@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>كسر الطوب - مصطفى</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#05080a;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif;overscroll-behavior:none;touch-action:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#hud{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;padding:6px 14px;font-size:15px;color:#9fe8b0}
+#hud b{color:#fff}
+#wrap{position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:420px;display:flex;align-items:center;justify-content:center}
+canvas{background:#0a1014;border:1px solid #16352a;border-radius:10px;display:block;touch-action:none}
+#credit{padding:6px 0 10px;font-size:13px;color:#7fa890;direction:ltr;letter-spacing:.3px}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,8,6,.78);border-radius:10px;text-align:center;padding:20px}
+#ov h2{margin:0;font-size:28px;color:#3dff7a}
+#ov p{margin:0;color:#cfe;font-size:16px;line-height:1.7}
+button{font:inherit;font-size:18px;padding:10px 28px;border:0;border-radius:12px;background:#22c55e;color:#04210f;font-weight:700;cursor:pointer}
+#rb{position:absolute;top:8px;left:8px;font-size:13px;padding:4px 10px;background:#12301f;color:#9fe8b0;border:1px solid #1f5a3a;display:none}
+</style></head><body>
+<div id="app">
+<div id="hud"><span>النقاط: <b id="sc">0</b></span><span id="lv">♥ ♥ ♥</span></div>
+<div id="wrap"><canvas id="c"></canvas><button id="rb">إعادة</button>
+<div id="ov"><h2 id="ot">كسّر اسمك</h2><p id="om">اسحب صباعك يمين وشمال لتحريك المضرب<br>وكسّر الطوب الأخضر اللي مكتوب بيه اسمك</p><button id="go">ابدأ</button></div></div>
+<div id="credit">Eng Mostafa Ghanem</div>
+</div>
+<script>
+const W=360,H=560,$=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+let scale=1;
+function fit(){
+ const wrap=$('wrap'),aw=wrap.clientWidth-4,ah=wrap.clientHeight-4;
+ scale=Math.min(aw/W,ah/H);
+ const dpr=window.devicePixelRatio||1;
+ cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';
+ cv.width=Math.round(W*scale*dpr);cv.height=Math.round(H*scale*dpr);
+ ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+}
+addEventListener('resize',fit);
+// ---- bricks from the name
+const CELL=4,COLS=88,ROWS=64,OX=(W-COLS*CELL)/2,OY=56;
+let bricks=[],total=0,left=0;
+function buildBricks(){
+ const o=document.createElement('canvas');o.width=COLS;o.height=ROWS;
+ const x=o.getContext('2d');x.fillStyle='#000';x.textAlign='center';x.textBaseline='alphabetic';
+ x.direction='rtl';
+ const fam='"Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,Arial,sans-serif';
+ function fitLine(t,maxW,maxH,cy){
+  let fs=60;x.font='900 '+fs+'px '+fam;
+  let m=x.measureText(t);fs*=Math.min(1,(maxW)/m.width);
+  x.font='900 '+fs+'px '+fam;m=x.measureText(t);
+  const h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+  if(h>maxH){fs*=maxH/h;x.font='900 '+fs+'px '+fam;m=x.measureText(t)}
+  const asc=m.actualBoundingBoxAscent,desc=m.actualBoundingBoxDescent;
+  x.fillText(t,COLS/2,cy+(asc-desc)/2);
+ }
+ fitLine('مصطفى',COLS-4,28,17);
+ fitLine('غانم',COLS-30,28,48);
+ const d=x.getImageData(0,0,COLS,ROWS).data;
+ bricks=[];total=0;
+ for(let r=0;r<ROWS;r++){bricks[r]=[];for(let c=0;c<COLS;c++){
+  const on=d[(r*COLS+c)*4+3]>120;bricks[r][c]=on?1:0;if(on)total++;}}
+ left=total;
+}
+// ---- state
+const S={px:W/2,pw:72,ph:10,py:H-40,bx:0,by:0,vx:0,vy:0,r:5,speed:5.2,launched:false,score:0,lives:3,state:'ready',mile:0,dhikr:0,roses:[],parts:[],t:0,paddleHit:0};
+function hearts(){$('lv').textContent=('♥ '.repeat(S.lives)).trim()||'—'}
+function resetBall(){S.launched=false;S.bx=S.px;S.by=S.py-S.r-1;S.vx=0;S.vy=0}
+function newGame(){
+ buildBricks();Object.assign(S,{score:0,lives:3,state:'play',mile:0,dhikr:0,roses:[],parts:[],px:W/2});
+ $('sc').textContent=0;hearts();resetBall();$('ov').style.display='none';$('rb').style.display='block';
+}
+function launch(){
+ if(S.state!=='play'||S.launched)return;
+ const a=(Math.random()*.6-.3);S.vx=Math.sin(a)*S.speed;S.vy=-Math.cos(a)*S.speed;S.launched=true;
+}
+// input
+function toX(e){const rc=cv.getBoundingClientRect();return (e.clientX-rc.left)/rc.width*W}
+let drag=false;
+cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);S.px=clamp(toX(e),S.pw/2,W-S.pw/2);launch()});
+cv.addEventListener('pointermove',e=>{if(drag||e.pointerType==='mouse'){S.px=clamp(toX(e),S.pw/2,W-S.pw/2)}});
+addEventListener('pointerup',()=>drag=false);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')S.px=Math.max(S.pw/2,S.px-24);if(e.key==='ArrowRight')S.px=Math.min(W-S.pw/2,S.px+24);if(e.key===' ')launch()});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+$('go').onclick=newGame;$('rb').onclick=newGame;
+// ---- physics
+function cellAt(x,y){const c=Math.floor((x-OX)/CELL),r=Math.floor((y-OY)/CELL);
+ if(r<0||r>=ROWS||c<0||c>=COLS)return null;return bricks[r][c]?[r,c]:null}
+function breakCell(r,c){
+ bricks[r][c]=0;left--;S.score+=5;$('sc').textContent=S.score;
+ for(let i=0;i<4;i++)S.parts.push({x:OX+c*CELL+3,y:OY+r*CELL+3,vx:(Math.random()-.5)*3,vy:(Math.random()-.8)*3,l:26});
+ if(Math.floor(S.score/100)>S.mile){S.mile=Math.floor(S.score/100);S.dhikr=220}
+ if(left<=0)win();
+}
+function step(){
+ S.t++;
+ if(S.state!=='play')return;
+ if(!S.launched){S.bx=S.px;S.by=S.py-S.r-1;return}
+ const n=3;
+ for(let k=0;k<n;k++){
+  const ox=S.bx,oy=S.by;
+  S.bx+=S.vx/n;S.by+=S.vy/n;
+  if(S.bx<S.r){S.bx=S.r;S.vx=Math.abs(S.vx)}
+  if(S.bx>W-S.r){S.bx=W-S.r;S.vx=-Math.abs(S.vx)}
+  if(S.by<S.r){S.by=S.r;S.vy=Math.abs(S.vy)}
+  // bricks
+  let hit=null;
+  const pts=[[S.bx,S.by],[S.bx-S.r,S.by],[S.bx+S.r,S.by],[S.bx,S.by-S.r],[S.bx,S.by+S.r]];
+  for(const p of pts){const h=cellAt(p[0],p[1]);if(h){hit=h;break}}
+  if(hit){
+   const [r,c]=hit,cx=OX+c*CELL+CELL/2,cy=OY+r*CELL+CELL/2;
+   const px=cellAt(S.bx,oy),py=cellAt(ox,S.by);
+   // decide axis from previous position
+   const wasInX=ox>=OX+c*CELL-S.r&&ox<=OX+(c+1)*CELL+S.r;
+   const wasInY=oy>=OY+r*CELL-S.r&&oy<=OY+(r+1)*CELL+S.r;
+   if(wasInX&&!wasInY)S.vy=-S.vy;else if(wasInY&&!wasInX)S.vx=-S.vx;else{S.vy=-S.vy}
+   S.bx=ox;S.by=oy;
+   breakCell(r,c);
+   if(S.state!=='play')return;
+  }
+  // paddle
+  if(S.vy>0&&S.by+S.r>=S.py&&S.by+S.r<=S.py+S.ph+6&&S.bx>=S.px-S.pw/2-3&&S.bx<=S.px+S.pw/2+3){
+   const off=clamp((S.bx-S.px)/(S.pw/2),-1,1),a=off*1.05;
+   S.speed=Math.min(8.2,S.speed+0.04);
+   S.vx=Math.sin(a)*S.speed;S.vy=-Math.cos(a)*S.speed;S.by=S.py-S.r;S.paddleHit=8;
+  }
+  if(S.by>H+S.r){
+   S.lives--;hearts();
+   if(S.lives<=0){lose();return}
+   resetBall();return;
+  }
+ }
+}
+function win(){S.state='won';S.launched=false;
+ $('ot').textContent='مبروك يا هندسة! 🎉';$('om').innerHTML='كسّرت اسمك كله<br>النقاط: '+S.score;$('go').textContent='العب تاني';$('ov').style.display='flex';
+ S.dhikr=220}
+function lose(){S.state='lost';
+ $('ot').textContent='خلصت المحاولات';$('om').innerHTML='النقاط: '+S.score+'<br>فاضل '+left+' طوبة من اسمك';$('go').textContent='حاول تاني';$('ov').style.display='flex'}
+// ---- draw
+function rose(x,y,r,rot,col){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle=col;
+ for(let i=0;i<5;i++){ctx.rotate(Math.PI*2/5);ctx.beginPath();ctx.ellipse(0,-r*.55,r*.5,r*.65,0,0,7);ctx.fill()}
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.arc(0,0,r*.35,0,7);ctx.fill();
+ ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,r*.2,0,7);ctx.fill();ctx.restore()}
+function stepFx(){
+ if(S.dhikr>0){S.dhikr--;if(S.dhikr>60&&S.t%4===0)for(let k=0;k<2;k++)S.roses.push({x:Math.random()*W,y:-14,r:5+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*.08,ph:Math.random()*6,vp:.03+Math.random()*.03,vy:1.3+Math.random()*1.5,col:['#d90429','#e5383b','#ff4d6d','#c9184a'][Math.floor(Math.random()*4)]})}
+ for(const p of S.roses){p.y+=p.vy;p.rot+=p.vr;p.ph+=p.vp}
+ S.roses=S.roses.filter(p=>p.y<H+20);
+ for(const p of S.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.l--}
+ S.parts=S.parts.filter(p=>p.l>0);
+ if(S.paddleHit>0)S.paddleHit--;
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // bg stripes
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d1a14');g.addColorStop(1,'#080c10');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // bricks
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  if(!bricks[r]||!bricks[r][c])continue;
+  const x=OX+c*CELL,y=OY+r*CELL;
+  ctx.fillStyle=(r+c)%2?'#22d65f':'#1fc455';ctx.fillRect(x+.3,y+.3,CELL-.6,CELL-.6);
+  ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x+.3,y+.3,CELL-.6,.8);
+ }
+ // particles
+ for(const p of S.parts){ctx.globalAlpha=p.l/26;ctx.fillStyle='#4dff88';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+ // paddle
+ ctx.fillStyle=S.paddleHit?'#ffe28a':'#f2c14e';
+ ctx.beginPath();ctx.roundRect?ctx.roundRect(S.px-S.pw/2,S.py,S.pw,S.ph,5):ctx.rect(S.px-S.pw/2,S.py,S.pw,S.ph);ctx.fill();
+ // ball
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(S.bx,S.by,S.r,0,7);ctx.fill();
+ if(S.state==='play'&&!S.launched){ctx.fillStyle='#9fe8b0';ctx.font='14px system-ui,Tahoma,sans-serif';ctx.textAlign='center';ctx.fillText('المس الشاشة عشان تطلق الكورة',W/2,S.py-40)}
+ // roses + dhikr
+ for(const p of S.roses)rose(p.x+Math.sin(p.ph)*14,p.y,p.r,p.rot,p.col);
+ if(S.dhikr>0){
+  const a=Math.max(0,Math.min(1,S.dhikr/30,(220-S.dhikr)/20));
+  ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.direction='rtl';
+  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(10,H/2-8,W-20,66);
+  ctx.fillStyle='#ffe28a';ctx.font='bold 21px "Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif';
+  ctx.fillText('سبحان الله وبحمده',W/2,H/2+20);ctx.fillText('سبحان الله العظيم',W/2,H/2+48);ctx.restore()}
+}
+function loop(){step();stepFx();draw();requestAnimationFrame(loop)}
+buildBricks();resetBall();hearts();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(buildBricks);
+fit();loop();
+// expose for tests
+window.__S=S;window.__newGame=newGame;
+</script></body></html>
