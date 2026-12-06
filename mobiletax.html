@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>جمارك الموبايل — اللي على جهازك</title>
+<meta name="theme-color" content="#fdfbf9">
+<style>
+:root{--ink:#251f21;--ink2:#6b6064;--page:#fdfbf9;--line:#e3dcd8;--teal:#2f7f6f;--raised:#f3eeea}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:20px 16px 44px}
+h1{font-size:25px;margin:6px 0 6px}h2{font-size:19px;margin:28px 0 10px}.sub{color:var(--ink2);margin:0 0 18px;font-size:15px}
+.field{display:flex;flex-direction:column;gap:6px}.lbl{color:var(--ink2);font-size:13px}
+input,select{min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px;width:100%;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--teal)}
+#imei{font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:2px;text-align:center;direction:ltr;min-height:58px}
+.act{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{min-height:50px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:var(--page);font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--page);border-color:var(--ink);flex:1}
+.btn.t{color:var(--teal);border-color:var(--teal)}
+.res{margin-top:20px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px}
+.res.ok{border-color:var(--teal)}
+.res.bad{border-color:#b3261e}
+.big{font-size:22px;font-weight:700;margin:0 0 6px}
+.ok .big{color:var(--teal)}.bad .big{color:#b3261e}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}.row b{font-weight:600}.row span{color:var(--ink2)}
+.row .mono{font-family:ui-monospace,Menlo,monospace;direction:ltr}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+th{color:var(--ink2);font-weight:600}
+.note{background:var(--raised);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:14px}
+.warn{background:#fff6e0;border-radius:8px;padding:12px 14px;margin-top:14px;font-size:14px}
+.bad2{background:#fbeaea;border-radius:8px;padding:12px 14px;margin-top:14px;font-size:14px}
+ul{margin:8px 0;padding-inline-start:22px}li{margin:6px 0;font-size:15px}
+a{color:var(--teal)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--page);color:var(--ink);font:inherit;cursor:pointer}
+.chip[data-on=true]{border-color:var(--teal);color:var(--teal);font-weight:600}
+.brand{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:22px}
+.foot{color:var(--ink2);font-size:13px;text-align:center;margin-top:8px}
+.src{font-size:13px;color:var(--ink2)}
+#cam{display:none;margin-top:14px}
+#cam video{width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:cover}
+.hide{display:none}
+.mini{font-size:13px;color:var(--ink2);margin-top:6px}
+</style></head><body>
+<main>
+<h1>جمارك الموبايل 🧾</h1>
+<p class="sub">اكتب رقم IMEI أو صوّر الباركود، والبرنامج يقولك الرقم سليم ولا لأ ويفتحلك الفحص الرسمي اللي بيطلع مبلغ الرسوم.</p>
+
+<div class="field">
+<span class="lbl">رقم IMEI (15 رقم) — هاته من <b>*#06#</b> أو من علبة الجهاز</span>
+<input id="imei" type="tel" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="490154203237518">
+<div class="mini">الجهاز بشريحتين ليه رقمين — كل واحد بيتفحص لوحده.</div>
+</div>
+
+<div class="act">
+<button class="btn p" id="go">افحص الرقم</button>
+<button class="btn t" id="scan">📷 صوّر الباركود</button>
+</div>
+
+<div id="cam">
+<video id="vid" playsinline muted></video>
+<div class="act"><button class="btn" id="stopcam">اقفل الكاميرا</button></div>
+<div class="mini" id="cammsg">قرّب الكاميرا من باركود الـIMEI اللي على العلبة.</div>
+</div>
+
+<div id="out"></div>
+
+<h2>الرسوم بتتحسب إزاي؟</h2>
+<p class="sub" style="margin-bottom:6px">النسب المعلنة من مصلحة الجمارك على قيمة الجهاز:</p>
+<table>
+<tr><th>البند</th><th>النسبة</th></tr>
+<tr><td>ضريبة الوارد (الجمارك)</td><td>10%</td></tr>
+<tr><td>رسم تنمية الموارد</td><td>5%</td></tr>
+<tr><td>ضريبة القيمة المضافة</td><td>14%</td></tr>
+<tr><td>رسم لصالح وزارة الاتصالات</td><td>5%</td></tr>
+<tr><td>ضريبة أرباح تجارية وصناعية</td><td>1%</td></tr>
+</table>
+<div class="note">تصريح رئيس مصلحة الجمارك قدام لجنة الاتصالات في مجلس النواب (3 مايو 2026) قسمها كده وجمعها <b>35%</b>، وفي تصريح تاني في يناير 2026 قال <b>38.5%</b>. الفرق إن ضريبة القيمة المضافة بتتحسب على القيمة بعد الجمارك. علشان كده أي تقدير هنا بيتحرك بين الرقمين، والمبلغ النهائي لجهازك هو اللي بيظهر في تطبيق «تليفوني» بالـIMEI.</div>
+
+<h2>عايز تقدير سريع؟ (اختياري)</h2>
+<p class="sub" style="margin-bottom:8px">التقدير ده لو عارف سعر الجهاز. القيمة الجمركية بتحسبها المصلحة من قوايم أسعارها، مش من فاتورتك.</p>
+<div class="field"><span class="lbl">سعر الجهاز</span>
+<input id="price" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 25000">
+</div>
+<div class="chips" id="cur">
+<button class="chip" data-v="egp" data-on="true">جنيه مصري</button>
+<button class="chip" data-v="usd">دولار</button>
+</div>
+<div class="field hide" id="ratewrap" style="margin-top:10px"><span class="lbl">سعر الدولار النهاردة بالجنيه</span>
+<input id="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="اكتب سعر الدولار من البنك">
+</div>
+<div class="act"><button class="btn" id="est">قدّر الرسوم</button></div>
+<div id="estout"></div>
+
+<h2>إمتى تكون مش عليك رسوم؟</h2>
+<ul>
+<li>جهاز <b>متصنع في مصر</b> — مفيش عليه رسوم.</li>
+<li>جهاز <b>اتفعّل قبل 1 يناير 2025</b> — مفيش رسوم بأثر رجعي.</li>
+<li><b>مصري مقيم بالخارج</b> جاي زيارة — إعفاء 90 يوم في كل زيارة، بطلب على 15380.</li>
+<li><b>سائح</b> بشريحة أجنبية — مفيش رسوم. بشريحة مصرية مخصصة للسياح — إعفاء 90 يوم.</li>
+<li>جهاز <b>اتسددت رسومه</b> قبل كده — التفعيل بيرجع لحظي بعد السداد.</li>
+</ul>
+<div class="warn">المهلة الرسمية 90 يوم من أول تفعيل لتوفيق وضع الجهاز. بعدها الخدمة بتتوقف على شبكات المحمول المصرية (الواي فاي بيفضل شغال)، والتفعيل بيرجع لحظي بعد ما تسدد.</div>
+
+<h2>الفحص الرسمي والسداد</h2>
+<ul>
+<li><b>تطبيق «تليفوني»</b> من الجهاز القومي لتنظيم الاتصالات: تدخل الـIMEI، يظهرلك المبلغ، وتدفع بكارت بنكي أو ميزة أو محفظة إلكترونية، أو تطلع كود سداد وتدفع كاش من شركات التحصيل.</li>
+<li><b>الخط الساخن 15380</b>، وواتساب: 01033151553 / 01152118155 / 01200038580 / 01501592166</li>
+<li>إيميل: Contactus@telephony.gov.eg</li>
+</ul>
+
+<h2>مصادر البيانات</h2>
+<p class="src">
+• أسئلة «تليفوني» الرسمية (طريقة الاستعلام بالـIMEI، الإعفاءات، 90 يوم، السداد): <a href="https://www.telephony.gov.eg/" target="_blank" rel="noopener">telephony.gov.eg</a><br>
+• بيان مصلحة الجمارك بإنهاء الإعفاء الاستثنائي من 21 يناير 2026 والمهلة 90 يوم: <a href="https://www.customs.gov.eg/Home/NewsDetail/161" target="_blank" rel="noopener">customs.gov.eg</a><br>
+• تصريح رئيس المصلحة ببنود الرسوم 10% + 5% + 14% + 5% + 1% (3 مايو 2026): <a href="https://www.youm7.com/story/2026/5/3/%D8%B1%D8%A6%D9%8A%D8%B3-%D9%85%D8%B5%D9%84%D8%AD%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D8%B1%D9%83-%D9%8A%D9%83%D8%B4%D9%81-%D8%A3%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D9%86%D9%88%D8%A7%D8%A8-35-%D8%A5%D8%AC%D9%85%D8%A7%D9%84%D9%89-%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%85-%D8%B9%D9%84%D9%89/7400237" target="_blank" rel="noopener">اليوم السابع</a><br>
+• تصريح بنسبة 38.5% (20 يناير 2026): <a href="https://www.almasryalyoum.com/news/details/4179646" target="_blank" rel="noopener">المصري اليوم</a><br>
+<b>آخر مراجعة للبيانات: 6 ديسمبر 2026.</b>
+</p>
+
+<div class="brand">Eng Mostafa Ghanem</div>
+<div class="foot">جمارك الموبايل — فحص رقم IMEI ودليل الرسوم</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const PLAY='https://play.google.com/store/apps/details?id=com.ntra.citizen';
+const IOS='https://apps.apple.com/us/app/telephony/id6739450752';
+const WA=['201033151553','201152118155','201200038580','201501592166'];
+
+function digits(s){return (s||'').replace(/\D+/g,'');}
+function luhnOk(s){let sum=0,alt=false;for(let i=s.length-1;i>=0;i--){let d=s.charCodeAt(i)-48;if(alt){d*=2;if(d>9)d-=9;}sum+=d;alt=!alt;}return sum%10===0;}
+function fmt(n){return Math.round(n).toLocaleString('ar-EG');}
+function fmtNum(n){return Math.round(n).toLocaleString('en-US');}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function check(raw){
+  const d=digits(raw);
+  const out=$('out');
+  if(!d){out.innerHTML='<div class="bad2">اكتب رقم IMEI الأول، أو صوّر الباركود.</div>';return;}
+  if(d.length<15){
+    out.innerHTML='<div class="res bad"><p class="big">الرقم ناقص</p><div class="row"><b>عدد الأرقام</b><span>'+d.length+' من 15</span></div><div class="note">الـIMEI 15 رقم بالظبط. جرّب تكتبه من <b>*#06#</b> أو من العلبة.</div></div>';
+    return;
+  }
+  let n=d.slice(0,15), extra='';
+  if(d.length>15){
+    extra='<div class="warn">كتبت '+d.length+' رقم. الـIMEI 15 رقم، والزيادة دي غالباً <b>IMEISV</b> (نسخة السوفتوير). هنفحص أول 15 رقم: <span class="mono">'+esc(n)+'</span></div>';
+  }
+  const tac=n.slice(0,8), sn=n.slice(8,14), cd=n.slice(14,15);
+  const ok=luhnOk(n);
+  let head = ok ? 'الرقم سليم ✓' : 'الرقم فيه غلطة ✗';
+  let msg = ok
+    ? 'الـIMEI متطابق مع اختبار التحقق (Luhn)، يعني الرقم مكتوب صح. ده مش معناه إن الجهاز مسجل أو إن عليه رسوم — ده بيتعرف من نظام «تليفوني» الرسمي.'
+    : 'آخر رقم (رقم التحقق) مش مطابق لباقي الأرقام، يعني فيه رقم غلط أو ناقص. راجع الرقم من <b>*#06#</b> أو من الباركود تاني.';
+  const waText=encodeURIComponent('استفسار عن رسوم جهازي، رقم IMEI: '+n);
+  out.innerHTML=
+   '<div class="res '+(ok?'ok':'bad')+'">'
+   +'<p class="big">'+head+'</p>'
+   +'<div style="font-size:15px">'+msg+'</div>'
+   +(extra)
+   +'<div style="margin-top:12px">'
+   +'<div class="row"><b>كود الموديل (TAC)</b><span class="mono">'+esc(tac)+'</span></div>'
+   +'<div class="row"><b>الرقم التسلسلي</b><span class="mono">'+esc(sn)+'</span></div>'
+   +'<div class="row"><b>رقم التحقق</b><span class="mono">'+esc(cd)+'</span></div>'
+   +'<div class="row"><b>IMEI كامل</b><span class="mono">'+esc(n)+'</span></div>'
+   +'</div>'
+   +'<div class="act"><button class="btn" id="copy">انسخ الرقم</button>'
+   +'<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="'+PLAY+'" target="_blank" rel="noopener">تطبيق تليفوني (أندرويد)</a></div>'
+   +'<div class="act"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="'+IOS+'" target="_blank" rel="noopener">تطبيق تليفوني (آيفون)</a>'
+   +'<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/'+WA[0]+'?text='+waText+'" target="_blank" rel="noopener">اسأل على واتساب</a></div>'
+   +'<div class="warn"><b>مهم:</b> مبلغ الرسوم مش بيتحسب هنا. الجهاز القومي لتنظيم الاتصالات والجمارك ماعندهمش خدمة فحص عامة على النت (الفحص الرسمي جوه تطبيق «تليفوني»)، والمبلغ بيرتبط بالجهاز نفسه في نظامهم. الرقم السليم معناه إنك جاهز تدخله في التطبيق من أول مرة.</div>'
+   +'</div>';
+  const c=$('copy');
+  if(c)c.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(n);c.textContent='اتنسخ ✓';setTimeout(()=>c.textContent='انسخ الرقم',1800);}
+    catch(e){c.textContent='انسخه بإيدك: '+n;}
+  });
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('go').addEventListener('click',()=>check($('imei').value));
+$('imei').addEventListener('keydown',e=>{if(e.key==='Enter')check($('imei').value);});
+
+/* ---- تقدير اختياري ---- */
+let cur='egp';
+document.querySelectorAll('#cur .chip').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#cur .chip').forEach(x=>x.dataset.on='false');
+  b.dataset.on='true';cur=b.dataset.v;
+  $('ratewrap').classList.toggle('hide',cur!=='usd');
+}));
+$('est').addEventListener('click',()=>{
+  const p=parseFloat($('price').value);
+  const o=$('estout');
+  if(!(p>0)){o.innerHTML='<div class="bad2">اكتب سعر الجهاز الأول.</div>';return;}
+  let egp=p;
+  if(cur==='usd'){
+    const r=parseFloat($('rate').value);
+    if(!(r>0)){o.innerHTML='<div class="bad2">اكتب سعر الدولار بالجنيه.</div>';return;}
+    egp=p*r;
+  }
+  const lo=egp*0.35, hi=egp*0.385;
+  o.innerHTML='<div class="res"><p class="big" style="color:var(--teal)">'+fmt(lo)+' — '+fmt(hi)+' جنيه</p>'
+   +'<div style="font-size:15px">تقدير الرسوم على قيمة '+fmtNum(egp)+' جنيه (35% : 38.5%)</div>'
+   +'<div class="row" style="margin-top:10px"><b>الجهاز بعد الرسوم</b><span>'+fmt(egp+lo)+' — '+fmt(egp+hi)+' جنيه</span></div>'
+   +'<div class="note">ده تقدير على قيمة تقولها انت. القيمة الجمركية الحقيقية بتحسبها المصلحة من قوايم أسعارها للموديل، فالمبلغ الفعلي ممكن يختلف فوق أو تحت. المبلغ النهائي في تطبيق «تليفوني» بالـIMEI.</div></div>';
+});
+
+/* ---- مسح الباركود ---- */
+let stream=null, raf=null;
+async function startScan(){
+  const box=$('cam'), msg=$('cammsg');
+  if(!('BarcodeDetector' in window)){
+    msg.innerHTML='<div class="warn">المتصفح ده مش بيدعم قراءة الباركود من الكاميرا (شائع في سفاري/آيفون). اكتب الرقم بإيدك، أو افتح كاميرا الموبايل وصوّر الباركود وانسخ الرقم.</div>';
+    box.style.display='block';return;
+  }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+  }catch(e){
+    msg.innerHTML='<div class="warn">مش قادر أفتح الكاميرا. لازم تسمح للموقع بالكاميرا، والموقع لازم يكون HTTPS. جرّب تكتب الرقم.</div>';
+    box.style.display='block';return;
+  }
+  box.style.display='block';
+  const v=$('vid');v.srcObject=stream;await v.play();
+  const det=new BarcodeDetector({formats:['code_128','code_39','ean_13','itf','qr_code','data_matrix']});
+  msg.textContent='قرّب الكاميرا من باركود الـIMEI اللي على العلبة.';
+  const tick=async()=>{
+    if(!stream)return;
+    try{
+      const codes=await det.detect(v);
+      for(const c of codes){
+        const d=digits(c.rawValue);
+        if(d.length>=15){$('imei').value=d.slice(0,15);stopScan();check(d);return;}
+      }
+    }catch(e){}
+    raf=requestAnimationFrame(tick);
+  };
+  raf=requestAnimationFrame(tick);
+}
+function stopScan(){
+  if(raf)cancelAnimationFrame(raf),raf=null;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  $('cam').style.display='none';
+}
+$('scan').addEventListener('click',startScan);
+$('stopcam').addEventListener('click',stopScan);
+</script>
+</body></html>
