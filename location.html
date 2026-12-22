@@ -205,31 +205,8 @@ details[open] summary:before{content:"▾ "}
   </div>
 
   <details>
-    <summary>Meta WhatsApp Cloud API (رسمي، ويعرض نتيجة طلب الإرسال)</summary>
-    <p class="sub" style="margin:8px 0 0">الطريق الرسمي من واتساب نفسه: يرسل من رقم بزنس ويعرض رد Meta على طلب الإرسال. هذا الرد لا يثبت أن المستلم استلم الرسالة. محتاج حساب Meta Business وتوكن دائم وقالب معتمد بعد ٢٤ ساعة.</p>
-    <div id="apiInfo" class="mt"></div>
-    <label class="f mt">Phone number ID</label>
-    <input id="apiPhoneId" dir="ltr" placeholder="123456789012345" inputmode="numeric">
-    <label class="f mt">Access token (دائم)</label>
-    <input id="apiToken" dir="ltr" placeholder="EAAG..." autocomplete="off">
-    <label class="f mt">طريقة الرسالة</label>
-    <select id="apiMode">
-      <option value="location">موقع على الخريطة (أحسن شكل — خلال ٢٤ ساعة)</option>
-      <option value="text">نص عادي فيه اللينك (خلال ٢٤ ساعة)</option>
-      <option value="template">قالب معتمد (يشتغل في أي وقت)</option>
-    </select>
-    <div id="tplBox" style="display:none">
-      <label class="f mt">اسم القالب</label>
-      <input id="apiTpl" dir="ltr" placeholder="location_update">
-      <label class="f mt">كود اللغة</label>
-      <input id="apiLang" dir="ltr" placeholder="ar">
-      <p class="sub" style="margin:4px 0 0">القالب فيه متغيرين: <code>{{1}}</code> = العنوان والوقت، <code>{{2}}</code> = لينك الخريطة.</p>
-    </div>
-    <div class="row mt">
-      <button class="act" id="apiSave">تحقق واحفظ</button>
-      <button class="act ghost" id="apiClear">امسح</button>
-    </div>
-    <button class="act ghost wide mt" id="apiTest">ابعت تجربة لأول شخص</button>
+    <summary>WhatsApp الرسمي من غير توكن في المتصفح</summary>
+    <p class="sub" style="margin:8px 0 0">الإرسال التلقائي الرسمي يحتاج خادمًا آمنًا يتولى حفظ بيانات الاعتماد والإرسال. هذه الصفحة عامة وتعمل في المتصفح، لذلك لا تستقبل أو تحفظ توكن.</p>
   </details>
 </section>
 
@@ -333,7 +310,6 @@ var CB_BOT="34611048748";
 var CB_ACT="I allow callmebot to send me messages";
 var CAP=20;
 var S={contacts:[],auto:true,move:false,moveMin:15,log:[],trail:[],last:null,
-  api:{phoneId:"",token:"",mode:"location",tpl:"location_update",lang:"ar"},
   sent:{day:"",counts:{}},
   lastSent:{},
   child:"",
@@ -344,7 +320,21 @@ var editId=null,busy=false,roundQueue=[],roundOpened={},roundResults={},moveTime
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
+function removeSavedMetaSettings(){
+  [LS,LSOLD].forEach(function(key){
+    try{
+      var raw=localStorage.getItem(key);
+      if(!raw) return;
+      var stored=JSON.parse(raw);
+      if(stored&&typeof stored==="object"&&Object.prototype.hasOwnProperty.call(stored,"api")){
+        delete stored.api;
+        localStorage.setItem(key,JSON.stringify(stored));
+      }
+    }catch(e){}
+  });
+}
 function load(){
+  removeSavedMetaSettings();
   var raw=null;
   try{ raw=localStorage.getItem(LS)||localStorage.getItem(LSOLD); }catch(e){}
   try{
@@ -365,7 +355,6 @@ function load(){
       }
       if(r.trip&&typeof r.trip==="object") S.trip=r.trip;
       if(r.sent&&typeof r.sent==="object") S.sent={day:r.sent.day||"",counts:r.sent.counts||{}};
-      if(r.api&&typeof r.api==="object") S.api={phoneId:r.api.phoneId||"",token:r.api.token||"",mode:r.api.mode||"location",tpl:r.api.tpl||"location_update",lang:r.api.lang||"ar"};
     }
   }catch(e){}
 }
@@ -508,26 +497,6 @@ function bumpSent(id){
   save();
 }
 
-/* ---------- whatsapp cloud api ---------- */
-function apiReady(){ return !!(S.api.phoneId&&S.api.token); }
-async function waApiSend(to,text){
-  if(!apiReady()) throw new Error("الإرسال التلقائي مش متظبط");
-  var url="https://graph.facebook.com/v22.0"+"/"+encodeURIComponent(S.api.phoneId)+"/messages";
-  var body;
-  if(S.api.mode==="template"){
-    body={messaging_product:"whatsapp",to:digits(to),type:"template",template:{name:S.api.tpl,language:{code:S.api.lang},
-      components:[{type:"body",parameters:[{type:"text",text:(S.last.addr||"موقعي")+" — "+cairoTime(S.last.ts)},{type:"text",text:mapUrl(S.last.lat,S.last.lon)}]}]}};
-  }else if(S.api.mode==="location"){
-    body={messaging_product:"whatsapp",to:digits(to),type:"location",location:{latitude:S.last.lat,longitude:S.last.lon,name:"موقعي الآن",address:(S.last.addr||"").slice(0,250)}};
-  }else{
-    body={messaging_product:"whatsapp",to:digits(to),type:"text",text:{preview_url:true,body:text}};
-  }
-  var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.api.token},body:JSON.stringify(body)});
-  var j=null; try{ j=await r.json(); }catch(e){}
-  if(!r.ok||(j&&j.error)) throw new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));
-  return j;
-}
-
 /* ---------- trip ---------- */
 function tripActive(){ return !!(S.trip && S.trip.date===todayKey() && !S.trip.closed); }
 function addEvent(evt,ts){
@@ -549,15 +518,11 @@ function transition(prev,now){
 
 /* ---------- sending ---------- */
 async function sendToAll(text){
-  var list=S.contacts, r={okApi:0,sentCb:0,capped:0,wait:0,tap:[]};
+  var list=S.contacts, r={sentCb:0,capped:0,wait:0,tap:[]};
   var now=Date.now();
   for(var i=0;i<list.length;i++){
     var c=list[i], done=false;
     if(S.lastSent[c.id]&&now-S.lastSent[c.id]<25000){ roundResults[c.id]="wait"; r.wait++; continue; }
-    if(apiReady()){
-      try{ await waApiSend(c.phone,text); roundResults[c.id]="ok"; r.okApi++; done=true; S.lastSent[c.id]=Date.now(); }
-      catch(e){ roundResults[c.id]="fail"; }
-    }
     if(!done && c.key){
       if(sentCount(c.id)>=CAP){ roundResults[c.id]="cap"; r.capped++; }
       else{ cbSend(c,text); bumpSent(c.id); roundResults[c.id]="sent"; r.sentCb++; done=true; S.lastSent[c.id]=Date.now(); }
@@ -613,7 +578,6 @@ async function doRound(kind,evtOverride){
   if(kind!=="tick"){ renderApiBox(); renderFast(); renderQueue(); renderResults(); }
   renderKeys();
   var bits=[];
-  if(r.okApi) bits.push(r.okApi+" طلب API قُبل، وليس تأكيد وصول");
   if(r.sentCb) bits.push(r.sentCb+" محاولة CallMeBot");
   if(r.capped) bits.push(r.capped+" خلص سقفهم النهاردة");
   if(r.wait) bits.push(r.wait+" تخطي محاولة مكررة، من ثوانٍ");
@@ -621,17 +585,15 @@ async function doRound(kind,evtOverride){
   if(bits.length) setState(r.tap.length?"warn":"on","انتهت محاولة الإرسال، والتطبيق لا يؤكد الوصول: "+bits.join(" · "));
   else setState("warn","لم تبدأ أي محاولة إرسال — راجع إعدادات الأشخاص ومفاتيحهم.");
 
-  S.log.unshift({ts:ts,lat:lat,lon:lon,acc:acc,addr:addr,people:S.contacts.length,auto:r.okApi+r.sentCb,kind:kind,label:evt?evt.label:""});
+  S.log.unshift({ts:ts,lat:lat,lon:lon,acc:acc,addr:addr,people:S.contacts.length,auto:r.sentCb,kind:kind,label:evt?evt.label:""});
   S.log=S.log.slice(0,30); save(); renderLog();
   busy=false; if(kind!=="tick") $("sendBtn").disabled=false;
 }
 /* ---------- boxes on the now tab ---------- */
 function renderApiBox(){
   var box=$("apiBox"), withKey=S.contacts.filter(function(c){return !!c.key;}).length;
-  if(!apiReady() && !withKey){ box.innerHTML=""; return; }
-  var txt=apiReady()
-    ? "الإرسال مهيأ على Meta Cloud API — تعرض الصفحة رد الطلب، وليس تأكيد استلام الرسالة."
-    : ("مهيأ لمحاولة الإرسال لـ "+withKey+" من "+S.contacts.length+" عن طريق CallMeBot — لا يمكن تأكيد الوصول؛ الباقي هيظهر تحت للمشاركة اليدوية في واتساب.");
+  if(!withKey){ box.innerHTML=""; return; }
+  var txt="مهيأ لمحاولة الإرسال لـ "+withKey+" من "+S.contacts.length+" عن طريق CallMeBot — لا يمكن تأكيد الوصول؛ الباقي هيظهر تحت للمشاركة اليدوية في واتساب.";
   box.innerHTML='<div class="okbox">'+txt+'</div>';
 }
 function renderFast(){
@@ -780,55 +742,6 @@ $("copyAct").addEventListener("click",function(){
   }else{ alert(t); }
 });
 $("openBot").href=waLink(CB_BOT,CB_ACT);
-
-/* ---------- cloud api settings ---------- */
-function renderApi(){
-  var on=apiReady();
-  $("apiPhoneId").value=S.api.phoneId||"";
-  $("apiToken").value=S.api.token||"";
-  $("apiMode").value=S.api.mode||"location";
-  $("apiTpl").value=S.api.tpl||"location_update";
-  $("apiLang").value=S.api.lang||"ar";
-  $("tplBox").style.display=(S.api.mode==="template")?"block":"none";
-  var info="";
-  if(on){
-    info='<div class="kv"><span>رقم البزنس</span><b dir="ltr">'+esc(S.api.phoneId)+'</b></div>'+
-      '<div class="kv"><span>طريقة الرسالة</span><b style="direction:rtl">'+(S.api.mode==="location"?"موقع على الخريطة":(S.api.mode==="text"?"نص فيه اللينك":"قالب: "+esc(S.api.tpl)))+'</b></div>';
-  }else{
-    info='<p class="sub" style="margin:0">مش متظبط — CallMeBot فوق متاح كمحاولة إرسال غير مضمونة، ولا يؤكد الاستلام.</p>';
-  }
-  $("apiInfo").innerHTML=info;
-}
-$("apiMode").addEventListener("change",function(){ S.api.mode=this.value; save(); renderApi(); });
-$("apiSave").addEventListener("click",async function(){
-  var pid=$("apiPhoneId").value.trim(), tok=$("apiToken").value.trim();
-  if(!pid||!tok){ alert("لازم Phone number ID والتوكن"); return; }
-  S.api={phoneId:pid,token:tok,mode:$("apiMode").value,tpl:$("apiTpl").value.trim()||"location_update",lang:$("apiLang").value.trim()||"ar"};
-  save();
-  try{
-    var r=await fetch("https://graph.facebook.com/v22.0/"+encodeURIComponent(pid)+"?fields=display_phone_number,verified_name",{headers:{"Authorization":"Bearer "+tok}});
-    var j=await r.json();
-    if(j.error) throw new Error(j.error.message);
-    renderApi(); renderApiBox();
-    alert("شغال ✓ الرقم: "+(j.display_phone_number||pid)+" — "+(j.verified_name||""));
-  }catch(e){
-    renderApi();
-    alert("Meta رفضت البيانات: "+(e.message||e)+"\n\nراجع Phone number ID والتوكن.");
-  }
-});
-$("apiClear").addEventListener("click",function(){
-  if(!confirm("تمسح إعدادات Meta؟")) return;
-  S.api={phoneId:"",token:"",mode:"location",tpl:"location_update",lang:"ar"}; save(); renderApi(); renderApiBox();
-});
-$("apiTest").addEventListener("click",async function(){
-  var c=S.contacts[0];
-  if(!c){ alert("ضيف شخص الأول"); return; }
-  if(!apiReady()){ alert("ظبط Meta الأول"); return; }
-  if(!S.last){ alert("دوس «حدّد موقعي» الأول"); return; }
-  try{ await waApiSend(c.phone,S.last.text); alert("قبلت Meta طلب الإرسال لـ"+c.name+" ✓ — هذا لا يؤكد الاستلام؛ تحقق من واتساب عنده."); }
-  catch(e){ alert("فشلت: "+(e.message||e)); }
-});
-
 
 /* ---------- trip UI ---------- */
 function renderTrip(){
@@ -994,7 +907,7 @@ $("autoChk").addEventListener("change",function(){ S.auto=this.checked; save(); 
 
 load();
 $("autoChk").checked=S.auto;
-renderPeople(); renderApi(); renderKeys(); renderLog(); renderLive(); renderTrail(); renderMove(); renderApiBox(); renderTrip();
+renderPeople(); renderKeys(); renderLog(); renderLive(); renderTrail(); renderMove(); renderApiBox(); renderTrip();
 activate((location.hash||"").replace("#","")||"now");
 
 (function boot(){
