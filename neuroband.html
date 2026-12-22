@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fdfbf9">
+<title>نيوروباند — جهاز على الراس: التركيب والاستخدام</title>
+<style>
+:root{--ink:#251f21;--ink2:#6b6064;--page:#fdfbf9;--line:#e3dcd8;--acc:#2f7f6f;--acc2:#e9f3f0;--warn:#a8410f;--warnbg:#fdf1ea;--blue:#1f5f8b;--blue2:#e8f0f6;--red:#b4322c;--redbg:#fdeceb}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75;font-size:15px;-webkit-text-size-adjust:100%}
+.wrap{max-width:470px;margin:0 auto;padding:0 14px 48px}
+header{padding:20px 2px 6px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.2px}
+.sub{color:var(--ink2);font-size:13.5px;margin:0 0 10px}
+.note{background:var(--acc2);border:1px solid #cfe3de;color:#1d5a4d;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.65;margin:0 0 6px}
+.note b{color:#14453a}
+.warnbox{background:var(--warnbg);border:1px solid #f0d6c4;color:#7d3208;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.65;margin:12px 0}
+nav{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line);margin:10px -14px 0;padding:8px 14px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink2);font-family:inherit;font-size:13px;padding:7px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+section.tab{display:none;padding-top:14px}
+section.tab.on{display:block}
+h2{font-size:18px;margin:20px 0 8px}
+h2:first-child{margin-top:6px}
+h3{font-size:15px;margin:18px 0 6px}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 12px;padding-inline-start:20px}
+li{margin:0 0 5px}
+figure{margin:14px 0 18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 8px 6px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{color:var(--ink2);font-size:11.5px;line-height:1.6;padding:6px 4px 2px;text-align:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 12px}
+.card b.t{display:block;font-size:14.5px;margin-bottom:3px}
+.card p{font-size:13px;color:var(--ink2);margin:0}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.k div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.k span{display:block;font-size:11.5px;color:var(--ink2)}
+.k b{font-size:16px;display:block;margin-top:1px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 14px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:right;vertical-align:top;line-height:1.55}
+th{background:var(--acc2);color:#1d5a4d;font-weight:600}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps{list-style:none;padding:0;margin:0 0 6px;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 14px;margin:0 0 12px;padding-inline-start:46px}
+.steps>li:before{content:counter(s);position:absolute;inset-inline-start:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b.t{display:block;font-size:14.5px;margin-bottom:3px}
+.steps p{font-size:12.8px;color:var(--ink2);margin:0 0 6px}
+.steps .mini{margin-top:8px;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:6px}
+.steps .mini svg{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--blue2);color:var(--blue);margin-inline-start:6px;vertical-align:2px}
+.tag.no{background:var(--redbg);color:var(--red)}
+.tag.mid{background:var(--warnbg);color:var(--warn)}
+.phone{max-width:270px;margin:8px auto 4px;background:#15191b;border-radius:26px;padding:9px 8px 12px;box-shadow:0 8px 22px rgba(0,0,0,.13)}
+.scr{background:#0f1618;border-radius:19px;padding:11px 11px 13px;color:#dfe9e7;font-size:12px}
+.scr .bar{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#7e9a95;margin-bottom:6px}
+.scr .big{font-size:30px;font-weight:700;color:#fff;line-height:1.2;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:5px}
+.scr .big small{font-size:11px;color:#8fb0aa;font-weight:400;margin-inline-start:3px}
+.scr .row{display:flex;gap:7px;margin-top:8px}
+.scr .row div{flex:1;background:#16262a;border-radius:9px;padding:6px 7px}
+.scr .row span{display:block;font-size:9.5px;color:#7e9a95}
+.scr .row b{font-size:13px;color:#eaf4f2;font-variant-numeric:tabular-nums}
+#ppg{display:block;width:100%;height:86px;margin-top:6px;border-radius:8px;background:#0b1113}
+.risk{margin-top:8px;background:#16262a;border-radius:9px;padding:7px 8px}
+.risk .lab{display:flex;justify-content:space-between;font-size:10.5px;color:#8fb0aa;margin-bottom:5px}
+.riskbar{height:7px;border-radius:4px;background:linear-gradient(90deg,#2f7f6f,#d8a52b 58%,#b4322c);position:relative}
+.riskbar i{position:absolute;top:-3px;width:3px;height:13px;background:#fff;border-radius:2px;transition:right .5s}
+.btnrow{display:flex;gap:7px;margin-top:9px}
+.btnrow button{flex:1;border:0;border-radius:9px;padding:8px 4px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;background:#2f7f6f;color:#fff}
+.btnrow button.alt{background:#22383d;color:#bfe0d9}
+.btnrow button:disabled{opacity:.5}
+.src{font-size:11.5px;color:var(--ink2);word-break:break-all}
+.src a{color:var(--blue)}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);text-align:center;color:var(--ink2);font-size:12.5px}
+footer b{color:var(--ink);font-style:italic;font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:11px;color:var(--ink2);padding:2px 4px 4px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>نيوروباند 🧠</h1>
+  <p class="sub">جهاز بيتلبس على الراس زي السماعة: يقرا النبض وموجات المخ، ينبّهك قبل الصداع، ويدلّك نقطتين. والتطبيق ده يشرح الأجزاء والتركيب واللبس والاستخدام بالرسم.</p>
+  <div class="note"><b>قبل أي حاجة:</b> ده <b>تصميم مبدئي (نموذج)</b> مش جهاز طبّي معتمد. الضغط والسكر <b>مش بيتقاسوا من الراس</b> بدقة النهاردة — إزاي نتعامل مع النقطتين دول بالظبط موجود في تبويب <b>«الدقة والحدود»</b>.</div>
+</header>
+<nav>
+  <button class="on" data-t="t1">الفكرة</button>
+  <button data-t="t2">الأجزاء</button>
+  <button data-t="t3">التركيب</button>
+  <button data-t="t4">اللبس</button>
+  <button data-t="t5">الاستخدام</button>
+  <button data-t="t6">الدقة والحدود</button>
+</nav>
+<section class="tab on" id="t1">
+  <h2>الفكرة في سطرين</h2>
+  <p>شريط بيتلبس على الراس زي السماعة. جواه أقطاب كهربائية جافة بتلمس الجلد، وحسّاسات ضوء (PPG) على شريانين في الراس، وموتورين اهتزاز صغيرين. الشريط بيقرا، والمكالمة كلها في الموبايل: موجة النبض، حالة الاسترخاء، مؤشر خطر الصداع، وزرار التدليك.</p>
+  <p>الفكرة الهندسية بسيطة: <b>الحسّاس جنب اللي بيقيسه</b>. الشريان الصدغي (اللي بتسمعه بإيدك قدام ودنك) بيعدّي على سطح الجلد، فـ PPG هناك بيقرا النبض بنفس طريقة ساعة اليد. وأقطاب EEG على الجبهة والقذال بتقرا النشاط الكهربائي للمخ بالميكروڤولت.</p>
+
+  <figure>
+    <svg viewBox="0 0 360 452" role="img" aria-label="مخطط مسار الإشارة">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#6b6064"/>
+        </marker>
+      </defs>
+      <!-- sensors container -->
+      <rect x="92" y="8" width="258" height="152" rx="14" fill="#e9f3f0" stroke="#cfe3de"/>
+      <text x="341" y="26" font-size="10.5" fill="#1d5a4d" text-anchor="start" font-weight="700">الحسّاسات — جوه الشريط</text>
+      <rect x="104" y="34" width="234" height="34" rx="8" fill="#fff" stroke="#cfe3de"/>
+      <text x="330" y="55" font-size="10" fill="#251f21" text-anchor="start">أقطاب EEG جافة — Fp1 / Fp2 / M1</text>
+      <rect x="104" y="74" width="234" height="34" rx="8" fill="#fff" stroke="#cfe3de"/>
+      <text x="330" y="95" font-size="10" fill="#251f21" text-anchor="start">PPG صدغي — فوق الشريان الصدغي</text>
+      <rect x="104" y="114" width="234" height="34" rx="8" fill="#fff" stroke="#cfe3de"/>
+      <text x="330" y="135" font-size="10" fill="#251f21" text-anchor="start">PPG قذالي + مقياس حركة LIS3DH</text>
+      <!-- arrows -->
+      <line x1="221" y1="160" x2="221" y2="182" stroke="#6b6064" stroke-width="1.4" marker-end="url(#ar)"/>
+      <rect x="92" y="184" width="258" height="44" rx="10" fill="#fff" stroke="#e3dcd8"/>
+      <text x="330" y="202" font-size="10" fill="#251f21" text-anchor="start">مكبّر إشارة حيوية</text>
+      <text x="330" y="219" font-size="9.5" fill="#6b6064" text-anchor="start">ADS1299 للـ EEG ‏(24-بت) + MAX30101 للـ PPG</text>
+      <line x1="221" y1="228" x2="221" y2="250" stroke="#6b6064" stroke-width="1.4" marker-end="url(#ar)"/>
+      <rect x="92" y="252" width="258" height="44" rx="10" fill="#fff" stroke="#e3dcd8"/>
+      <text x="330" y="270" font-size="10" fill="#251f21" text-anchor="start">المعالج nRF52840</text>
+      <text x="330" y="287" font-size="9.5" fill="#6b6064" text-anchor="start">250 عينة/ث للـ EEG و100 للـ PPG، وتنقية وترشيح</text>
+      <line x1="221" y1="296" x2="221" y2="318" stroke="#6b6064" stroke-width="1.4" marker-end="url(#ar)"/>
+      <rect x="92" y="320" width="258" height="34" rx="10" fill="#fff" stroke="#e3dcd8"/>
+      <text x="330" y="341" font-size="10" fill="#251f21" text-anchor="start">بلوتوث 5.0 — BLE مشفّر، مفيش سيرفر</text>
+      <line x1="221" y1="354" x2="221" y2="376" stroke="#6b6064" stroke-width="1.4" marker-end="url(#ar)"/>
+      <rect x="92" y="378" width="258" height="52" rx="10" fill="#e9f3f0" stroke="#cfe3de"/>
+      <text x="330" y="397" font-size="10" fill="#1d5a4d" text-anchor="start" font-weight="700">تطبيق الموبايل</text>
+      <text x="330" y="414" font-size="9.5" fill="#1d5a4d" text-anchor="start">موجة النبض · حالة الاسترخاء · مؤشر الصداع · التدليك</text>
+      <!-- side: battery -->
+      <rect x="6" y="252" width="74" height="44" rx="9" fill="#fff" stroke="#e3dcd8"/>
+      <text x="43" y="270" font-size="9" fill="#251f21" text-anchor="middle">بطارية</text>
+      <text x="43" y="285" font-size="9" fill="#6b6064" text-anchor="middle">400 mAh</text>
+      <line x1="80" y1="274" x2="92" y2="274" stroke="#6b6064" stroke-width="1.2" marker-end="url(#ar)"/>
+      <!-- side: haptics -->
+      <rect x="6" y="320" width="74" height="44" rx="9" fill="#fff" stroke="#e3dcd8"/>
+      <text x="43" y="338" font-size="9" fill="#251f21" text-anchor="middle">درايفر اهتزاز</text>
+      <text x="43" y="353" font-size="9" fill="#6b6064" text-anchor="middle">2 × LRA</text>
+      <line x1="80" y1="342" x2="92" y2="300" stroke="#6b6064" stroke-width="1.2" marker-end="url(#ar)"/>
+      <text x="352" y="448" font-size="8.5" fill="#9a8f93" text-anchor="start">الإشارة تتحوّل رقميًا جوه الشريط · مفيش أي بيانات بتطلع لسيرفر</text>
+    </svg>
+    <figcaption>مسار الإشارة: حسّاس ← مكبّر ← معالج ← بلوتوث ← الموبايل. والبطارية والاهتزاز على نفس المعالج.</figcaption>
+  </figure>
+
+  <h2>اللي بيقيسه فعلاً</h2>
+  <div class="card"><b class="t">1) النبض وموجة الضغط</b><p>حسّاس ضوء أحمر/تحت-حمرة على الشريان الصدغي. بيطلع موجة النبض، ومنها: معدل الضربات، انتظامها، وHRV (تغيّر المسافة بين الضربات) — وده أهم مؤشر للتوتر والاسترخاء.</p></div>
+  <div class="card"><b class="t">2) نشاط المخ الكهربائي (EEG)</b><p>اللي بيطلع من المخ فعلًا كهرباء بالميكروڤولت، وأقطاب الجبهة بتقراها. بنقسّمها لنطاقات: دلتا، ثيتا، ألفا، بيتا. زيادة ألفا مع نزول بيتا = استرخاء. ده اللي بيتسمّى في فكرتك «النبضات اللي طالعة من الدماغ» — بفرق إنها <b>كهرباء</b> مش نبض دم.</p></div>
+  <div class="card"><b class="t">3) الحركة ووضع الراس</b><p>مقياس تسارع بسيط بيفرّق بين إشارة حقيقية وحركة الشريط، وبيمنع قراءات وهمية وقت الحركة.</p></div>
+
+  <h2>النقطتين اللي بيدلّك عليهم</h2>
+  <p>مش أي حتة في الراس. النقطتين اللي فيهم شريان + عصب سطحي، والضغط عليهم بيفك شد عضلات الراس (وده اللي بيشتغل في صداع التوتر):</p>
+  <ul>
+    <li><b>الصدغ</b> — قدام ودنك بحوالي 2 سم، فوق عظمة الوجنة: الشريان الصدغي السطحي + عضلة الصدغ.</li>
+    <li><b>تحت القذال</b> — في آخر الراس من تحت، على جنب النتوء العظمي اللي في النص بحوالي 2–3 سم: العصب القذالي الكبير وعضلات الرقبة العلوية.</li>
+  </ul>
+  <p>التدليك بيبقى <b>اهتزاز 120–150 هرتز</b> بشدة متغيّرة، مش كهرباء. عشان كده الجهاز آمن على المدى الطويل: مفيش أي تيار بيتبعت للراس، قراءة بس + اهتزاز.</p>
+</section>
+<section class="tab" id="t2">
+  <h2>الأجزاء — رسم مفكوك</h2>
+  <p>الشريط 5 طبقات فوق بعض. الرسم ده مفكوك بالترتيب من برّه لتحت لحد الجلد، وكل طبقة مرقّمة:</p>
+  <figure>
+    <svg viewBox="0 0 340 440" role="img" aria-label="رسم مفكوك لطبقات الشريط">
+      <line x1="170" y1="26" x2="170" y2="392" stroke="#c9bfbb" stroke-width="1" stroke-dasharray="4 4"/>
+      <!-- layer 1 -->
+      <rect x="52" y="34" width="236" height="30" rx="15" fill="#efe9e4" stroke="#cfc4be"/>
+      <path d="M64 49 h212" stroke="#d8cec8" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="288" cy="49" r="9" fill="#2f7f6f"/><text x="288" y="52.5" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+      <!-- layer 2 -->
+      <rect x="52" y="102" width="236" height="26" rx="13" fill="#e4f0e6" stroke="#b8d6bf"/>
+      <path d="M70 115 h60 M150 115 h60 M230 115 h40" stroke="#8fbf9d" stroke-width="2"/>
+      <circle cx="288" cy="115" r="9" fill="#2f7f6f"/><text x="288" y="118.5" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+      <!-- layer 3 -->
+      <rect x="52" y="170" width="236" height="30" rx="15" fill="#fff" stroke="#cfc4be"/>
+      <circle cx="96" cy="185" r="8" fill="#9fc3d8" stroke="#4d7f9c"/>
+      <circle cx="140" cy="185" r="8" fill="#9fc3d8" stroke="#4d7f9c"/>
+      <circle cx="238" cy="185" r="8" fill="#9fc3d8" stroke="#4d7f9c"/>
+      <rect x="176" y="177" width="34" height="16" rx="4" fill="#f6dcd9" stroke="#b4322c"/>
+      <text x="193" y="189" font-size="7" fill="#b4322c" text-anchor="middle">PPG</text>
+      <circle cx="288" cy="185" r="9" fill="#2f7f6f"/><text x="288" y="188.5" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+      <!-- layer 4 -->
+      <rect x="52" y="238" width="236" height="26" rx="13" fill="#fff" stroke="#cfc4be"/>
+      <rect x="86" y="242" width="18" height="18" rx="5" fill="#c9b7a6" stroke="#8c7361"/>
+      <rect x="140" y="242" width="18" height="18" rx="5" fill="#c9b7a6" stroke="#8c7361"/>
+      <rect x="236" y="242" width="18" height="18" rx="5" fill="#c9b7a6" stroke="#8c7361"/>
+      <circle cx="288" cy="251" r="9" fill="#2f7f6f"/><text x="288" y="254.5" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+      <!-- layer 5 -->
+      <rect x="52" y="306" width="236" height="34" rx="17" fill="#fff" stroke="#cfc4be"/>
+      <rect x="78" y="312" width="78" height="22" rx="6" fill="#dfe7ea" stroke="#9aa9b0"/>
+      <text x="117" y="327" font-size="8" fill="#4a5a61" text-anchor="middle">بطارية 400mAh</text>
+      <rect x="176" y="313" width="34" height="20" rx="4" fill="#2f7f6f"/>
+      <text x="193" y="327" font-size="7" fill="#fff" text-anchor="middle">MCU</text>
+      <circle cx="288" cy="323" r="9" fill="#2f7f6f"/><text x="288" y="326.5" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+      <!-- skin -->
+      <path d="M40 386 q130 -14 260 0" stroke="#e0c3b0" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <text x="170" y="410" font-size="9.5" fill="#6b6064" text-anchor="middle">الجلد — الطبقة رقم 3 هي اللي بتلمسه</text>
+      <text x="170" y="428" font-size="9" fill="#9a8f93" text-anchor="middle">عرض الشريط 25 مم · سماكة 14 مم · وزن ~120 جم</text>
+    </svg>
+    <figcaption>1 قماش/سيليكون خارجي · 2 لوحة مرنة FPC · 3 وسائد التلامس (EEG + نافذة PPG) · 4 محركات الاهتزاز · 5 البطارية والمعالج في الكبسولة الخلفية.</figcaption>
+  </figure>
+
+  <h2>قايمة الأجزاء (اللي بتشتريها فعلاً)</h2>
+  <table>
+    <tr><th>القطعة</th><th>الموديل</th><th>ليه</th></tr>
+    <tr><td>المعالج</td><td class="num">nRF52840</td><td>بلوتوث 5 + معالج 64 ميجاهرتز + نوم منخفض الاستهلاك (أهم حاجة في جهاز بيتلبس)</td></tr>
+    <tr><td>مكبّر EEG</td><td class="num">ADS1299</td><td>8 قنوات، 24-بت، ضوضاء منخفضة — المعيار في أجهزة EEG</td></tr>
+    <tr><td>حسّاس PPG</td><td class="num">MAX30101</td><td>أحمر + تحت-حمرة + أخضر في شيب واحد، 100 عينة/ث</td></tr>
+    <tr><td>مقياس حركة</td><td class="num">LIS3DH</td><td>يمنع قراءة وهمية وقت الحركة، ويقيس وضع الراس</td></tr>
+    <tr><td>درايفر الاهتزاز</td><td class="num">DRV2605</td><td>بيشغّل موتورين LRA بتردد وشدّة مبرمجة</td></tr>
+    <tr><td>أقطاب التلامس</td><td>ستانلس 316L أو سيليكون موصّل</td><td>جافة — من غير جل، تتنضّف بمسحة كحول</td></tr>
+    <tr><td>بطارية</td><td class="num">LiPo 3.7V / 400mAh</td><td>≈ 10–12 ساعة استخدام متصل، وشحن USB-C</td></tr>
+    <tr><td>الشريط</td><td>قماش مطاط + سيليكون طبي</td><td>يتظبط على مقاس الراس، وملمسه ما يسببش حساسية</td></tr>
+  </table>
+  <div class="note"><b>نصيحة تنفيذ:</b> أول نموذج اعمله على <b>ESP32 + موديول MAX30102 + قطبين EEG جاهزين</b> — تمنهم قليل وبيوصلوك لنفس الإشارة في يومين. بعد ما تظبط الإشارة، انقل على nRF52840 عشان البطارية والصغر.</div>
+</section>
+<section class="tab" id="t3">
+  <h2>التركيب — 6 خطوات</h2>
+  <p>الترتيب مهم: كل خطوة بتتحط فوق اللي قبلها، وأي لحام بيتعمل قبل ما تقفل الشريط.</p>
+  <ol class="steps">
+    <li>
+      <b class="t">قِص الشريط على مقاس الراس</b>
+      <p>قيس محيط الراس فوق الأدنين ومن تحت القذال. الشريط يكون <b>لاصق من غير ما يوجع</b> — لو دخل صباع تحتيه يبقى واسع. العرض 25 مم والسمك 14 مم.</p>
+      <div class="mini">
+        <svg viewBox="0 0 220 100">
+          <path d="M28 78 Q110 22 192 78" stroke="#cfc4be" stroke-width="16" fill="none" stroke-linecap="round"/>
+          <path d="M28 78 Q110 22 192 78" stroke="#efe9e4" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <line x1="110" y1="30" x2="110" y2="56" stroke="#2f7f6f" stroke-width="1" marker-start="url(#ar2)" marker-end="url(#ar2)"/>
+          <text x="120" y="30" font-size="8.5" fill="#2f7f6f">25 مم</text>
+          <text x="110" y="94" font-size="9" fill="#6b6064" text-anchor="middle">محيط الراس + 5 مم للخياطة</text>
+          <defs><marker id="ar2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7f6f"/></marker></defs>
+        </svg>
+      </div>
+    </li>
+    <li>
+      <b class="t">ثبّت لوحة FPC جوه الشريط</b>
+      <p>غراء سيليكون نقط بس (مش خط كامل) عشان اللوحة تنحني مع الشريط. سيب 3 مم مسافة عند كل طرف عشان الحنية.</p>
+      <div class="mini">
+        <svg viewBox="0 0 220 100">
+          <rect x="18" y="34" width="184" height="30" rx="15" fill="#e4f0e6" stroke="#b8d6bf"/>
+          <g fill="#2f7f6f"><circle cx="48" cy="49" r="2.6"/><circle cx="88" cy="49" r="2.6"/><circle cx="132" cy="49" r="2.6"/><circle cx="172" cy="49" r="2.6"/></g>
+          <text x="110" y="26" font-size="9" fill="#2f7f6f" text-anchor="middle">نقط غراء</text>
+          <text x="110" y="82" font-size="9" fill="#6b6064" text-anchor="middle">سيليكون طبي — مش سوبر جلو (بيقسّي اللوحة)</text>
+        </svg>
+      </div>
+    </li>
+    <li>
+      <b class="t">ركّب وسائد التلامس</b>
+      <p>3 أقطاب EEG: اتنين على الجبهة (فوق الحواجب بـ 3 سم، على مسافة 5 سم من بعض) وواحد على العظم ورا الودن (المرجع). ونافذة PPG شفافة فوق الشريان الصدغي بالظبط، لازقة على الجلد.</p>
+      <div class="mini">
+        <svg viewBox="0 0 220 100">
+          <rect x="16" y="32" width="188" height="34" rx="17" fill="#fff" stroke="#cfc4be"/>
+          <circle cx="52" cy="49" r="9" fill="#9fc3d8" stroke="#4d7f9c"/><text x="52" y="52" font-size="7" text-anchor="middle" fill="#22475c">Fp1</text>
+          <circle cx="84" cy="49" r="9" fill="#9fc3d8" stroke="#4d7f9c"/><text x="84" y="52" font-size="7" text-anchor="middle" fill="#22475c">Fp2</text>
+          <circle cx="160" cy="49" r="9" fill="#9fc3d8" stroke="#4d7f9c"/><text x="160" y="52" font-size="7" text-anchor="middle" fill="#22475c">M1</text>
+          <rect x="112" y="40" width="26" height="18" rx="4" fill="#f6dcd9" stroke="#b4322c"/>
+          <text x="125" y="53" font-size="7" text-anchor="middle" fill="#b4322c">PPG</text>
+          <text x="110" y="86" font-size="9" fill="#6b6064" text-anchor="middle">نافذة شفافة = الضوء يعدّي للشريان ويرجع</text>
+        </svg>
+      </div>
+    </li>
+    <li>
+      <b class="t">وصّل الأسلاك ومكان البطارية</b>
+      <p>البطارية والمعالج في الكبسولة اللي في آخر الراس — الوزن هناك بيوازن الشريط على الجبهة. لحّم الأسلاك على البطاقة وسيب مسافة انحناء 5 مم.</p>
+      <div class="mini">
+        <svg viewBox="0 0 220 100">
+          <rect x="20" y="34" width="70" height="32" rx="7" fill="#dfe7ea" stroke="#9aa9b0"/>
+          <text x="55" y="54" font-size="8" text-anchor="middle" fill="#4a5a61">بطارية 3.7V</text>
+          <rect x="104" y="34" width="34" height="32" rx="5" fill="#2f7f6f"/>
+          <text x="121" y="54" font-size="8" text-anchor="middle" fill="#fff">MCU</text>
+          <line x1="90" y1="44" x2="104" y2="44" stroke="#b4322c" stroke-width="1.6"/>
+          <line x1="90" y1="56" x2="104" y2="56" stroke="#333" stroke-width="1.6"/>
+          <line x1="138" y1="50" x2="176" y2="50" stroke="#6b6064" stroke-width="1.2"/>
+          <circle cx="188" cy="42" r="8" fill="#c9b7a6" stroke="#8c7361"/>
+          <circle cx="188" cy="62" r="8" fill="#c9b7a6" stroke="#8c7361"/>
+          <text x="188" y="86" font-size="8" text-anchor="middle" fill="#6b6064">محركين</text>
+          <text x="40" y="86" font-size="8" fill="#b4322c">+ أحمر</text>
+          <text x="72" y="86" font-size="8" fill="#333">− أسود</text>
+        </svg>
+      </div>
+    </li>
+    <li>
+      <b class="t">اعزل وخلي الشريط مقاوم للعرق</b>
+      <p>شريط لاصق طبي على الحواف، سدادة مطاطية على فتحة USB-C، وتأكّد إن الأقطاب هي الأماكن الوحيدة المكشوفة. IPX4 كفاية (عرق ورَشّ ماء، مش غمر).</p>
+      <div class="mini">
+        <svg viewBox="0 0 220 100">
+          <rect x="30" y="30" width="160" height="40" rx="12" fill="#fff" stroke="#cfc4be"/>
+          <rect x="38" y="36" width="144" height="28" rx="9" fill="none" stroke="#2f7f6f" stroke-dasharray="5 4"/>
+          <rect x="86" y="42" width="34" height="12" rx="3" fill="#4a5a61"/>
+          <rect x="82" y="40" width="42" height="16" rx="4" fill="none" stroke="#b4322c" stroke-width="1.6"/>
+          <text x="103" y="90" font-size="9" fill="#b4322c" text-anchor="middle">USB-C بسدادة مطاطية</text>
+          <text x="110" y="22" font-size="9" fill="#2f7f6f" text-anchor="middle">خط العزل على الحواف</text>
+        </svg>
+      </div>
+    </li>
+    <li>
+      <b class="t">اختبر الإشارة قبل ما تلبسه</b>
+      <p>شغّل والموبايل جنبك. لازم تشوف: EEG فيه نبضات صغيرة (10–50 ميكروڤولت) بتكبر لما تحرّك عينك، وPPG موجة نابضة واضحة. لو الإشارة مسطحة: نضّف الجلد بمسحة كحول وشدّ الشريط شوية.</p>
+      <div class="mini">
+        <svg viewBox="0 0 220 100">
+          <text x="12" y="20" font-size="8.5" fill="#6b6064">EEG</text>
+          <polyline points="30,40 40,28 50,46 60,24 70,44 80,30 90,48 100,26 110,42 120,30 130,46 140,28 150,44 160,32 170,46 180,30 190,44 200,34" fill="none" stroke="#2f7f6f" stroke-width="1.4"/>
+          <text x="12" y="62" font-size="8.5" fill="#6b6064">PPG</text>
+          <polyline points="30,84 42,78 52,66 62,78 72,84 84,80 94,68 104,80 114,86 126,80 136,68 146,80 156,86 168,80 178,68 188,80 198,84" fill="none" stroke="#b4322c" stroke-width="1.6"/>
+        </svg>
+      </div>
+    </li>
+  </ol>
+
+  <h3>توصيلات البطاقة (المرجع)</h3>
+  <table>
+    <tr><th>الإشارة</th><th>رايحة فين</th></tr>
+    <tr><td class="num">3V3</td><td>ADS1299 و MAX30101 و LIS3DH و DRV2605</td></tr>
+    <tr><td class="num">GND</td><td>أرضي مشترك — نقطة واحدة عشان مفيش دوائر أرضي</td></tr>
+    <tr><td class="num">SCL / SDA</td><td>I2C: MAX30101 + LIS3DH + DRV2605</td></tr>
+    <tr><td class="num">SCLK / MOSI / MISO / CS</td><td>SPI للـ ADS1299</td></tr>
+    <tr><td class="num">DRDY</td><td>مقاطعة من ADS1299 → المعالج (توقيت العيّنة)</td></tr>
+    <tr><td class="num">D+ / D−</td><td>USB-C للشحن ورفع الفيرموير</td></tr>
+  </table>
+</section>
+<section class="tab" id="t4">
+  <h2>اللبس — فين بالظبط</h2>
+  <p>الجهاز بيشتغل أو ما بيشتغلش على حسب مكانه. الفرق بين قراءة نظيفة وقراءة أي كلام هو 1–2 سم في وضع الأقطاب ونافذة النبض.</p>
+
+  <figure>
+    <svg viewBox="0 0 300 340" role="img" aria-label="منظر أمامي لوضع الشريط">
+      <!-- shoulders + neck -->
+      <path d="M40 332 Q150 292 260 332" fill="none" stroke="#d8bfae" stroke-width="2"/>
+      <path d="M126 212 L126 268 Q150 280 174 268 L174 212" fill="#f3e6dc" stroke="#d8bfae"/>
+      <!-- ears -->
+      <ellipse cx="72" cy="140" rx="10" ry="20" fill="#f3e6dc" stroke="#d8bfae"/>
+      <ellipse cx="228" cy="140" rx="10" ry="20" fill="#f3e6dc" stroke="#d8bfae"/>
+      <!-- head -->
+      <path d="M150 20 C194 20 224 52 226 104 C227 132 224 152 218 170 C210 192 196 208 178 218 C168 224 159 226 150 226 C141 226 132 224 122 218 C104 208 90 192 82 170 C76 152 73 132 74 104 C76 52 106 20 150 20 Z" fill="#faf1ea" stroke="#d8bfae" stroke-width="1.5"/>
+      <!-- hairline -->
+      <path d="M84 84 C104 58 196 58 216 84" fill="none" stroke="#cfc4be" stroke-dasharray="4 4"/>
+      <!-- face -->
+      <path d="M106 128 q14 -6 28 0 M166 128 q14 -6 28 0" fill="none" stroke="#c9b7a6" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="120" cy="138" rx="8" ry="4.5" fill="#fff" stroke="#c9b7a6"/>
+      <ellipse cx="180" cy="138" rx="8" ry="4.5" fill="#fff" stroke="#c9b7a6"/>
+      <circle cx="120" cy="138" r="2.2" fill="#6b6064"/><circle cx="180" cy="138" r="2.2" fill="#6b6064"/>
+      <path d="M150 150 L147 166 Q150 170 155 166" fill="none" stroke="#d8bfae" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M137 182 Q150 188 163 182" fill="none" stroke="#c9b7a6" stroke-width="2" stroke-linecap="round"/>
+      <!-- top strap -->
+      <path d="M141 94 L146 34 Q150 28 154 34 L159 94 Z" fill="#2f7f6f" opacity=".26"/>
+      <!-- band -->
+      <rect x="78" y="92" width="144" height="24" rx="12" fill="#2f7f6f" opacity=".26"/>
+      <rect x="78" y="92" width="144" height="24" rx="12" fill="none" stroke="#2f7f6f" stroke-width="1.2"/>
+      <!-- temple pods -->
+      <circle cx="72" cy="140" r="16" fill="#2f7f6f" opacity=".3" stroke="#2f7f6f" stroke-width="1.2"/>
+      <circle cx="228" cy="140" r="16" fill="#2f7f6f" opacity=".3" stroke="#2f7f6f" stroke-width="1.2"/>
+      <!-- electrodes -->
+      <circle cx="120" cy="104" r="6.5" fill="#fff" stroke="#1f5f8b" stroke-width="1.8"/>
+      <circle cx="180" cy="104" r="6.5" fill="#fff" stroke="#1f5f8b" stroke-width="1.8"/>
+      <!-- ppg windows -->
+      <rect x="66" y="134" width="12" height="12" rx="2" fill="#b4322c"/>
+      <rect x="222" y="134" width="12" height="12" rx="2" fill="#b4322c"/>
+      <!-- callouts -->
+      <line x1="145" y1="121" x2="126" y2="110" stroke="#1f5f8b" stroke-width=".8"/>
+      <line x1="155" y1="121" x2="174" y2="110" stroke="#1f5f8b" stroke-width=".8"/>
+      <line x1="51" y1="140" x2="56" y2="140" stroke="#b4322c" stroke-width=".8"/>
+      <g font-size="9" fill="#fff" font-weight="700" text-anchor="middle">
+        <circle cx="150" cy="122" r="7" fill="#1f5f8b"/><text x="150" y="125">1</text>
+        <circle cx="44" cy="140" r="7" fill="#b4322c"/><text x="44" y="143">2</text>
+        <circle cx="150" cy="54" r="7" fill="#2f7f6f"/><text x="150" y="57">3</text>
+      </g>
+      <text x="150" y="326" font-size="8.5" fill="#9a8f93" text-anchor="middle">منظر أمامي — الأقطاب فوق الحواجب بـ 3 سم</text>
+    </svg>
+    <figcaption>1 أقطاب الجبهة Fp1/Fp2 · 2 وسادة الصدغ (نبض + تدليك) · 3 الشريط العلوي للتثبيت. الكبسولة (البطارية) في آخر الراس.</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 300 360" role="img" aria-label="منظر جانبي لوضع الحسّاسات">
+      <!-- neck -->
+      <path d="M124 202 L124 244 L186 244 L184 196 Z" fill="#f3e6dc" stroke="#d8bfae"/>
+      <!-- head profile facing left -->
+      <path d="M150 28
+               C126 28 110 42 104 62
+               C99 78 98 92 96 104
+               C94 110 92 114 90 118
+               C86 124 80 128 76 130
+               C80 134 88 136 94 138
+               C92 142 91 146 92 150
+               C93 154 94 156 92 160
+               C89 166 88 174 92 180
+               C96 188 104 194 112 198
+               L126 204
+               L184 196
+               C194 190 202 180 208 168
+               C216 152 220 132 220 112
+               C220 88 212 62 196 46
+               C186 36 168 28 150 28 Z"
+            fill="#faf1ea" stroke="#d8bfae" stroke-width="1.5"/>
+      <!-- ear -->
+      <path d="M163 118 C177 112 187 122 186 138 C185 154 177 166 167 164 C160 162 157 154 158 144 C159 132 160 122 163 118 Z" fill="#f3e6dc" stroke="#d8bfae"/>
+      <path d="M166 126 C174 126 177 134 175 143" fill="none" stroke="#d8bfae"/>
+      <!-- face details -->
+      <path d="M96 96 q9 -4 17 -1" fill="none" stroke="#c9b7a6" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M97 105 q7 -4 13 0 q-7 4 -13 0 Z" fill="#fff" stroke="#c9b7a6" stroke-width="1"/>
+      <circle cx="104" cy="105" r="1.8" fill="#6b6064"/>
+      <path d="M92 152 q7 3 13 0" fill="none" stroke="#c9b7a6" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- hairline -->
+      <path d="M102 92 C120 74 150 66 174 68" fill="none" stroke="#cfc4be" stroke-dasharray="4 4"/>
+      <!-- band -->
+      <path d="M98 84 C100 52 122 32 150 30 C184 30 210 56 216 92 C220 122 215 140 212 152"
+            fill="none" stroke="#2f7f6f" stroke-width="16" stroke-linecap="round" opacity=".28"/>
+      <path d="M98 84 C100 52 122 32 150 30 C184 30 210 56 216 92 C220 122 216 146 208 164"
+            fill="none" stroke="#2f7f6f" stroke-width="1" opacity=".5"/>
+      <!-- temporal point -->
+      <circle cx="133" cy="140" r="10" fill="#b4322c" opacity=".16"/>
+      <circle cx="133" cy="140" r="4" fill="#b4322c"/>
+      <line x1="137" y1="140" x2="152" y2="140" stroke="#b4322c" stroke-width=".8" stroke-dasharray="2 2"/>
+      <text x="145" y="132" font-size="7.5" fill="#b4322c" text-anchor="middle">2 سم</text>
+      <!-- mastoid -->
+      <circle cx="178" cy="177" r="4" fill="#1f5f8b"/>
+      <!-- occipital -->
+      <circle cx="200" cy="171" r="10" fill="#b4322c" opacity=".16"/>
+      <circle cx="200" cy="171" r="4" fill="#b4322c"/>
+      <circle cx="192" cy="181" r="2.4" fill="#6b6064"/>
+      <line x1="196" y1="176" x2="190" y2="183" stroke="#6b6064" stroke-width=".7" stroke-dasharray="2 2"/>
+      <text x="203" y="196" font-size="7.5" fill="#6b6064" text-anchor="middle">2–3 سم</text>
+      <!-- callouts -->
+      <g font-size="9" fill="#fff" font-weight="700" text-anchor="middle">
+        <circle cx="133" cy="140" r="7" fill="#b4322c"/><text x="133" y="143">1</text>
+        <circle cx="200" cy="171" r="7" fill="#b4322c"/><text x="200" y="174">2</text>
+        <circle cx="178" cy="177" r="7" fill="#1f5f8b"/><text x="178" y="180">3</text>
+      </g>
+      <text x="150" y="272" font-size="8.5" fill="#9a8f93" text-anchor="middle">منظر جانبي — الوش ناحية الشمال</text>
+      <text x="150" y="288" font-size="8" fill="#9a8f93" text-anchor="middle">الكبسولة في آخر الراس = الوزن موزّن</text>
+    </svg>
+    <figcaption>1 الشريان الصدغي السطحي (نبض + تدليك) · 2 العصب القذالي الكبير (تدليك) · 3 قطب المرجع على العظم ورا الودن.</figcaption>
+  </figure>
+
+  <h2>طريقة اللبس — 6 حركات</h2>
+  <ol class="steps">
+    <li><b class="t">نضّف الجبهة</b><p>مسحة كحول على الجبهة والعظم ورا الودن، واستنى 20 ثانية تنشف. الدهون والكريمات بتقطع إشارة EEG.</p></li>
+    <li><b class="t">البس من قدّام لورا</b><p>حط الأقطاب على الجبهة الأول، وبعدين اسحب آخر الشريط لحد ما الكبسولة تستقر تحت النتوء العظمي في آخر الراس.</p></li>
+    <li><b class="t">ظبّط ارتفاع الأقطاب</b><p>فوق الحواجب بـ <b>3 سم</b>، وبين القطبين <b>5 سم</b>. لو نزلوا على الحاجب الإشارة تتلخبط من حركة العين.</p></li>
+    <li><b class="t">لاقي الشريان بإيدك الأول</b><p>حط صباعك قدام ودنك لحد ما تحس بالنبض، وبعدها حط نافذة PPG على نفس الحتة بالظبط.</p></li>
+    <li><b class="t">ظبّط الشد</b><p>مش يوجع ومش يدخل صباع تحته. الشد الزيادة بيعمل صداع — وده عكس اللي الجهاز موجود عشانه.</p></li>
+    <li><b class="t">اقعد ساكن 60 ثانية</b><p>الجهاز بياخد خط أساس (نبضك، استرخاءك، إشارة الكهرباء الهادية) قبل أي قراءة. لو اتحركت، بيبدأ من جديد لوحده.</p></li>
+  </ol>
+
+  <div class="warnbox"><b>غلط شائع:</b> لبس الشريط على الشعر بدل الجلد = إشارة ضعيفة. ولبسه ساعة كاملة من غير تبريد = احتكاك وصداع. الاستخدام المريح: <b>جلسة 20–30 دقيقة</b>، ومرة تانية وقت ما تحس ببداية الصداع.</div>
+</section>
+<section class="tab" id="t5">
+  <h2>الاستخدام — الشاشة اللي بتشوفها</h2>
+  <p>ده شكل التطبيق وهو شغّال (محاكاة حيّة — الموجة بتتحرّك، والأرقام بتتغيّر):</p>
+
+  <div class="phone">
+    <div class="scr">
+      <div class="bar"><span>متصل · 82%</span><span>جلسة 03:00</span></div>
+      <div class="big" id="bpm">72<small>نبضة/د</small></div>
+      <canvas id="ppg" width="480" height="172"></canvas>
+      <div class="row">
+        <div><span>HRV</span><b id="hrv">48 ms</b></div>
+        <div><span>استرخاء</span><b id="relax">61%</b></div>
+        <div><span>ضغط تقديري</span><b id="bp">118/76</b></div>
+      </div>
+      <div class="risk">
+        <div class="lab"><span>خطر صداع خلال 6 ساعات</span><span id="riskp">42%</span></div>
+        <div class="riskbar"><i id="riski" style="right:58%"></i></div>
+      </div>
+      <div class="btnrow">
+        <button id="mbtn">ابدأ تدليك 10 د</button>
+        <button class="alt" id="logbtn">سجّل صداع</button>
+      </div>
+    </div>
+  </div>
+  <p style="text-align:center;color:var(--ink2);font-size:11.5px;margin-top:6px">محاكاة للشكل — البيانات هنا تجريبية مش من جهاز حقيقي.</p>
+
+  <h3>تنبيه قبل الصداع — شكله إيه</h3>
+  <div class="card" style="border-color:#f0d6c4;background:#fffaf6">
+    <b class="t">⚠️ نيوروباند · دلوقتي</b>
+    <p>«مؤشر الصداع عندك <b>68%</b> — النبض مش منتظم شوية والاسترخاء نازل، وده نمطك قبل صداع التوتر عادةً.<br>اعمل حاجة من دول دلوقتي: كوباية مياه، وقفة 5 دقايق بعيد عن الشاشة، تنفّس 4-7-8 لمدة دقيقتين، أو جلسة تدليك 10 دقايق من التطبيق.»</p>
+  </div>
+  <p>التنبيه بيطلع على الموبايل بصوت خفيف واهتزاز — <b>قبل</b> الصداع، مش بعده. ومش بيقول «هيجيلك صداع»، بيقول «الاحتمال عالي» — لأن الجهاز مش بيشوف المستقبل، بيقرا أنماط.</p>
+
+  <h2>جلسة كاملة — من اللبس للسجل</h2>
+  <ol class="steps">
+    <li><b class="t">البس الشريط وافتح التطبيق</b><p>التطبيق بيلاقي الشريط أوتوماتيك على البلوتوث، وبيوريك جودة التلامس لكل قطب (أخضر/أصفر/أحمر) قبل ما تبدأ.</p></li>
+    <li><b class="t">معايرة أسبوعية (دقيقة واحدة)</b><p>قيس ضغطك بكفّة معتمدة مرة في الأسبوع، واكتب القراءة في التطبيق. من غير المعايرة دي، رقم الضغط في الشريط يبقى <b>اتجاه</b> مش قراءة.</p></li>
+    <li><b class="t">جلسة القياس — 3 دقايق</b><p>اقعد ساكن. التطبيق بيسجّل النبض والـ HRV ونطاقات موجات المخ، ويحسب مؤشر الاسترخاء ومؤشر خطر الصداع.</p></li>
+    <li><b class="t">التدليك — 10 دقايق</b><p>زرار واحد: 5 دقايق على الصدغين، 5 على تحت القذال. الشدّة بتبدأ خفيفة وتزيد، والتردد 140 هرتز. تقدر توقف في أي وقت.</p></li>
+    <li><b class="t">سجّل الإحساس قبل وبعد</b><p>التطبيق بيسألك: الصداع من 0 لـ 10 قبل التدليك وكام بعده. الفرق ده هو اللي بيحسب منه <b>نسبة التحسّن بتاعتك انت</b> — مش رقم من كتالوج.</p></li>
+    <li><b class="t">السجل بيبني نمطك</b><p>بعد أسبوعين، التطبيق بيربط بين الصداع وبين: قلة النوم، الكافيين، الشاشة، الطقس، والسكر (لو مكتوب). التنبيه بيبقى أدق كل ما تسجّل أكتر.</p></li>
+  </ol>
+
+  <div class="note"><b>السكر في الحكاية دي:</b> الشريط مش بيقيس السكر في الدم. اللي بيعمله إنه <b>يستقبل قراءة من حساس CGM</b> (زي Libre) بالبلوتوث، أو من إدخال يدوي لقراءة الجهاز، ويحطها جنب النبض والصداع عشان تشوف العلاقة. أي جهاز بيقولك «سكر من غير وخز» دلوقتي بيبيعلك وهم — فيه تحذير رسمي من FDA في الموضوع ده (اللينك في تبويب الدقة).</div>
+</section>
+<section class="tab" id="t6">
+  <h2>الدقة والحدود — بصراحة</h2>
+  <p>الفرق بين مشروع بيعجب وبين مشروع بيتنفّذ إنك تعرف إيه اللي بيشتغل النهاردة وإيه اللي لسه بحث. الجدول ده خريطة الطريق:</p>
+  <table>
+    <tr><th>القياس</th><th>الجهاز بيعمله إزاي</th><th>الحالة</th></tr>
+    <tr><td>معدل النبض</td><td>PPG على الشريان الصدغي</td><td><span class="tag">متاح</span> ±3 نبضة/دقيقة، نفس تقنية ساعات اليد</td></tr>
+    <tr><td>HRV (التوتر)</td><td>المسافة بين الضربات</td><td><span class="tag">متاح</span> دقيق لو قاعد ساكن 5 دقايق</td></tr>
+    <tr><td>موجات المخ</td><td>EEG من الجبهة والقذال</td><td><span class="tag mid">إشارة حقيقية</span> النطاقات (ألفا/بيتا) مقاسة فعلاً، وتفسيرها «استرخاء/تركيز» تقديري</td></tr>
+    <tr><td>ضغط الدم</td><td>زمن وصول النبضة بين نقطتين + معايرة بكفّة</td><td><span class="tag mid">اتجاهي</span> مش قراءة معتمدة، والأجهزة من غير كفّة لسه تحت التقييم</td></tr>
+    <tr><td>سكر الدم</td><td>مش بيقيسه</td><td><span class="tag no">مش ممكن</span> بيستقبل قراءة CGM أو إدخال يدوي بس</td></tr>
+    <tr><td>تنبؤ الصداع</td><td>مؤشر من النبض والنوم والسجل</td><td><span class="tag mid">احتمالي</span> بيحسّن دقته كل ما تسجّل أكتر</td></tr>
+    <tr><td>تخفيف التوتر</td><td>اهتزاز 140 هرتز على نقطتين</td><td><span class="tag">مجرّب</span> تدليك عضلات الراس له نتايج في صداع التوتر، بس مش 70% لكل الناس</td></tr>
+  </table>
+
+  <h2>إزاي نثبت الـ 70%</h2>
+  <p>الـ 70% مش رقم يتقال، رقم <b>يتقاس</b>. الطريقة اللي تخلي المشروع جدّي قدام أي حد، دكتور أو مستثمر:</p>
+  <ol>
+    <li><b>20 جلسة على نفسك</b>، وكل جلسة: سجّل شدة الصداع من 0 لـ 10 <b>قبل</b> التدليك وبعده بـ 30 دقيقة.</li>
+    <li>التطبيق يحسب <b>متوسط نسبة الانخفاض</b>. لو طلع 70% أو أكتر على 20 جلسة، عندك دليل على نفسك، مش على غيرك.</li>
+    <li><b>جلسة مقارنة (Sham):</b> اعمل جلسات باهتزاز خفيف جدًا (20 هرتز) من غير ما تعرف. لو الفرق كبير، يبقى التدليك هو اللي بيعمل الشغل مش إنك مرتاح إنك قاعد.</li>
+    <li>لو عايز تنزّله للسوق كجهاز <b>قياس</b> (ضغط/سكر): لازم تسجيل جهاز طبي. لو نزّلته كـ<b>جهاز استرخاء</b> وماساج، التصنيف أسهل بكتير، بس متكتبش عليه أرقام طبّية.</li>
+  </ol>
+
+  <div class="warnbox">
+    <b>سلامة — لازم تتكتب في التطبيق نفسه:</b>
+    <ul style="margin:6px 0 0">
+      <li>مش جهاز طبّي، ومش بيشخّص ولا بيعالج مرض.</li>
+      <li>مفيش تيار كهربائي بيتبعت للراس: قراءة واهتزاز بس.</li>
+      <li>متستعملوش مع منظّم ضربات قلب، شرائح مزروعة، صرع غير مستقر، أو جلد مفتوح في مكان التلامس، من غير موافقة طبيب.</li>
+      <li>الصداع المفاجئ الشديد، أو معاه تنميل أو تلخبط في الكلام أو زغللة = طوارئ. روح المستشفى، متفتحش التطبيق.</li>
+      <li>بطارية ليثيوم: متسيبها في الشمس، واشحنها وهي بعيدة عن وشك.</li>
+    </ul>
+  </div>
+
+  <h2>المصادر</h2>
+  <ul class="src">
+    <li>بيان الجمعية الأمريكية للقلب عن أجهزة الضغط من غير كفّة (2025): <a href="https://www.ahajournals.org/doi/full/10.1161/HYP.0000000000000254" target="_blank" rel="noopener">ahajournals.org</a></li>
+    <li>تحذير FDA من الساعات والخواتم اللي بتقيس السكر: <a href="https://www.fda.gov/medical-devices/safety-communications/do-not-use-smartwatches-or-smart-rings-measure-blood-glucose-levels-fda-safety-communication" target="_blank" rel="noopener">fda.gov</a></li>
+    <li>نظام 10-20 لوضع أقطاب المخ: <a href="https://en.wikipedia.org/wiki/10%E2%80%9320_system_(EEG)" target="_blank" rel="noopener">10-20 system</a></li>
+    <li>تدليك عضلات الراس والرقبة لصداع التوتر، تجربة عشوائية: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4286457/" target="_blank" rel="noopener">PMC4286457</a></li>
+    <li>تجربة إطلاق تحت القذال لصداع التوتر: <a href="https://clinicaltrials.gov/study/NCT06703385" target="_blank" rel="noopener">NCT06703385</a></li>
+  </ul>
+
+  <h2>لو ناوي تنفّذه — الترتيب الصح</h2>
+  <ol>
+    <li><b>أسبوع 1:</b> ESP32 + MAX30102 + قطبين EEG على شريط مطاط. هدفك تشوف موجة نبض نظيفة وEEG بيتغيّر مع غمض العين. من غير أي شكل جمالي.</li>
+    <li><b>أسبوع 2:</b> جرّب على 5–10 أشخاص، وسجّل نسبة القراءات الفاشلة (تلامس سيء). ده أهم رقم في المشروع.</li>
+    <li><b>أسبوع 3:</b> قارن قراءة الضغط التقديرية بكفّة معتمدة على 30 قراءة. لو الفرق أكبر من 10 مم زئبق، الرقم مش جاهز يظهر للمستخدم.</li>
+    <li><b>أسبوع 4:</b> الشكل النهائي (nRF52840 + قماش + كبسولة) والتطبيق اللي شوفته فوق.</li>
+  </ol>
+</section>
+
+<footer>
+  <b>Eng Mostafa Ghanem</b>
+  <div style="margin-top:4px">تصميم مبدئي — مش جهاز طبّي معتمد</div>
+</footer>
+</div>
+<script>
+(function(){
+  var nav=document.querySelectorAll('nav button');
+  var tabs=document.querySelectorAll('section.tab');
+  nav.forEach(function(b){
+    b.addEventListener('click',function(){
+      nav.forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      var id=b.getAttribute('data-t');
+      tabs.forEach(function(s){s.classList.toggle('on',s.id===id)});
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var cv=document.getElementById('ppg');
+  if(!cv) return;
+  var ctx=cv.getContext('2d');
+  var W=cv.width,H=cv.height,phase=0,amp=0.55;
+
+  function pulse(p){
+    var a=Math.exp(-Math.pow((p-0.16)/0.085,2));
+    var b=Math.exp(-Math.pow((p-0.42)/0.11,2))*0.34;
+    var c=Math.exp(-Math.pow((p-0.56)/0.09,2))*0.12;
+    return a+b+c;
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(120,170,160,.10)';ctx.lineWidth=1;
+    for(var i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
+    ctx.beginPath();
+    for(var x=0;x<=W;x++){
+      var p=((x/W)*3.1+phase)%1;
+      var y=H*0.62-pulse(p)*H*amp;
+      if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='#3fd0b4';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.stroke();
+    phase=(phase+0.006)%1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  var bpmEl=document.getElementById('bpm'),hrvEl=document.getElementById('hrv'),
+      relEl=document.getElementById('relax'),bpEl=document.getElementById('bp'),
+      riskP=document.getElementById('riskp'),riskI=document.getElementById('riski');
+  var base=72,risk=42;
+  function tick(){
+    base=Math.max(58,Math.min(88,base+(Math.random()-.5)*4));
+    risk=Math.max(12,Math.min(86,risk+(Math.random()-.5)*9));
+    var hrv=Math.round(40+(72-base)*1.2+(Math.random()-.5)*6);
+    var rel=Math.max(28,Math.min(88,Math.round(110-hrv*1.1)));
+    bpmEl.innerHTML=Math.round(base)+'<small>نبضة/د</small>';
+    hrvEl.textContent=hrv+' ms';
+    relEl.textContent=rel+'%';
+    var sys=Math.round(112+(72-base)*1.6+(Math.random()-.5)*4);
+    bpEl.textContent=sys+'/'+Math.round(sys*0.64);
+    riskP.textContent=Math.round(risk)+'%';
+    riskI.style.right=(100-risk)+'%';
+    amp=rel>60?0.55:0.45;
+  }
+  tick();setInterval(tick,2200);
+
+  var mbtn=document.getElementById('mbtn'),timer=null,left=0;
+  mbtn.addEventListener('click',function(){
+    if(timer){clearInterval(timer);timer=null;mbtn.textContent='ابدأ تدليك 10 د';return;}
+    left=600;
+    mbtn.textContent='قافل — 10:00';
+    timer=setInterval(function(){
+      left--;
+      if(left<=0){clearInterval(timer);timer=null;mbtn.textContent='خلص التدليك، سجّل الإحساس';return;}
+      var m=Math.floor(left/60),s=left%60;
+      mbtn.textContent='قافل — '+m+':'+(s<10?'0':'')+s;
+    },1000);
+  });
+
+  var logbtn=document.getElementById('logbtn');
+  logbtn.addEventListener('click',function(){
+    var t=logbtn.textContent;logbtn.textContent='اتسجّل ✓';
+    setTimeout(function(){logbtn.textContent=t;},1600);
+  });
+})();
+</script>
+</body>
+</html>
