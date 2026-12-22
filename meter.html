@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fdfbf9">
+<title>عدادي — الأحمال والاستهلاك</title>
+<style>
+:root{--ink:#251f21;--ink2:#6b6064;--page:#fdfbf9;--line:#e3dcd8;--acc:#2f7f6f;--acc2:#e9f3f0;--warn:#a8410f;--warnbg:#fdf1ea}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;padding-bottom:40px;-webkit-text-size-adjust:100%}
+header{padding:18px 16px 10px}
+h1{font-size:21px;margin:0 0 3px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 9px}
+.note{background:var(--acc2);border:1px solid #cfe3de;color:#1d5a4d;border-radius:10px;padding:9px 11px;font-size:12.5px;margin:0}
+nav{position:sticky;top:0;z-index:9;background:rgba(253,251,249,.97);border-bottom:1px solid var(--line);display:flex;gap:5px;padding:8px 10px}
+nav button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:10px;padding:9px 2px;font-size:12.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+main{padding:12px}
+section{display:none}
+section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:11px}
+.card h2{font-size:14.5px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--ink2);font-size:12px}
+label.f{display:block;font-size:12.5px;color:var(--ink2);margin:0 0 3px}
+input,select{width:100%;font-family:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #bfe0d8;border-color:var(--acc)}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mt{margin-top:9px}
+button.act{font-family:inherit;font-size:14px;border-radius:10px;padding:11px 14px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font-weight:600}
+button.act.ghost{background:#fff;color:var(--acc)}
+button.act.wide{width:100%}
+button.mini{font-family:inherit;font-size:12px;border-radius:8px;padding:5px 9px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer}
+button.mini.del{color:#b03a2e;border-color:#f0d3cf}
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:#fff}
+.mrow.on{border-color:var(--acc);background:var(--acc2)}
+.mrow .t{flex:1;min-width:0;cursor:pointer}
+.mrow b{display:block;font-size:14px}
+.mrow span{display:block;font-size:12px;color:var(--ink2)}
+.badge{font-size:11px;background:#f2eeeb;color:var(--ink2);border-radius:20px;padding:2px 8px;white-space:nowrap}
+.badge.on{background:var(--acc);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.kpi{background:#faf7f4;border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.kpi b{display:block;font-size:18px;line-height:1.3}
+.kpi span{font-size:11.5px;color:var(--ink2)}
+.kpi.big b{font-size:21px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:right;padding:6px 4px;border-bottom:1px solid #f0ebe7}
+th{color:var(--ink2);font-weight:500;font-size:11.5px}
+td.n,th.n{font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-bottom:none;border-top:1px solid var(--line)}
+.lrow{display:grid;grid-template-columns:1fr 52px 44px 38px 26px;gap:5px;align-items:center;margin-bottom:6px}
+.lrow input{padding:7px 6px;font-size:13px;text-align:center}
+.lrow input.nm{text-align:right}
+.lrow .hdr{font-size:11px;color:var(--ink2);text-align:center}
+.lrow .hdr.nm{text-align:right}
+.bar{height:11px;border-radius:6px;background:#eee7e2;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bwrap{margin-bottom:9px}
+.blab{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:3px;gap:6px}
+.blab b{color:var(--ink);font-weight:600}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--ink2);margin-bottom:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+.warn{background:var(--warnbg);border:1px solid #f2d9c9;color:var(--warn);border-radius:10px;padding:9px 11px;font-size:12.5px;margin-top:9px}
+.ok{background:var(--acc2);border:1px solid #cfe3de;color:#1d5a4d;border-radius:10px;padding:9px 11px;font-size:12.5px;margin-top:9px}
+details{margin-top:9px;border-top:1px dashed var(--line);padding-top:9px}
+summary{cursor:pointer;font-size:12.5px;color:var(--acc);font-weight:600}
+.hint{font-size:11.5px;color:var(--ink2);margin:6px 0 0}
+.empty{color:var(--ink2);font-size:13px;text-align:center;padding:14px 6px}
+footer{text-align:center;color:var(--ink2);font-size:12px;padding:16px 12px 6px}
+footer a{color:var(--acc);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>عدادي ⚡</h1>
+  <p class="sub">اكتب رقم العداد، سجّل قرايته، وشوف الأحمال والاستهلاك والفاتورة</p>
+  <p class="note">رقم العداد هنا رقم بتحطه انت كمرجع بس — مفيش واجهة رسمية بتربط رقم العداد بأحماله عند شركة الكهرباء، فكل الأرقام جاية من اللي انت بتدخله.</p>
+</header>
+
+<nav>
+  <button data-tab="meters" class="on">العدادات</button>
+  <button data-tab="reading">القراءة</button>
+  <button data-tab="loads">الأحمال</button>
+  <button data-tab="compare">المقارنة</button>
+</nav>
+
+<main>
+  <section id="tab-meters" class="on"></section>
+  <section id="tab-reading"></section>
+  <section id="tab-loads"></section>
+  <section id="tab-compare"></section>
+</main>
+
+<footer>Eng Mostafa Ghanem</footer>
+
+<script>
+"use strict";
+var LS = "3adady_v1";
+
+var TYPES = { residential: "منزل", commercial: "تجاري / محل", agriculture: "زراعي / ري" };
+
+var DEFAULT_TARIFF = {
+  residential: {
+    bands: [
+      { upTo: 50,   price: 68,  mode: "inc" },
+      { upTo: 100,  price: 98,  mode: "inc" },
+      { upTo: 200,  price: 115, mode: "reset" },
+      { upTo: 350,  price: 173, mode: "inc" },
+      { upTo: 650,  price: 214, mode: "inc" },
+      { upTo: 1000, price: 241, mode: "reset" },
+      { upTo: null, price: 274, mode: "reset" }
+    ],
+    csf: [
+      { upTo: 50, fee: 1 }, { upTo: 100, fee: 2 }, { upTo: 200, fee: 6 },
+      { upTo: 350, fee: 11 }, { upTo: 650, fee: 15 }, { upTo: 1000, fee: 25 },
+      { upTo: null, fee: 40 }
+    ],
+    vat: 0,
+    fixed: 0
+  },
+  commercial: {
+    bands: [
+      { upTo: 100,  price: 162, mode: "reset" },
+      { upTo: 250,  price: 216, mode: "reset" },
+      { upTo: 600,  price: 264, mode: "reset" },
+      { upTo: 1000, price: 274, mode: "reset" },
+      { upTo: null, price: 279, mode: "reset" }
+    ],
+    csf: [
+      { upTo: 100, fee: 5 }, { upTo: 250, fee: 15 }, { upTo: 600, fee: 20 },
+      { upTo: 1000, fee: 25 }, { upTo: null, fee: 40 }
+    ],
+    vat: 14,
+    fixed: 0
+  },
+  agriculture: {
+    bands: [ { upTo: null, price: 265, mode: "reset" } ],
+    csf: [ { upTo: null, fee: 4 } ],
+    vat: 0,
+    fixed: 0
+  }
+};
+
+var PRESETS = [
+  { name: "لمبة LED", w: 9, h: 6, qty: 8 },
+  { name: "تلفزيون", w: 100, h: 5, qty: 1 },
+  { name: "رسيفر", w: 15, h: 5, qty: 1 },
+  { name: "تلاجة", w: 150, h: 10, qty: 1 },
+  { name: "فريزر", w: 200, h: 8, qty: 0 },
+  { name: "مروحة", w: 60, h: 8, qty: 1 },
+  { name: "مكيف 1.5 حصان", w: 1200, h: 6, qty: 0 },
+  { name: "سخان كهرباء", w: 2000, h: 1, qty: 1 },
+  { name: "غسالة", w: 500, h: 1, qty: 1 },
+  { name: "كاتل", w: 1800, h: 0.25, qty: 1 },
+  { name: "ميكروويف", w: 1200, h: 0.2, qty: 1 },
+  { name: "مكواة", w: 1000, h: 0.5, qty: 1 },
+  { name: "راوتر", w: 12, h: 24, qty: 1 },
+  { name: "شاحن موبايل", w: 10, h: 3, qty: 2 },
+  { name: "موتور مياه 1 حصان", w: 750, h: 2, qty: 0 },
+  { name: "طلمبة ري 30 حصان", w: 22400, h: 5, qty: 0 },
+  { name: "إنارة خارجية", w: 50, h: 12, qty: 0 }
+];
+
+/* ---------- state ---------- */
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+function loadState() {
+  var s = null;
+  try {
+    var raw = localStorage.getItem(LS);
+    if (raw) s = JSON.parse(raw);
+  } catch (e) { s = null; }
+  if (!s || typeof s !== "object") s = { meters: [], active: null, tariff: {} };
+  if (!Array.isArray(s.meters)) s.meters = [];
+  var t = s.tariff || {};
+  ["residential", "commercial", "agriculture"].forEach(function (k) {
+    if (!t[k] || !Array.isArray(t[k].bands) || !t[k].bands.length) t[k] = clone(DEFAULT_TARIFF[k]);
+  });
+  s.tariff = t;
+  if (!s.active && s.meters.length) s.active = s.meters[0].id;
+  return s;
+}
+
+var S = loadState();
+
+function save() {
+  try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function meter() {
+  for (var i = 0; i < S.meters.length; i++) if (S.meters[i].id === S.active) return S.meters[i];
+  return S.meters[0] || null;
+}
+
+function num(v) {
+  var n = parseFloat(String(v).replace(/[^\d.\-]/g, ""));
+  return isFinite(n) ? n : 0;
+}
+
+function fmt(n, d) {
+  d = (d === undefined) ? 1 : d;
+  if (!isFinite(n)) n = 0;
+  var s = Math.abs(n).toFixed(d);
+  var parts = s.split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (n < 0 ? "-" : "") + parts.join(".");
+}
+
+function egp(n) { return fmt(n, 2) + " ج"; }
+
+function today() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function daysBetween(a, b) {
+  if (!a || !b) return 0;
+  var d1 = new Date(a + "T00:00:00"), d2 = new Date(b + "T00:00:00");
+  if (isNaN(d1) || isNaN(d2)) return 0;
+  return Math.round((d2 - d1) / 86400000);
+}
+
+/* ---------- tariff math ---------- */
+function bandBill(kwh, bands) {
+  var lines = [];
+  if (kwh <= 0) return lines;
+  var idx = -1, i;
+  for (i = 0; i < bands.length; i++) {
+    if (bands[i].upTo === null || bands[i].upTo === undefined || kwh <= bands[i].upTo) { idx = i; break; }
+  }
+  if (idx < 0) idx = bands.length - 1;
+  if (bands[idx].mode === "reset") {
+    var loR = (idx > 0 && bands[idx - 1].upTo) ? bands[idx - 1].upTo : 0;
+    var labR = (bands[idx].upTo === null || bands[idx].upTo === undefined)
+      ? ("أكثر من " + loR + " ك.و.س")
+      : ("كل الاستهلاك حتى " + bands[idx].upTo);
+    lines.push({ label: labR, kwh: kwh, price: bands[idx].price, amount: kwh * bands[idx].price / 100 });
+    return lines;
+  }
+  var start = -1;
+  for (i = idx - 1; i >= 0; i--) { if (bands[i].mode === "reset") { start = i; break; } }
+  var prev = 0;
+  if (start >= 0) {
+    prev = bands[start].upTo || 0;
+    if (prev > 0) lines.push({ label: "كل الاستهلاك حتى " + prev, kwh: prev, price: bands[start].price, amount: prev * bands[start].price / 100 });
+  }
+  for (i = start + 1; i <= idx; i++) {
+    var hi = (bands[i].upTo === null || bands[i].upTo === undefined) ? kwh : Math.min(kwh, bands[i].upTo);
+    var seg = hi - prev;
+    if (seg > 0.0001) lines.push({ label: "من " + prev + " لـ " + hi, kwh: seg, price: bands[i].price, amount: seg * bands[i].price / 100 });
+    prev = hi;
+  }
+  return lines;
+}
+
+function csfFor(kwh, tiers) {
+  for (var i = 0; i < tiers.length; i++) {
+    if (tiers[i].upTo === null || tiers[i].upTo === undefined || kwh <= tiers[i].upTo) return tiers[i].fee;
+  }
+  return tiers.length ? tiers[tiers.length - 1].fee : 0;
+}
+
+function computeBill(kwh, type) {
+  var t = S.tariff[type] || S.tariff.residential;
+  var lines = bandBill(kwh, t.bands);
+  var energy = 0;
+  lines.forEach(function (l) { energy += l.amount; });
+  var csf = kwh > 0 ? csfFor(kwh, t.csf) : 0;
+  var vat = (energy + csf) * (num(t.vat) / 100);
+  var fixed = kwh > 0 ? num(t.fixed) : 0;
+  return {
+    lines: lines,
+    energy: energy,
+    csf: csf,
+    vat: vat,
+    fixed: fixed,
+    total: energy + csf + vat + fixed
+  };
+}
+
+/* ---------- loads math ---------- */
+function loadStats(m) {
+  var daily = 0, connected = 0;
+  (m.loads || []).forEach(function (l) {
+    var q = num(l.qty), w = num(l.w), h = num(l.h);
+    connected += w * q / 1000;
+    daily += w * q * h / 1000;
+  });
+  return { connected: connected, daily: daily, monthly: daily * 30 };
+}
+
+function lastReading(m) {
+  if (!m.readings || !m.readings.length) return null;
+  return m.readings.slice().sort(function (a, b) { return (a.to || "") < (b.to || "") ? 1 : -1; })[0];
+}
+
+function readingStats(m) {
+  var r = lastReading(m);
+  if (!r) return null;
+  var kwh = num(r.curr) - num(r.prev);
+  var days = daysBetween(r.from, r.to);
+  if (days <= 0) days = 30;
+  return {
+    reading: r,
+    kwh: kwh,
+    days: days,
+    perDay: kwh / days,
+    monthly: kwh / days * 30,
+    bill: computeBill(kwh, m.type)
+  };
+}
+
+/* ---------- render helpers ---------- */
+function esc(s) {
+  return String(s === undefined || s === null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function typeLabel(t) { return TYPES[t] || TYPES.residential; }
+
+function el(id) { return document.getElementById(id); }
+
+/* ---------- tab: meters ---------- */
+function renderMeters() {
+  var box = el("tab-meters");
+  var h = "";
+  if (!S.meters.length) {
+    h += '<div class="card"><div class="empty">لسه مفيش عدادات. ضيف أول عداد تحت.</div></div>';
+  } else {
+    h += '<div class="card"><h2>العدادات <small>' + S.meters.length + " عداد</small></h2><div class=\"mlist\">";
+    S.meters.forEach(function (m) {
+      var on = (m.id === S.active);
+      var st = loadStats(m);
+      h += '<div class="mrow' + (on ? " on" : "") + '">' +
+        '<div class="t" data-act="pick" data-id="' + m.id + '">' +
+          '<b>' + esc(m.name || "عداد بدون اسم") + '</b>' +
+          '<span>' + esc(m.number || "من غير رقم") + ' · ' + typeLabel(m.type) + ' · ' + (m.phase === "3" ? "3 فاز" : "1 فاز") + '</span>' +
+          '<span>' + fmt(st.connected, 2) + ' ك.و محمّل · ' + fmt(st.monthly, 0) + ' ك.و.س/شهر متوقع</span>' +
+        '</div>' +
+        (on ? '<span class="badge on">الحالي</span>' : '') +
+        '<button class="mini del" data-act="delmeter" data-id="' + m.id + '">حذف</button>' +
+      '</div>';
+    });
+    h += "</div></div>";
+  }
+
+  h += '<div class="card"><h2>ضيف عداد</h2>' +
+    '<div class="grid2">' +
+      '<div><label class="f">رقم العداد</label><input id="nm-num" inputmode="numeric" placeholder="مثال 1452009876"></div>' +
+      '<div><label class="f">الاسم / المكان</label><input id="nm-name" placeholder="شقة، محل، مزرعة"></div>' +
+    '</div>' +
+    '<div class="grid2 mt">' +
+      '<div><label class="f">نوع الاستخدام</label><select id="nm-type">' +
+        '<option value="residential">منزل</option><option value="commercial">تجاري / محل</option><option value="agriculture">زراعي / ري</option>' +
+      '</select></div>' +
+      '<div><label class="f">نوع التيار</label><select id="nm-phase">' +
+        '<option value="1">1 فاز</option><option value="3">3 فاز</option>' +
+      '</select></div>' +
+    '</div>' +
+    '<button class="act wide mt" data-act="addmeter">ضيف العداد</button>' +
+    '<p class="hint">البيانات بتتخزن في متصفحك على الجهاز بس، ومفيش أي حاجة بتتبعت لأي مكان.</p>' +
+  '</div>';
+
+  box.innerHTML = h;
+}
+
+/* ---------- tab: reading ---------- */
+function renderReading() {
+  var box = el("tab-reading");
+  var m = meter();
+  if (!m) { box.innerHTML = '<div class="card"><div class="empty">ضيف عداد الأول من تبويب «العدادات».</div></div>'; return; }
+
+  var st = readingStats(m);
+  var t = S.tariff[m.type];
+  var h = "";
+
+  h += '<div class="card"><h2>' + esc(m.name || "عداد") + ' <small>' + esc(m.number) + '</small></h2>' +
+    '<div class="grid2">' +
+      '<div><label class="f">القراءة السابقة (ك.و.س)</label><input id="rd-prev" inputmode="decimal" value="' + (st ? num(st.reading.curr) : "") + '" placeholder="0"></div>' +
+      '<div><label class="f">القراءة الحالية (ك.و.س)</label><input id="rd-curr" inputmode="decimal" placeholder="0"></div>' +
+    '</div>' +
+    '<div class="grid2 mt">' +
+      '<div><label class="f">من تاريخ</label><input id="rd-from" type="date" value="' + (st ? esc(st.reading.to) : today()) + '"></div>' +
+      '<div><label class="f">إلى تاريخ</label><input id="rd-to" type="date" value="' + today() + '"></div>' +
+    '</div>' +
+    '<button class="act wide mt" data-act="saveread">احسب واحفظ القراءة</button>' +
+  '</div>';
+
+  var live = st;
+  if (!live) {
+    var p = num(el("rd-prev") ? el("rd-prev").value : 0);
+    h += '<div class="card"><div class="empty">اكتب القراءة الحالية عشان تشوف الفاتورة بند بند.</div></div>';
+  }
+
+  if (live) {
+    var b = live.bill;
+    h += '<div class="card"><h2>الفاتورة <small>' + fmt(live.kwh, 1) + ' ك.و.س في ' + live.days + ' يوم</small></h2>' +
+      '<div class="kpis">' +
+        '<div class="kpi"><span>الاستهلاك</span><b>' + fmt(live.kwh, 1) + ' ك.و.س</b></div>' +
+        '<div class="kpi"><span>المتوسط اليومي</span><b>' + fmt(live.perDay, 1) + ' ك.و.س</b></div>' +
+        '<div class="kpi"><span>قيمة الاستهلاك</span><b>' + egp(b.energy) + '</b></div>' +
+        '<div class="kpi big"><span>إجمالي الفاتورة</span><b>' + egp(b.total) + '</b></div>' +
+      '</div>' +
+      '<table class="mt"><thead><tr><th>الشريحة (ك.و.س)</th><th class="n">ك.و.س</th><th class="n">قرش/ك.و.س</th><th class="n">جنيه</th></tr></thead><tbody>';
+    b.lines.forEach(function (l) {
+      h += '<tr><td>' + esc(l.label || "") + '</td><td class="n">' + fmt(l.kwh, 1) + '</td><td class="n">' + fmt(l.price, 0) + '</td><td class="n">' + fmt(l.amount, 2) + '</td></tr>';
+    });
+    h += '<tr><td>مقابل خدمة العملاء</td><td class="n">-</td><td class="n">-</td><td class="n">' + fmt(b.csf, 2) + '</td></tr>';
+    if (b.vat) h += '<tr><td>ض.ق.م ' + fmt(num(t.vat), 0) + '%</td><td class="n">-</td><td class="n">-</td><td class="n">' + fmt(b.vat, 2) + '</td></tr>';
+    if (b.fixed) h += '<tr><td>رسوم ثابتة</td><td class="n">-</td><td class="n">-</td><td class="n">' + fmt(b.fixed, 2) + '</td></tr>';
+    h += '<tr class="tot"><td>الإجمالي</td><td class="n">' + fmt(live.kwh, 1) + '</td><td class="n"></td><td class="n">' + fmt(b.total, 2) + '</td></tr>';
+    h += '</tbody></table>' +
+      '<p class="hint">الشرائح والمقابل زي ما هي معلنة من جهاز تنظيم مرفق الكهرباء وحماية المستهلك — بيان 1 أغسطس 2026 (egyptera.org). لو التعريفة اتغيرت، عدّلها من تحت.</p>' +
+    '</div>';
+  }
+
+  /* history */
+  if (m.readings && m.readings.length) {
+    h += '<div class="card"><h2>قراءات محفوظة <small>' + m.readings.length + '</small></h2><table><thead><tr><th>الفترة</th><th class="n">ك.و.س</th><th class="n">الفاتورة</th></tr></thead><tbody>';
+    m.readings.slice().reverse().forEach(function (r) {
+      var k = num(r.curr) - num(r.prev);
+      h += '<tr><td>' + esc(r.from || "") + ' ← ' + esc(r.to || "") + '</td><td class="n">' + fmt(k, 1) + '</td><td class="n">' + fmt(computeBill(k, m.type).total, 0) + ' ج</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+
+  /* tariff editor */
+  h += '<div class="card"><h2>التعريفة والرسوم <small>' + typeLabel(m.type) + '</small></h2>' +
+    '<details' + (S.openTariff ? " open" : "") + '><summary>تعديل أسعار الشرائح والرسوم</summary>' +
+    '<p class="hint">السعر بالقرش للكيلووات. «من الصفر» معناها إن الشريحة بتتحسب على كل الاستهلاك من أول كيلووات، و«تراكمي» معناها كل شريحة على اللي فيها بس.</p>' +
+    '<table><thead><tr><th>الشريحة لحد</th><th class="n">قرش/ك.و.س</th><th>الحساب</th></tr></thead><tbody>';
+  t.bands.forEach(function (bd, i) {
+    h += '<tr><td><input inputmode="decimal" data-act="band-up" data-i="' + i + '" value="' + (bd.upTo === null ? "" : bd.upTo) + '" placeholder="∞" style="padding:5px 6px;font-size:13px"></td>' +
+      '<td><input inputmode="decimal" data-act="band-price" data-i="' + i + '" value="' + bd.price + '" style="padding:5px 6px;font-size:13px;text-align:center"></td>' +
+      '<td><select data-act="band-mode" data-i="' + i + '" style="padding:5px 6px;font-size:12px"><option value="inc"' + (bd.mode === "inc" ? " selected" : "") + '>تراكمي</option><option value="reset"' + (bd.mode === "reset" ? " selected" : "") + '>من الصفر</option></select></td></tr>';
+  });
+  h += '</tbody></table>' +
+    '<div class="grid2 mt">' +
+      '<div><label class="f">ض.ق.م %</label><input inputmode="decimal" data-act="t-vat" value="' + num(t.vat) + '"></div>' +
+      '<div><label class="f">رسوم ثابتة (جنيه)</label><input inputmode="decimal" data-act="t-fixed" value="' + num(t.fixed) + '"></div>' +
+    '</div>' +
+    '<p class="hint">مقابل خدمة العملاء: ' + t.csf.map(function (c) { return (c.upTo === null ? "أكثر" : "لحد " + c.upTo) + " = " + c.fee + " ج"; }).join(" · ") + '</p>' +
+    '<button class="mini mt" data-act="reset-tariff">رجّع تعريفة ' + typeLabel(m.type) + ' الافتراضية</button>' +
+    '</details></div>';
+
+  box.innerHTML = h;
+}
+
+/* ---------- tab: loads ---------- */
+function renderLoads() {
+  var box = el("tab-loads");
+  var m = meter();
+  if (!m) { box.innerHTML = '<div class="card"><div class="empty">ضيف عداد الأول من تبويب «العدادات».</div></div>'; return; }
+  if (!Array.isArray(m.loads)) m.loads = [];
+
+  var st = loadStats(m);
+  var bill = computeBill(st.monthly, m.type);
+  var h = "";
+
+  h += '<div class="card"><h2>أحمال ' + esc(m.name || "العداد") + ' <small>' + m.loads.length + ' بند</small></h2>' +
+    '<div class="kpis">' +
+      '<div class="kpi"><span>الحمل المتصل</span><b>' + fmt(st.connected, 2) + ' ك.و</b></div>' +
+      '<div class="kpi"><span>استهلاك يومي</span><b>' + fmt(st.daily, 1) + ' ك.و.س</b></div>' +
+      '<div class="kpi"><span>استهلاك شهري</span><b>' + fmt(st.monthly, 0) + ' ك.و.س</b></div>' +
+      '<div class="kpi"><span>فاتورة متوقعة</span><b>' + fmt(bill.total, 0) + ' ج</b></div>' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="card"><h2>جدول الأحمال</h2>' +
+    '<div class="lrow"><div class="hdr nm">الجهاز</div><div class="hdr">وات</div><div class="hdr">ساعة/يوم</div><div class="hdr">عدد</div><div></div></div>';
+  m.loads.forEach(function (l, i) {
+    h += '<div class="lrow">' +
+      '<input class="nm" data-act="l-name" data-i="' + i + '" value="' + esc(l.name) + '" placeholder="اسم الجهاز">' +
+      '<input inputmode="decimal" data-act="l-w" data-i="' + i + '" value="' + num(l.w) + '">' +
+      '<input inputmode="decimal" data-act="l-h" data-i="' + i + '" value="' + num(l.h) + '">' +
+      '<input inputmode="decimal" data-act="l-q" data-i="' + i + '" value="' + num(l.qty) + '">' +
+      '<button class="mini del" data-act="l-del" data-i="' + i + '">✕</button>' +
+    '</div>';
+  });
+  if (!m.loads.length) h += '<div class="empty">مفيش أحمال. ضيف من القائمة الجاهزة تحت.</div>';
+  h += '<button class="act ghost wide mt" data-act="l-add">+ بند جديد</button>' +
+    '<p class="hint">كل بند: القدرة بالوات × عدد الساعات في اليوم × العدد. الشهر = 30 يوم.</p></div>';
+
+  h += '<div class="card"><h2>أجهزة جاهزة <small>دوس عشان تضيفها</small></h2><div style="display:flex;flex-wrap:wrap;gap:6px">';
+  PRESETS.forEach(function (p, i) {
+    h += '<button class="mini" data-act="l-preset" data-i="' + i + '">' + esc(p.name) + ' · ' + p.w + ' وات</button>';
+  });
+  h += '</div></div>';
+
+  box.innerHTML = h;
+}
+
+/* ---------- tab: compare ---------- */
+function renderCompare() {
+  var box = el("tab-compare");
+  var m = meter();
+  if (!m) { box.innerHTML = '<div class="card"><div class="empty">ضيف عداد الأول من تبويب «العدادات».</div></div>'; return; }
+
+  var ls = loadStats(m);
+  var rs = readingStats(m);
+  var h = "";
+
+  if (!rs) {
+    h += '<div class="card"><div class="empty">سجّل قراءة للعداد من تبويب «القراءة» عشان نقارن المتوقع بالفعلي.</div></div>';
+  } else {
+    var expKwh = ls.monthly;
+    var actKwh = rs.monthly;
+    var diff = actKwh - expKwh;
+    var pct = expKwh > 0 ? (diff / expKwh * 100) : 0;
+    var expBill = computeBill(expKwh, m.type).total;
+    var actBill = computeBill(actKwh, m.type).total;
+    var diffEgp = actBill - expBill;
+    var big = expKwh > 0 && Math.abs(pct) >= 25;
+
+    h += '<div class="card"><h2>' + esc(m.name || "العداد") + ' <small>متوقع مقابل فعلي (شهري)</small></h2>' +
+      '<div class="kpis">' +
+        '<div class="kpi"><span>متوقع من الأحمال</span><b>' + fmt(expKwh, 0) + ' ك.و.س</b></div>' +
+        '<div class="kpi"><span>فعلي من العداد</span><b>' + fmt(actKwh, 0) + ' ك.و.س</b></div>' +
+        '<div class="kpi"><span>الفرق</span><b>' + (diff >= 0 ? "+" : "") + fmt(diff, 0) + ' ك.و.س</b></div>' +
+        '<div class="kpi"><span>الفرق بالجنيه</span><b>' + (diffEgp >= 0 ? "+" : "") + fmt(diffEgp, 0) + ' ج</b></div>' +
+      '</div>' +
+      '<div class="bwrap mt"><div class="blab"><span>الفرق كنسبة من المتوقع</span><b>' + (pct >= 0 ? "+" : "") + fmt(pct, 0) + '%</b></div>' +
+        '<div class="bar"><i style="width:' + Math.min(100, Math.abs(pct)) + '%;background:' + (big ? "#c25a2a" : "#2f7f6f") + '"></i></div></div>';
+
+    if (big) {
+      h += '<div class="warn">الفرق كبير (' + fmt(Math.abs(pct), 0) + '%). في الغالب السبب واحد من تلاتة: فقد في أسلاك وكابلات العداد، عداد فيه مشكلة، أو سحب من غير علمك. دي احتمالات محتاجة تتشاف على الأرض، مش تشخيص.</div>';
+    } else {
+      h += '<div class="ok">المتوقع قريب من الفعلي — الفرق في حدود الطبيعي (تحت 25%).</div>';
+    }
+
+    h += '<table class="mt"><thead><tr><th>البند</th><th class="n">ك.و.س/شهر</th><th class="n">جنيه/شهر</th></tr></thead><tbody>' +
+      '<tr><td>متوقع من جدول الأحمال</td><td class="n">' + fmt(expKwh, 0) + '</td><td class="n">' + fmt(expBill, 0) + '</td></tr>' +
+      '<tr><td>فعلي من قراءة العداد</td><td class="n">' + fmt(actKwh, 0) + '</td><td class="n">' + fmt(actBill, 0) + '</td></tr>' +
+      '<tr class="tot"><td>الفرق</td><td class="n">' + (diff >= 0 ? "+" : "") + fmt(diff, 0) + '</td><td class="n">' + (diffEgp >= 0 ? "+" : "") + fmt(diffEgp, 0) + '</td></tr>' +
+      '</tbody></table>' +
+      '<p class="hint">الفعلي محسوب من قراءتك الأخيرة (' + fmt(rs.kwh, 0) + ' ك.و.س في ' + rs.days + ' يوم) ومعدّل على 30 يوم.</p>' +
+    '</div>';
+  }
+
+  /* per-meter bars */
+  if (S.meters.length) {
+    var maxV = 1;
+    var rows = S.meters.map(function (mm) {
+      var l = loadStats(mm), r = readingStats(mm);
+      var e = l.monthly, a = r ? r.monthly : 0;
+      maxV = Math.max(maxV, e, a);
+      return { m: mm, e: e, a: a };
+    });
+    h += '<div class="card"><h2>متوقع مقابل فعلي — كل العدادات</h2>' +
+      '<div class="legend"><span><i class="dot" style="background:#2f7f6f"></i>متوقع</span><span><i class="dot" style="background:#c9a227"></i>فعلي</span></div>';
+    rows.forEach(function (r) {
+      h += '<div class="bwrap"><div class="blab"><span>' + esc(r.m.name || "عداد") + '</span><b>' + fmt(r.e, 0) + ' / ' + fmt(r.a, 0) + ' ك.و.س</b></div>' +
+        '<div class="bar" style="margin-bottom:3px"><i style="width:' + (r.e / maxV * 100) + '%;background:#2f7f6f"></i></div>' +
+        '<div class="bar"><i style="width:' + (r.a / maxV * 100) + '%;background:#c9a227"></i></div></div>';
+    });
+    h += '</div>';
+  }
+
+  /* appliance share */
+  if (m.loads && m.loads.length) {
+    var items = m.loads.map(function (l) {
+      var kwh = num(l.w) * num(l.qty) * num(l.h) * 30 / 1000;
+      return { name: l.name || "بند", kwh: kwh };
+    }).filter(function (x) { return x.kwh > 0; }).sort(function (a, b) { return b.kwh - a.kwh; });
+    var tot = items.reduce(function (s, x) { return s + x.kwh; }, 0);
+    h += '<div class="card"><h2>توزيع الاستهلاك على الأجهزة <small>شهري</small></h2>';
+    items.forEach(function (x, i) {
+      var share = tot > 0 ? x.kwh / tot * 100 : 0;
+      var col = ["#2f7f6f", "#4b9c8b", "#7ab8a9", "#c9a227", "#d98324", "#b45f3a", "#8a7f76"][i % 7];
+      h += '<div class="bwrap"><div class="blab"><span>' + esc(x.name) + '</span><b>' + fmt(share, 0) + '% · ' + fmt(x.kwh, 0) + ' ك.و.س</b></div>' +
+        '<div class="bar"><i style="width:' + share + '%;background:' + col + '"></i></div></div>';
+    });
+    h += '<p class="hint">الإجمالي: ' + fmt(tot, 0) + ' ك.و.س/شهر.</p></div>';
+  }
+
+  box.innerHTML = h;
+}
+
+/* ---------- render all ---------- */
+function renderAll() {
+  renderMeters();
+  renderReading();
+  renderLoads();
+  renderCompare();
+  save();
+}
+
+/* ---------- events ---------- */
+function activate(tab) {
+  if (!tab || !document.getElementById("tab-" + tab)) tab = "meters";
+  Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (x) {
+    x.classList.toggle("on", x.getAttribute("data-tab") === tab);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("main section"), function (s) {
+    s.classList.toggle("on", s.id === "tab-" + tab);
+  });
+  window.scrollTo(0, 0);
+}
+
+document.querySelector("nav").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-tab]");
+  if (!b) return;
+  activate(b.getAttribute("data-tab"));
+});
+
+window.addEventListener("hashchange", function () { activate(location.hash.replace("#", "")); });
+
+document.querySelector("main").addEventListener("click", function (e) {
+  var t = e.target.closest("[data-act]");
+  if (!t) return;
+  var act = t.getAttribute("data-act");
+  var m = meter();
+  var i = parseInt(t.getAttribute("data-i"), 10);
+
+  if (act === "pick") {
+    S.active = t.getAttribute("data-id");
+    renderAll();
+  } else if (act === "delmeter") {
+    var id = t.getAttribute("data-id");
+    var mm = S.meters.filter(function (x) { return x.id === id; })[0];
+    if (mm && confirm("تحذف عداد «" + (mm.name || mm.number) + "» وكل قراءاته وأحماله؟")) {
+      S.meters = S.meters.filter(function (x) { return x.id !== id; });
+      if (S.active === id) S.active = S.meters.length ? S.meters[0].id : null;
+      renderAll();
+    }
+  } else if (act === "addmeter") {
+    var nm = el("nm-name").value.trim();
+    var nnum = el("nm-num").value.trim();
+    if (!nm && !nnum) { alert("اكتب رقم العداد أو اسم المكان."); return; }
+    var newM = {
+      id: uid(), number: nnum, name: nm || ("عداد " + nnum),
+      type: el("nm-type").value, phase: el("nm-phase").value,
+      loads: PRESETS.filter(function (p) { return p.qty > 0; }).map(function (p) {
+        return { name: p.name, w: p.w, h: p.h, qty: p.qty };
+      }),
+      readings: []
+    };
+    S.meters.push(newM);
+    S.active = newM.id;
+    renderAll();
+    document.querySelector('nav button[data-tab="loads"]').click();
+  } else if (act === "saveread") {
+    var prev = num(el("rd-prev").value), curr = num(el("rd-curr").value);
+    var from = el("rd-from").value, to = el("rd-to").value;
+    if (!curr) { alert("اكتب القراءة الحالية."); return; }
+    if (curr < prev) { alert("القراءة الحالية لازم تكون أكبر من السابقة."); return; }
+    if (m) {
+      m.readings = m.readings || [];
+      m.readings.push({ id: uid(), prev: prev, curr: curr, from: from, to: to });
+      save();
+      renderReading();
+      renderCompare();
+      renderMeters();
+    }
+  } else if (act === "reset-tariff") {
+    if (m && confirm("ترجّع تعريفة " + typeLabel(m.type) + " للأرقام الافتراضية؟")) {
+      S.tariff[m.type] = clone(DEFAULT_TARIFF[m.type]);
+      renderAll();
+    }
+  } else if (act === "l-add") {
+    if (m) { m.loads.push({ name: "", w: 100, h: 1, qty: 1 }); renderAll(); }
+  } else if (act === "l-del") {
+    if (m) { m.loads.splice(i, 1); renderAll(); }
+  } else if (act === "l-preset") {
+    var p = PRESETS[i];
+    if (m) { m.loads.push({ name: p.name, w: p.w, h: p.h, qty: p.qty || 1 }); renderAll(); }
+  }
+});
+
+document.querySelector("main").addEventListener("input", function (e) {
+  var t = e.target.closest("[data-act]");
+  if (!t) return;
+  var act = t.getAttribute("data-act");
+  var i = parseInt(t.getAttribute("data-i"), 10);
+  var m = meter();
+
+  if (act.indexOf("l-") === 0 && m && m.loads && m.loads[i]) {
+    if (act === "l-name") m.loads[i].name = t.value;
+    if (act === "l-w") m.loads[i].w = num(t.value);
+    if (act === "l-h") m.loads[i].h = num(t.value);
+    if (act === "l-q") m.loads[i].qty = num(t.value);
+    save();
+    return;
+  }
+  if (!m) return;
+  var tr = S.tariff[m.type];
+  if (act === "band-up") {
+    var v = t.value.trim();
+    tr.bands[i].upTo = (v === "" ? null : num(v));
+    save();
+  } else if (act === "band-price") {
+    tr.bands[i].price = num(t.value);
+    save();
+  } else if (act === "band-mode") {
+    tr.bands[i].mode = t.value;
+    save();
+  } else if (act === "t-vat") {
+    tr.vat = num(t.value);
+    save();
+  } else if (act === "t-fixed") {
+    tr.fixed = num(t.value);
+    save();
+  }
+});
+
+/* recompute the loads KPIs and comparison live while typing */
+document.querySelector("main").addEventListener("change", function (e) {
+  var t = e.target.closest("[data-act]");
+  if (!t) return;
+  var act = t.getAttribute("data-act");
+  if (act.indexOf("l-") === 0) { renderLoads(); renderCompare(); }
+  if (act.indexOf("band-") === 0 || act === "t-vat" || act === "t-fixed") { renderReading(); }
+});
+
+renderAll();
+activate(location.hash.replace("#", ""));
+</script>
+</body>
+</html>
