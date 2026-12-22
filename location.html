@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fdfbf9">
+<title>Live Location Beacon</title>
+<style>
+:root{--ink:#251f21;--ink2:#6b6064;--page:#fdfbf9;--line:#e3dcd8;--acc:#2f7f6f;--acc2:#e9f3f0;--warn:#a8410f;--warnbg:#fdf1ea;--bad:#b03a2e;--good:#1d7a4d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;padding-bottom:40px;-webkit-text-size-adjust:100%}
+header{padding:18px 16px 10px}
+h1{font-size:21px;margin:0 0 3px;letter-spacing:.2px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 9px}
+.note{background:var(--acc2);border:1px solid #cfe3de;color:#1d5a4d;border-radius:10px;padding:9px 11px;font-size:12.5px;margin:0}
+.note.warn{background:var(--warnbg);border-color:#f2d9c9;color:#8a3708}
+nav{position:sticky;top:0;z-index:9;background:rgba(253,251,249,.97);border-bottom:1px solid var(--line);display:flex;gap:5px;padding:8px 10px}
+nav button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:10px;padding:9px 2px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+main{padding:12px}
+section{display:none}
+section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:11px}
+.card h2{font-size:14.5px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--ink2);font-size:12px}
+label.f{display:block;font-size:12.5px;color:var(--ink2);margin:0 0 3px}
+input,select,textarea{width:100%;font-family:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+textarea{font-size:13px;line-height:1.6;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #bfe0d8;border-color:var(--acc)}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt{margin-top:9px}
+.mt2{margin-top:14px}
+button.act{font-family:inherit;font-size:14px;border-radius:10px;padding:11px 14px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font-weight:600}
+button.act.ghost{background:#fff;color:var(--acc)}
+button.act.wide{width:100%}
+button.mini{font-family:inherit;font-size:12px;border-radius:8px;padding:5px 9px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer}
+a.act{display:block;text-align:center;text-decoration:none;font-family:inherit;font-size:14px;border-radius:10px;padding:11px 14px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:600}
+a.act.ghost{background:#fff;color:var(--acc)}
+a.big{display:block;text-align:center;text-decoration:none}
+a.mini{display:inline-block;font-family:inherit;font-size:12px;border-radius:8px;padding:5px 9px;border:1px solid var(--line);background:#fff;color:var(--ink2);text-decoration:none;white-space:nowrap}
+button.mini.del{color:var(--bad);border-color:#f0d3cf}
+button:disabled{opacity:.5}
+.big{font-family:inherit;font-size:16.5px;border-radius:13px;padding:16px;width:100%;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(47,127,111,.22)}
+.big:active{transform:translateY(1px)}
+.big.alt{background:#fff;color:var(--acc);box-shadow:none}
+.big.wa{background:#25a35a;border-color:#25a35a;box-shadow:0 2px 8px rgba(37,163,90,.22)}
+.state{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#c9c1bc;flex:none}
+.dot.on{background:var(--good);box-shadow:0 0 0 4px rgba(29,122,77,.12)}
+.dot.warn{background:var(--warn)}
+.dot.bad{background:var(--bad)}
+.addr{font-size:14px;margin:6px 0 0}
+.coords{font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;direction:ltr;text-align:right;margin:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:11.5px;background:#f6f2ef;border:1px solid var(--line);border-radius:20px;padding:3px 9px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.chip.g{background:var(--acc2);border-color:#cfe3de;color:#1d5a4d}
+.res{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0ebe7;font-size:13px}
+.res:last-child{border-bottom:none}
+.res .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:11.5px;border-radius:20px;padding:2px 8px;white-space:nowrap;border:1px solid var(--line);background:#f7f4f1;color:var(--ink2)}
+.st.ok{background:#e7f5ee;border-color:#c6e6d6;color:var(--good)}
+.st.tap{background:var(--warnbg);border-color:#f2d9c9;color:var(--warn)}
+.st.bad{background:#fdeceb;border-color:#f3d3d0;color:var(--bad)}
+.person{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.person .col{flex:1;min-width:0}
+.person b{font-size:14px;display:block}
+.person span{font-size:11.5px;color:var(--ink2);display:block;direction:ltr;text-align:right}
+.logrow{border-bottom:1px solid #f0ebe7;padding:8px 0;font-size:12.5px}
+.logrow:last-child{border-bottom:none}
+.logrow .t{font-weight:600}
+.logrow .d{color:var(--ink2);font-size:11.5px;direction:ltr;text-align:right}
+.empty{color:var(--ink2);font-size:13px;text-align:center;padding:14px 4px}
+ol.steps{padding-inline-start:18px;margin:8px 0 0;font-size:13px}
+ol.steps li{margin-bottom:6px}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 0;border-bottom:1px solid #f5f1ee}
+.kv:last-child{border-bottom:none}
+.kv b{font-weight:600;direction:ltr}
+footer{text-align:center;color:var(--ink2);font-size:12px;padding:16px 12px 6px}
+footer a{color:var(--acc);text-decoration:none}
+.sw{display:flex;align-items:center;gap:9px;font-size:13px}
+.sw input{width:auto;transform:scale(1.25);accent-color:var(--acc)}
+.spin{width:14px;height:14px;border:2px solid #cfe3de;border-top-color:var(--acc);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.banner{background:#fff8e6;border:1px solid #f0e0b8;color:#7a5a08;border-radius:11px;padding:10px 12px;font-size:12.5px;margin-bottom:10px}
+code{background:#f4f0ec;border-radius:5px;padding:1px 5px;font-size:12px;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <h1>Live Location Beacon</h1>
+  <p class="sub">تفتحه → يحدد مكانك فورًا → يجهّز رسالة واتساب لكل العشرة</p>
+  <p class="note">المتصفح مابيسمحش لصفحة ويب تدوس «إرسال» في واتساب بدالك. التطبيق بيعمل كل حاجة لحد باب الإرسال: نقرة واحدة بتفتح واتساب بالرسالة جاهزة للعشرة. الإرسال من غير أي نقرة ليه طريق واحد رسمي — <b>واتساب كلاود API</b> — ومظبوط في تبويب «تلقائي».</p>
+</header>
+
+<nav>
+  <button data-tab="now" class="on">الموقع</button>
+  <button data-tab="auto">تلقائي</button>
+  <button data-tab="people">الأشخاص</button>
+  <button data-tab="log">السجل</button>
+  <button data-tab="help">الشرح</button>
+</nav>
+
+<main>
+<section id="tab-now" class="on">
+  <div class="card">
+    <div class="state"><span class="dot" id="dot"></span><span id="statusTxt">جاهز. دوس «حدّد موقعي».</span></div>
+    <div class="coords" id="coordTxt">— , —</div>
+    <p class="addr" id="addrTxt">العنوان هيظهر هنا بعد التحديد.</p>
+    <div class="chips" id="chips"></div>
+    <a class="act ghost mt" id="mapBtn" href="#" target="_blank" rel="noopener" style="display:none">افتح على الخريطة</a>
+  </div>
+
+  <div class="card">
+    <button class="big" id="sendBtn">حدّد موقعي دلوقتي 📍</button>
+    <label class="sw mt"><input type="checkbox" id="autoChk"> حدّد الموقع تلقائي أول ما أفتح التطبيق</label>
+  </div>
+
+  <div id="apiBox"></div>
+  <div id="fastBox"></div>
+  <div id="queueBox"></div>
+
+  <div class="card">
+    <h2>نتيجة الإرسال <small id="resCount"></small></h2>
+    <div id="results"><div class="empty">لسه مفيش إرسال في الفتحة دي.</div></div>
+  </div>
+</section>
+
+<section id="tab-auto">
+  <div class="card">
+    <h2>الإرسال التلقائي <small id="apiState">مش متظبط</small></h2>
+    <p class="sub" style="margin:0">ده الطريق الوحيد اللي بيبعت على واتساب <b>من غير أي نقرة</b>. بيتبعت من رقم واتساب بزنس (مش من رقمك الشخصي)، ومحتاج توكن من Meta.</p>
+    <div id="apiInfo" class="mt"></div>
+  </div>
+
+  <div class="card">
+    <h2>الإعداد <small>مرة واحدة</small></h2>
+    <label class="f">Phone number ID (من WhatsApp Cloud API)</label>
+    <input id="apiPhoneId" dir="ltr" placeholder="123456789012345" inputmode="numeric">
+    <label class="f mt">Access token (دائم)</label>
+    <input id="apiToken" dir="ltr" placeholder="EAAG..." autocomplete="off">
+    <label class="f mt">طريقة الرسالة</label>
+    <select id="apiMode">
+      <option value="location">موقع على الخريطة (أحسن شكل — خلال ٢٤ ساعة)</option>
+      <option value="text">نص عادي فيه اللينك (خلال ٢٤ ساعة)</option>
+      <option value="template">قالب معتمد (يشتغل في أي وقت)</option>
+    </select>
+    <div id="tplBox" style="display:none">
+      <label class="f mt">اسم القالب</label>
+      <input id="apiTpl" dir="ltr" placeholder="location_update">
+      <label class="f mt">كود اللغة</label>
+      <input id="apiLang" dir="ltr" placeholder="ar">
+      <p class="sub" style="margin:4px 0 0">القالب لازم يكون فيه متغيرين في النص: <code>{{1}}</code> = العنوان والوقت، <code>{{2}}</code> = لينك الخريطة.</p>
+    </div>
+    <div class="row mt">
+      <button class="act" id="apiSave">تحقق واحفظ</button>
+      <button class="act ghost" id="apiClear">امسح</button>
+    </div>
+    <button class="act ghost wide mt" id="apiTest">ابعت تجربة لأول شخص</button>
+  </div>
+
+  <div class="card">
+    <h2>خطوات التظبيط <small>من Meta</small></h2>
+    <ol class="steps">
+      <li>افتح <b>developers.facebook.com</b> ← أنشئ App نوع <b>Business</b> ← ضيف منتج <b>WhatsApp</b>.</li>
+      <li>خد <b>Phone number ID</b> و<b>Access token</b> دائم (System User) والصقهم فوق.</li>
+      <li>كل واحد من العشرة يبعت رسالة واحدة للرقم ده (كلمة أي حاجة) — ده اللي بيفتح لك الإرسال له.</li>
+      <li>لو عدّت ٢٤ ساعة من غير ما يبعتوا، اعمل <b>قالب</b> في Meta ووافق عليه، واختار «قالب معتمد» فوق.</li>
+    </ol>
+    <p class="sub mt">من غير الخطوات دي، الإرسال التلقائي مش هيشتغل — وده قيد واتساب نفسه مش التطبيق.</p>
+  </div>
+</section>
+
+<section id="tab-people">
+  <div class="card">
+    <h2>الأشخاص <small id="pCount" dir="ltr">0 / 10</small></h2>
+    <div id="peopleList"><div class="empty">ضيف أول شخص من تحت.</div></div>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">ضيف شخص</h2>
+    <label class="f">الاسم (اللي تعرفه بيه)</label>
+    <input id="pName" placeholder="مثال: أحمد أخويا">
+    <label class="f mt">رقم الواتساب بكود الدولة</label>
+    <input id="pPhone" inputmode="tel" placeholder="201012345678" dir="ltr">
+    <p class="sub" style="margin:4px 0 0">مصر = 20، وبعدها الرقم من غير الصفر. مثال: 01012345678 ← 201012345678</p>
+    <div class="row mt">
+      <button class="act" id="saveP">حفظ</button>
+      <button class="act ghost" id="cancelP" style="display:none">إلغاء</button>
+    </div>
+    <p class="sub" style="margin:8px 0 0">الحد الأقصى 10 أشخاص. الأرقام بتتخزن على جهازك بس.</p>
+  </div>
+</section>
+
+<section id="tab-log">
+  <div class="card">
+    <h2>آخر التحديدات <small id="logCount"></small></h2>
+    <div id="logList"><div class="empty">مفيش سجل لسه.</div></div>
+    <button class="act ghost wide mt" id="clearLog">امسح السجل</button>
+  </div>
+</section>
+
+<section id="tab-help">
+  <div class="card">
+    <h2>إيه اللي تلقائي وإيه اللي محتاج نقرة</h2>
+    <div class="kv"><span>تحديد الموقع بدقة عالية</span><b style="direction:rtl;color:var(--good)">تلقائي ✓</b></div>
+    <div class="kv"><span>العنوان المكتوب</span><b style="direction:rtl;color:var(--good)">تلقائي ✓</b></div>
+    <div class="kv"><span>تجهيز رسالة لكل واحد</span><b style="direction:rtl;color:var(--good)">تلقائي ✓</b></div>
+    <div class="kv"><span>فتح واتساب للعشرة</span><b style="direction:rtl;color:var(--good)">نقرة واحدة</b></div>
+    <div class="kv"><span>دوسة «إرسال»</span><b style="direction:rtl;color:var(--warn)">بإيدك</b></div>
+    <div class="kv"><span>إرسال من غير أي نقرة</span><b style="direction:rtl;color:var(--warn)">بواتساب كلاود API بس</b></div>
+    <p class="sub mt">الصفحة اللي بتفتحها من المتصفح ممنوع عليها قانونيًا إنها تبعت واتساب بدالك — واتساب نفسه بيمنع ده. عشان كده التطبيق بيعمل كل حاجة لحد باب الإرسال، والنقرة الأخيرة بإيدك. الطريق التلقائي الحقيقي هو <b>واتساب كلاود API</b> (تبويب «تلقائي»): بيبعت لوحده فعلاً، بس بيتبعت من رقم بزنس وتحتاج توكن وقالب معتمد.</p>
+  </div>
+
+  <div class="card">
+    <h2>أسرع طريقة للعشرة</h2>
+    <ol class="steps">
+      <li>افتح التطبيق — الموقع بيتحدد لوحده والرسالة بتتجهز في ثواني.</li>
+      <li>دوس <b>«افتح واتساب للعشرة»</b> — واتساب بيفتح قائمة الأشخاص، اختار العشرة وابعت.</li>
+      <li>أو واحد واحد: دوس <b>«افتح التالي»</b>، الرسالة جاهزة، تدوس إرسال وترجع تدوس «التالي» تاني.</li>
+    </ol>
+    <p class="sub mt">لو واتساب عندك مابيسمحش باختيار أكتر من شخص في القائمة، استعمل «التالي» — أسرع من إنك تفتح كل محادثة لوحدها.</p>
+  </div>
+
+  <div class="card">
+    <h2>طريقة الاستخدام أول مرة</h2>
+    <ol class="steps">
+      <li><b>الأشخاص:</b> ضيف العشرة — الاسم ورقم الواتساب بكود الدولة.</li>
+      <li>ارجع لتبويب <b>الموقع</b> ودوس «حدّد موقعي» واسمح للمتصفح بالموقع.</li>
+      <li>من هنا ورايح كل فتحة: الموقع بيتحدد تلقائي والرسالة بتتجهز في ثانية.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>حط التطبيق على الشاشة الرئيسية</h2>
+    <p class="sub" style="margin:0 0 6px"><b>آيفون (Safari):</b> زر المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية».</p>
+    <p class="sub" style="margin:0"><b>أندرويد (Chrome):</b> قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+    <p class="sub mt">كده تفتحه بضغطة واحدة، وأول مرة هيطلب إذن الموقع — اختار «السماح».</p>
+  </div>
+
+  <div class="card">
+    <h2>حاجات لازم تعرفها</h2>
+    <p class="sub" style="margin:0 0 6px">• التطبيق لازم يكون <b>مفتوح</b> عشان يحدد مكانك. مفيش تحديد وهو مقفول.</p>
+    <p class="sub" style="margin:0 0 6px">• دقة الموقع ±5–20 متر في الشارع، وأقل جوه المباني. افتح الـ GPS واختار مكان مفتوح.</p>
+    <p class="sub" style="margin:0 0 6px">• العنوان بيتجاب من خدمة خرائط مجانية (OpenStreetMap / BigDataCloud) — لو الشبكة قطعت، الإحداثيات ولينك الخريطة بيفضلوا شغالين.</p>
+    <p class="sub" style="margin:0 0 6px">• الأرقام والسجل والتوكن بيتخزنوا في متصفح جهازك بس، ومش بيتبعتوا لأي حد غير واتساب نفسه لما تبعت.</p>
+    <p class="sub" style="margin:0">• الرسالة فيها إحداثياتك ولينك خرائط جوجل بيفتح على مكانك بالظبط.</p>
+  </div>
+</section>
+</main>
+
+<footer>Eng Mostafa Ghanem</footer>
+<script>
+"use strict";
+var LS="beacon_v3";
+var S={contacts:[],auto:true,log:[],last:null,api:{phoneId:"",token:"",mode:"location",tpl:"location_update",lang:"ar"}};
+var editId=null, busy=false, roundQueue=[], roundOpened={}, roundResults={};
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+function load(){
+  try{
+    var r=JSON.parse(localStorage.getItem(LS)||"null");
+    if(r&&typeof r==="object"){
+      S.contacts=Array.isArray(r.contacts)?r.contacts:[];
+      S.auto=r.auto!==false;
+      S.log=Array.isArray(r.log)?r.log:[];
+      S.last=r.last||null;
+      if(r.api&&typeof r.api==="object") S.api={phoneId:r.api.phoneId||"",token:r.api.token||"",mode:r.api.mode||"location",tpl:r.api.tpl||"location_update",lang:r.api.lang||"ar"};
+    }
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){ alert("المتصفح رافض يخزن البيانات (وضع خاص؟)"); } }
+
+function activate(name){
+  var tabs=document.querySelectorAll("nav button");
+  for(var i=0;i<tabs.length;i++){ tabs[i].classList.toggle("on", tabs[i].getAttribute("data-tab")===name); }
+  var secs=document.querySelectorAll("main section");
+  for(var j=0;j<secs.length;j++){ secs[j].classList.toggle("on", secs[j].id==="tab-"+name); }
+  window.scrollTo(0,0);
+}
+document.querySelector("nav").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-tab]"); if(!b)return;
+  activate(b.getAttribute("data-tab"));
+});
+function setState(kind,msg){ $("dot").className="dot"+(kind?" "+kind:""); $("statusTxt").innerHTML=msg; }
+function errMsg(e){
+  if(!e) return "خطأ غير معروف";
+  if(e.code===1) return "الإذن مرفوض — لازم تسمح للموقع من إعدادات المتصفح";
+  if(e.code===2) return "مش قادر يحدد الموقع — جرّب في مكان مفتوح وشغّل الـ GPS";
+  if(e.code===3) return "خد وقت كبير في التحديد — جرّب تاني";
+  return e.message||String(e);
+}
+
+/* ---------- location ---------- */
+function getFix(){
+  return new Promise(function(resolve,reject){
+    if(!navigator.geolocation){ reject(new Error("المتصفح مابيدعمش تحديد الموقع")); return; }
+    var best=null, done=false, watchId=null, timer=null;
+    var opts={enableHighAccuracy:true,timeout:25000,maximumAge:0};
+    function finish(err){
+      if(done) return; done=true;
+      if(watchId!==null){ try{navigator.geolocation.clearWatch(watchId);}catch(e){} }
+      if(timer) clearTimeout(timer);
+      if(best) resolve(best); else reject(err||new Error("مقدرتش أحدد الموقع"));
+    }
+    function take(p){
+      if(!best||p.coords.accuracy<best.coords.accuracy) best=p;
+      if(best.coords.accuracy<=8) finish();
+    }
+    navigator.geolocation.getCurrentPosition(function(p){
+      take(p);
+      setState("warn","بنحسّن الدقة… (ثواني)");
+      try{ watchId=navigator.geolocation.watchPosition(take,function(){},opts); }catch(e){}
+      timer=setTimeout(function(){ finish(); },9000);
+    },function(e){ finish(e); },opts);
+  });
+}
+async function reverseGeo(lat,lon){
+  try{
+    var r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage=ar",{cache:"no-store"});
+    if(r.ok){
+      var j=await r.json();
+      var parts=[j.locality,j.city,j.principalSubdivision,j.countryName].filter(function(x,i,a){return x&&a.indexOf(x)===i;});
+      if(parts.length) return parts.join("، ");
+    }
+  }catch(e){}
+  try{
+    var r2=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&accept-language=ar",{cache:"no-store"});
+    if(r2.ok){ var j2=await r2.json(); if(j2&&j2.display_name) return j2.display_name; }
+  }catch(e){}
+  return "";
+}
+function cairoTime(ts){
+  try{ return new Date(ts).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}); }
+  catch(e){ return new Date(ts).toLocaleString(); }
+}
+function mapUrl(lat,lon){ return "https://www.google.com/maps?q="+Number(lat).toFixed(6)+","+Number(lon).toFixed(6); }
+function buildText(lat,lon,acc,addr,ts){
+  var L=["📍 موقعي الآن"];
+  if(addr) L.push(addr);
+  L.push("الدقة: ±"+Math.round(acc)+" متر");
+  L.push("الوقت: "+cairoTime(ts));
+  L.push(mapUrl(lat,lon));
+  return L.join("\n");
+}
+function renderLive(){
+  var f=S.last; if(!f) return;
+  $("coordTxt").textContent=Number(f.lat).toFixed(5)+" , "+Number(f.lon).toFixed(5);
+  $("addrTxt").textContent=f.addr||"العنوان مش متاح دلوقتي — الإحداثيات ولينك الخريطة شغالين.";
+  var chips=['<span class="chip g">الدقة ±'+Math.round(f.acc)+' م</span>','<span class="chip">'+esc(cairoTime(f.ts))+'</span>'];
+  if(f.addr) chips.push('<span class="chip">عنوان مقروء ✓</span>');
+  $("chips").innerHTML=chips.join("");
+  var mb=$("mapBtn"); mb.href=mapUrl(f.lat,f.lon); mb.style.display="block";
+}
+
+/* ---------- links ---------- */
+function waLink(phone,text){ return "https://wa.me/"+String(phone||"").replace(/[^0-9]/g,"")+"?text="+encodeURIComponent(text); }
+function smsLink(phone,text){ return "sms:+"+String(phone||"").replace(/[^0-9+]/g,"").replace(/^\+/,"")+"?&body="+encodeURIComponent(text); }
+function waAllLink(text){ return "https://wa.me/?text="+encodeURIComponent(text); }
+
+/* ---------- whatsapp cloud api ---------- */
+function apiReady(){ return !!(S.api.phoneId&&S.api.token); }
+async function waApiSend(to,text){
+  if(!apiReady()) throw new Error("الإرسال التلقائي مش متظبط");
+  var url="https://graph.facebook.com/v22.0/"+encodeURIComponent(S.api.phoneId)+"/messages";
+  var body;
+  if(S.api.mode==="template"){
+    body={messaging_product:"whatsapp",to:to,type:"template",template:{name:S.api.tpl,language:{code:S.api.lang},
+      components:[{type:"body",parameters:[{type:"text",text:(S.last.addr||"موقعي")+" — "+cairoTime(S.last.ts)},{type:"text",text:mapUrl(S.last.lat,S.last.lon)}]}]}};
+  }else if(S.api.mode==="location"){
+    body={messaging_product:"whatsapp",to:to,type:"location",location:{latitude:S.last.lat,longitude:S.last.lon,name:"موقعي الآن",address:(S.last.addr||"").slice(0,250)}};
+  }else{
+    body={messaging_product:"whatsapp",to:to,type:"text",text:{preview_url:true,body:text}};
+  }
+  var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.api.token},body:JSON.stringify(body)});
+  var j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok||(j&&j.error)) throw new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));
+  return j;
+}
+
+/* ---------- the flow ---------- */
+async function runAll(){
+  if(busy) return;
+  var list=S.contacts;
+  if(!list.length){
+    setState("bad","مفيش أشخاص متسجلين. روح تبويب «الأشخاص» وضيفهم.");
+    activate("people"); return;
+  }
+  busy=true; $("sendBtn").disabled=true;
+  roundQueue=[]; roundOpened={}; roundResults={};
+  $("apiBox").innerHTML=""; $("fastBox").innerHTML=""; $("queueBox").innerHTML="";
+  setState("warn","<span class='spin'></span> بنحدد موقعك بدقة عالية…");
+
+  var fix;
+  try{ fix=await getFix(); }
+  catch(e){ busy=false; $("sendBtn").disabled=false; setState("bad","مقدرتش أحدد الموقع: "+esc(errMsg(e))); return; }
+
+  setState("warn","<span class='spin'></span> جبنا الموقع — بنجيب العنوان…");
+  var addr=await reverseGeo(fix.coords.latitude,fix.coords.longitude);
+  var ts=fix.timestamp||Date.now();
+  var text=buildText(fix.coords.latitude,fix.coords.longitude,fix.coords.accuracy,addr,ts);
+  S.last={lat:fix.coords.latitude,lon:fix.coords.longitude,acc:fix.coords.accuracy,addr:addr,ts:ts,text:text};
+  save(); renderLive();
+
+  var autoOk=0, autoBad=0;
+  if(apiReady()){
+    setState("warn","<span class='spin'></span> بنبعت تلقائي على واتساب…");
+    for(var i=0;i<list.length;i++){
+      var c=list[i];
+      try{ await waApiSend(c.phone,text); roundResults[c.id]="ok"; autoOk++; }
+      catch(e){ roundResults[c.id]="fail"; autoBad++; }
+    }
+  }
+  list.forEach(function(c){
+    if(!roundResults[c.id]){ roundResults[c.id]="tap"; roundQueue.push(c); }
+    else if(roundResults[c.id]==="fail"){ roundResults[c.id]="tap"; roundQueue.push(c); }
+  });
+
+  renderApiBox(); renderFast(); renderQueue(); renderResults();
+
+  if(autoOk&&!roundQueue.length) setState("on","تم ✓ — الموقع اتبعت تلقائي لـ"+autoOk+" شخص من غير أي نقرة.");
+  else if(autoOk) setState("warn","اتبعت تلقائي لـ"+autoOk+" — و"+roundQueue.length+" محتاجين نقرة واتساب تحت.");
+  else setState("on","تم تحديد موقعك ✓ — الرسالة جاهزة، ابعتها على واتساب.");
+
+  S.log.unshift({ts:ts,lat:S.last.lat,lon:S.last.lon,acc:S.last.acc,addr:addr,people:list.length,auto:autoOk});
+  S.log=S.log.slice(0,30); save(); renderLog();
+  busy=false; $("sendBtn").disabled=false;
+}
+
+function renderApiBox(){
+  var box=$("apiBox");
+  if(!apiReady()){ box.innerHTML=""; return; }
+  box.innerHTML='<div class="banner">الإرسال التلقائي متظبط ✓ — اللي مش هيوصل تلقائي هيظهر تحت بنقرة واتساب.</div>';
+}
+
+function renderFast(){
+  var box=$("fastBox"), f=S.last;
+  if(!f){ box.innerHTML=""; return; }
+  var n=S.contacts.length;
+  box.innerHTML='<div class="card"><h2>ابعت للعشرة مرة واحدة <small>أسرع طريقة</small></h2>'+
+    '<a class="big wa" href="'+waAllLink(f.text)+'" target="_blank" rel="noopener">افتح واتساب للعشرة</a>'+
+    '<p class="sub" style="margin:8px 0 0">هيفتح قائمة الأشخاص في واتساب والرسالة جاهزة — اختار الـ'+n+' وابعت. لو مابيسمحش باختيار أكتر من واحد، استعمل «افتح التالي» تحت.</p>'+
+    '<button class="act ghost wide mt" id="copyBtn">انسخ الرسالة</button></div>';
+  var cb=$("copyBtn");
+  cb.addEventListener("click",function(){
+    var t=f.text;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){cb.textContent="اتنسخت ✓";},function(){cb.textContent="مقدرتش أنسخ";});
+    }else{ cb.textContent="المتصفح مش بيسمح بالنسخ"; }
+  });
+}
+
+function openPerson(c){
+  roundOpened[c.id]=true; roundResults[c.id]="opened";
+  window.open(waLink(c.phone,S.last.text),"_blank");
+  renderQueue(); renderResults();
+}
+
+function renderQueue(){
+  var box=$("queueBox");
+  if(!roundQueue.length){ box.innerHTML=""; return; }
+  var pending=roundQueue.filter(function(c){return !roundOpened[c.id];});
+  var head=pending.length
+    ? '<button class="big alt" id="nextBtn">افتح التالي: '+esc(pending[0].name)+'</button>'
+    : '<p class="sub" style="margin:0;color:var(--good)">فتحت الرسالة لكل الـ'+roundQueue.length+' ✓ — باقي تدوس إرسال جوه واتساب.</p>';
+  var rows=roundQueue.map(function(c){
+    var done=!!roundOpened[c.id];
+    return '<div class="res"><span class="nm">'+esc(c.name)+'</span>'+
+      '<a class="mini" href="'+waLink(c.phone,S.last.text)+'" target="_blank" rel="noopener" data-open="'+c.id+'">'+(done?"فتحت ✓":"افتح")+'</a>'+
+      '<a class="mini" href="'+smsLink(c.phone,S.last.text)+'">SMS</a></div>';
+  }).join("");
+  box.innerHTML='<div class="card"><h2>واحد واحد <small dir="ltr">'+(roundQueue.length-pending.length)+' / '+roundQueue.length+'</small></h2>'+head+'<div class="mt2">'+rows+'</div></div>';
+  var nb=$("nextBtn");
+  if(nb) nb.addEventListener("click",function(){ openPerson(pending[0]); });
+  box.querySelectorAll("a[data-open]").forEach(function(a){
+    a.addEventListener("click",function(){
+      var id=a.getAttribute("data-open");
+      roundOpened[id]=true; roundResults[id]="opened";
+      setTimeout(function(){ renderQueue(); renderResults(); },300);
+    });
+  });
+}
+
+function renderResults(){
+  var ids=Object.keys(roundResults);
+  $("resCount").textContent=ids.length?("("+ids.length+")"):"";
+  if(!ids.length){ $("results").innerHTML='<div class="empty">لسه مفيش إرسال في الفتحة دي.</div>'; return; }
+  $("results").innerHTML=S.contacts.filter(function(c){return roundResults[c.id];}).map(function(c){
+    var st=roundResults[c.id];
+    var cls=st==="ok"?"ok":(st==="opened"?"tap":"tap");
+    var lbl=st==="ok"?"تلقائي ✓":(st==="opened"?"فتحت ✓":"لسه");
+    return '<div class="res"><span class="nm">'+esc(c.name)+'</span><span class="st '+cls+'">'+lbl+'</span></div>';
+  }).join("");
+}
+
+/* ---------- people ---------- */
+function renderPeople(){
+  $("pCount").textContent=S.contacts.length+" / 10";
+  if(!S.contacts.length){ $("peopleList").innerHTML='<div class="empty">ضيف أول شخص من تحت.</div>'; return; }
+  $("peopleList").innerHTML=S.contacts.map(function(c){
+    return '<div class="person"><div class="col"><b>'+esc(c.name)+'</b><span>+'+esc(c.phone||"—")+'</span></div>'+
+      '<button class="mini" data-edit="'+c.id+'">تعديل</button>'+
+      '<button class="mini del" data-del="'+c.id+'">حذف</button></div>';
+  }).join("");
+}
+$("peopleList").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  var id=b.getAttribute("data-edit")||b.getAttribute("data-del");
+  var c=S.contacts.filter(function(x){return x.id===id;})[0];
+  if(!c) return;
+  if(b.hasAttribute("data-del")){
+    if(!confirm("تحذف "+c.name+"؟")) return;
+    S.contacts=S.contacts.filter(function(x){return x.id!==id;});
+    save(); renderPeople();
+  }else{
+    editId=id; $("formTitle").textContent="تعديل: "+c.name;
+    $("pName").value=c.name; $("pPhone").value=c.phone||"";
+    $("cancelP").style.display="block";
+  }
+});
+$("cancelP").addEventListener("click",function(){
+  editId=null; $("formTitle").textContent="ضيف شخص";
+  $("pName").value=""; $("pPhone").value=""; this.style.display="none";
+});
+$("saveP").addEventListener("click",function(){
+  var name=$("pName").value.trim(), phone=$("pPhone").value.replace(/[^0-9]/g,"");
+  if(!name){ alert("اكتب الاسم"); return; }
+  if(!phone){ alert("اكتب رقم واتساب"); return; }
+  if(phone.length<10){ alert("الرقم ناقص — لازم كود الدولة (مصر 20) والرقم كامل"); return; }
+  if(editId){
+    var c=S.contacts.filter(function(x){return x.id===editId;})[0];
+    if(c){ c.name=name; c.phone=phone; }
+    editId=null; $("formTitle").textContent="ضيف شخص"; $("cancelP").style.display="none";
+  }else{
+    if(S.contacts.length>=10){ alert("الحد الأقصى 10 أشخاص"); return; }
+    S.contacts.push({id:"p"+Date.now()+Math.floor(Math.random()*999),name:name,phone:phone});
+  }
+  $("pName").value=""; $("pPhone").value="";
+  save(); renderPeople();
+});
+
+/* ---------- auto tab ---------- */
+function renderApi(){
+  var on=apiReady();
+  $("apiState").textContent=on?"متظبط ✓":"مش متظبط";
+  $("apiPhoneId").value=S.api.phoneId||"";
+  $("apiToken").value=S.api.token||"";
+  $("apiMode").value=S.api.mode||"location";
+  $("apiTpl").value=S.api.tpl||"location_update";
+  $("apiLang").value=S.api.lang||"ar";
+  $("tplBox").style.display=(S.api.mode==="template")?"block":"none";
+  var info="";
+  if(on){
+    info='<div class="kv"><span>رقم البزنس</span><b dir="ltr">'+esc(S.api.phoneId)+'</b></div>'+
+      '<div class="kv"><span>طريقة الرسالة</span><b style="direction:rtl">'+(S.api.mode==="location"?"موقع على الخريطة":(S.api.mode==="text"?"نص فيه اللينك":"قالب: "+esc(S.api.tpl)))+'</b></div>'+
+      '<div class="kv"><span>هيتبعت تلقائي لـ</span><b dir="ltr">'+S.contacts.length+' / '+S.contacts.length+'</b></div>';
+  }else{
+    info='<p class="sub" style="margin:0">لسه مش متظبط — يعني كل فتحة هتكون بنقرة واتساب لكل شخص.</p>';
+  }
+  $("apiInfo").innerHTML=info;
+}
+$("apiMode").addEventListener("change",function(){ S.api.mode=this.value; save(); renderApi(); });
+$("apiSave").addEventListener("click",async function(){
+  var pid=$("apiPhoneId").value.trim(), tok=$("apiToken").value.trim();
+  if(!pid||!tok){ alert("لازم Phone number ID والتوكن"); return; }
+  var mode=$("apiMode").value;
+  S.api={phoneId:pid,token:tok,mode:mode,tpl:$("apiTpl").value.trim()||"location_update",lang:$("apiLang").value.trim()||"ar"};
+  save();
+  try{
+    var r=await fetch("https://graph.facebook.com/v22.0/"+encodeURIComponent(pid)+"?fields=display_phone_number,verified_name",{headers:{"Authorization":"Bearer "+tok}});
+    var j=await r.json();
+    if(j.error) throw new Error(j.error.message);
+    renderApi();
+    alert("شغال ✓ الرقم: "+(j.display_phone_number||pid)+" — "+(j.verified_name||""));
+  }catch(e){
+    renderApi();
+    alert("Meta رفضت البيانات: "+(e.message||e)+"\n\nراجع Phone number ID والتوكن.");
+  }
+});
+$("apiClear").addEventListener("click",function(){
+  if(!confirm("تمسح إعدادات الإرسال التلقائي؟")) return;
+  S.api={phoneId:"",token:"",mode:"location",tpl:"location_update",lang:"ar"}; save(); renderApi();
+});
+$("apiTest").addEventListener("click",async function(){
+  var c=S.contacts[0];
+  if(!c){ alert("ضيف شخص الأول"); return; }
+  if(!apiReady()){ alert("ظبط الإرسال التلقائي الأول"); return; }
+  if(!S.last){ alert("دوس «حدّد موقعي» الأول"); return; }
+  try{ await waApiSend(c.phone,S.last.text); alert("اتبعتت لـ"+c.name+" ✓ — شوف واتساب عنده"); }
+  catch(e){ alert("فشلت: "+(e.message||e)); }
+});
+
+/* ---------- log ---------- */
+function renderLog(){
+  $("logCount").textContent=S.log.length?("("+S.log.length+")"):"";
+  if(!S.log.length){ $("logList").innerHTML='<div class="empty">مفيش سجل لسه.</div>'; return; }
+  $("logList").innerHTML=S.log.map(function(l){
+    return '<div class="logrow"><div class="t">'+esc(cairoTime(l.ts))+'</div>'+
+      '<div class="d">'+Number(l.lat).toFixed(5)+' , '+Number(l.lon).toFixed(5)+' · ±'+Math.round(l.acc)+'م</div>'+
+      '<div style="font-size:11.5px">'+esc(l.addr||"بدون عنوان")+'</div>'+
+      '<div style="font-size:11.5px;color:var(--ink2)">'+(l.people||0)+' شخص · تلقائي '+(l.auto||0)+'</div></div>';
+  }).join("");
+}
+$("clearLog").addEventListener("click",function(){
+  if(!confirm("تمسح السجل كله؟")) return;
+  S.log=[]; save(); renderLog();
+});
+
+/* ---------- boot ---------- */
+$("sendBtn").addEventListener("click",runAll);
+$("autoChk").addEventListener("change",function(){ S.auto=this.checked; save(); });
+
+load();
+$("autoChk").checked=S.auto;
+renderPeople(); renderApi(); renderLog(); renderLive();
+activate(location.hash.replace("#","")||"now");
+
+(function boot(){
+  if(!S.contacts.length){
+    setState("warn","أول مرة: ضيف الأشخاص العشرة اللي عايز تبعتلهم موقعك.");
+    activate("people"); return;
+  }
+  if(S.auto){ setTimeout(runAll,600); }
+  else{ setState("","التطبيق جاهز — دوس «حدّد موقعي»."); }
+})();
+</script>
+</body>
+</html>
