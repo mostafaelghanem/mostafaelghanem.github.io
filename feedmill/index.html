@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electrical Systems in a Feed Mill — Illustrated Guide | Eng Mostafa Ghanem</title>
+<meta name="description" content="شرح مكونات الكهرباء في مصنع الأعلاف بالصور: المحول، لوحات التوزيع، MCC، الدرايفات، الموتورات، الحساسات، PLC، الكابلات والأرضي والمولد.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f3;color:#221f20;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.85}
+a{color:#2f7f6f}
+.hero{position:relative;min-height:340px;display:flex;align-items:flex-end;color:#fff;background:#123}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+.hero .txt{position:relative;padding:26px 20px;max-width:900px;margin:0 auto;width:100%}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,4vw,34px);line-height:1.35}
+.hero p{margin:0;font-size:15px;opacity:.92}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 60px}
+.lead{background:#fff;border:1px solid #e6e0db;border-radius:16px;padding:20px 22px;margin:-28px auto 22px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,.06);max-width:940px}
+.lead p{margin:0 0 10px} .lead p:last-child{margin:0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px;font-size:13px;color:#5d5450}
+.flow span{background:#eef5f2;border:1px solid #d5e6e0;color:#265f54;border-radius:999px;padding:3px 10px}
+nav.sec{position:sticky;top:0;background:#f7f6f3ee;backdrop-filter:blur(6px);z-index:5;padding:10px 0;border-bottom:1px solid #e6e0db;margin:18px 0 8px;display:flex;gap:8px;overflow-x:auto}
+nav.sec a{white-space:nowrap;font-size:14px;text-decoration:none;background:#fff;border:1px solid #e0d9d4;border-radius:999px;padding:5px 12px}
+section{margin:26px 0 0}
+.sechead{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;border-right:5px solid #2f7f6f;padding-right:12px}
+.sechead h2{margin:0;font-size:21px} .sechead span{color:#7a6f6a;font-size:13px}
+.card{background:#fff;border:1px solid #e6e0db;border-radius:16px;overflow:hidden;margin:0 0 18px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card figure{margin:0;background:#eee}
+.card img{display:block;width:100%;height:300px;object-fit:cover}
+.card figcaption{font-size:11px;color:#8b807b;padding:5px 12px;background:#faf8f6;border-bottom:1px solid #eee}
+.card .body{padding:16px 20px 20px;position:relative}
+.num{position:absolute;top:-46px;left:16px;background:#2f7f6f;color:#fff;font-size:12px;border-radius:8px;padding:2px 8px}
+.card h3{margin:0 0 8px;font-size:19px}
+.card h3 span{display:block;font-size:12px;color:#8b807b;font-weight:400;letter-spacing:.3px}
+.card p{margin:0 0 8px;font-size:15px}
+.card .what{color:#3d3739}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.col{border-radius:12px;padding:12px 14px}
+.col h4{margin:0 0 6px;font-size:14px}
+.col ul{margin:0;padding-right:18px;font-size:13.5px}
+.col.ok{background:#f0f7f4;border:1px solid #d9ebe4} .col.ok h4{color:#256b57}
+.col.bad{background:#fdf3f2;border:1px solid #f3dcd8} .col.bad h4{color:#a3453a}
+.credits{background:#fff;border:1px solid #e6e0db;border-radius:16px;padding:16px 20px;margin-top:30px;font-size:13px;color:#5d5450}
+.credits h2{font-size:17px;margin:0 0 8px} .credits ul{margin:0;padding-right:18px}
+footer{text-align:center;color:#7a6f6a;font-size:13px;padding:26px 16px 40px}
+footer b{color:#2f7f6f}
+@media(max-width:640px){.card img{height:210px}.cols{grid-template-columns:1fr}}
+</style></head><body>
+<header class="hero"><img src="img/hero.jpg" alt="Feed mill plant"><div class="txt">
+<h1>Electrical Systems in a Feed Mill<br>مكونات الكهرباء في مصنع الأعلاف</h1>
+<p>من محول الجهد المتوسط لحد الموتور اللي بيلف المكبس — كل مكوّن بصورته ووظيفته ومكانه في الخط، واللي المهندس بيتأكد منه، وأشهر أعطاله.</p>
+</div></header>
+<div class="wrap">
+<div class="lead">
+<p><b>الخط من أوله لآخره:</b> الخامات بتوصل وتتخزن في صوامع، بتتطحن في الهامر ميل، تتخلط، تتكيف بالبخار، تتضغط في البلت ميل، تتبريد في الكولر، وتتعبأ.</p>
+<div class="flow"><span>استلام الخامات</span>→<span>الصوامع</span>→<span>الهامر ميل</span>→<span>الخلاط</span>→<span>المكيّف</span>→<span>البلت ميل</span>→<span>الكولر</span>→<span>التعبئة</span></div>
+<p style="margin-top:12px"><b>والكهرباء بتمشي بالترتيب ده:</b> من شبكة الجهد المتوسط للمحول، للوحة التوزيع الرئيسية، للوحة الموتورات، للدرايف أو السوفت ستارتر، وبعدين للموتور.</p>
+<div class="flow"><span>المحول MV/LV</span>→<span>MDB</span>→<span>MCC</span>→<span>درايف / سوفت ستارتر</span>→<span>الموتور</span></div>
+</div>
+<nav class="sec"><a href="#sa">التغذية والتوزيع</a><a href="#sb">التحكم والتشغيل</a><a href="#sc">الماكينات والموتورات</a><a href="#sd">أجهزة القياس والحساسات</a><a href="#se">المرافق والإضاءة</a></nav>
+<section id="sa"><div class="sechead"><h2>التغذية والتوزيع</h2><span>من المحول لحد الماكينة</span></div>
+<article class="card" id="c0" data-t="محول التغذية (MV/LV) MV/LV Distribution Transformer">
+  <figure><img src="img/transformer.jpg" alt="MV/LV Distribution Transformer" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Essential_Energy_(NSW)_pad_mount_distribution_transformer.jpg" target="_blank" rel="noopener">Radiotrefoil</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">01</div>
+    <h3>محول التغذية (MV/LV)<span>MV/LV Distribution Transformer</span></h3>
+    <p class="what">المحول اللي بينزّل الجهد المتوسط (11 أو 22 ك.ف) لجهود الاستخدام 400/230 فولت. في المصانع بيكون محول زيتي (Oil-immersed) أو جاف (Dry-type) جوه غرفة محولات، وقدرته في مصنع أعلاف عادة من 630 إلى 1600 ك.ف.أ.</p>
+    <p><b>دوره في المصنع:</b> هو نقطة بداية الكهرباء في المصنع: كل حاجة بعد كده بتتغذى منه. أي حمل زيادة أو قصر على الجانب المنخفض بيرجع له، وحرارته ومؤشرات الزيت هي أول إنذار على تحميل زيادة.</p>
+    <p><b>مكانه في الخط:</b> جوه غرفة المحولات أو على قاعدة خارجية (Pad-mounted) جنب المبنى، وبعديه مباشرة لوحة التوزيع الرئيسية MDB.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>درجة حرارة الزيت والملف (مؤشر الحرارة أو PT100 على الغطاء) ومقارنتها بالحد المسموح</li><li>مستوى الزيت، تسريب من الجوانات، حالة السيلكا جل في ماسورة التنفيس</li><li>صوت المحول (طنين طبيعي) وعدم وجود طقطقة أو أزيز متزايد</li><li>اختبار عزل الملفات (Megger) سنويًا، وتحليل زيت كل 2–3 سنين (DGA)</li><li>شد أطراف الكابل على الجانبين، وحالة موانع الصواعق والمانع الأرضي</li><li>التهوية وفتحات الشفط في غرفة المحولات، وسلامة أبواب الحماية والقفل</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>سخونة زيادة بسبب تحميل فوق القدرة أو تهوية ضعيفة</li><li>تسريب زيت من جوان الغطاء أو من صمام التصريف</li><li>انخفاض عزل الملفات بسبب رطوبة أو قدم العمر</li><li>اهتزاز وطنين عالي بسبب رخاوة القاعدة أو تلامس حديدي</li><li>قطع في موانع الصواعق بعد صاعقة، ما يسبب فصل متكرر</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c1" data-t="لوحة التوزيع الرئيسية (MDB) Main Distribution Board (MDB)">
+  <figure><img src="img/mdb.jpg" alt="Main Distribution Board (MDB)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Motor_Control_Center_480_Volt.jpg" target="_blank" rel="noopener">Wtshymanski</a> — CC BY-SA 3.0</figcaption></figure>
+  <div class="body">
+    <div class="num">02</div>
+    <h3>لوحة التوزيع الرئيسية (MDB)<span>Main Distribution Board (MDB)</span></h3>
+    <p class="what">لوحة كبيرة جواها قاطع رئيسي (ACB أو MCCB) وقواطع فرعية بتوزع الكهرباء على اللوحات الأصغر. فيها أيضًا أجهزة قياس (فولت/أمبير/تردد/معامل قدرة) ومؤشرات إنذار.</p>
+    <p><b>دوره في المصنع:</b> بتوزّع الحمل على أقسام المصنع: لوحة الماكينات، لوحة الإضاءة، لوحة المرافق، ولوحة الورشة. وهي أول مكان بيتقاس فيه حمل المصنع كله.</p>
+    <p><b>مكانه في الخط:</b> جوه غرفة الكهرباء الرئيسية، قريبة من المحول وبعديه على طول في سلسلة التغذية.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قراءة الأحمال على الفازات الثلاثة والتأكد من التوازن</li><li>حرارة القواطع والأطراف (بكاميرا حرارية) كل فترة</li><li>شد الأطراف على الباص بار وربط الكابلات</li><li>تنظيف اللوحة من التراب، وسلامة مراوح التهوية والفلتر</li><li>اختبار عمل القواطع الرئيسية والفرعية، وتجربة الإنذارات</li><li>التأكد من مطابقة القاطع لقدرة القصر (Breaking capacity)</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>سخانة أطراف بسبب ربط غير محكم (أشهر سبب لحرق الباص بار)</li><li>فصل متكرر بسبب حمل زائد أو قصر في فرع</li><li>تآكل نقاط التلامس في القاطع بعد فصل متكرر</li><li>قراءة غلط من محولات التيار (CT) بسبب تلفها أو انعكاس الأطراف</li><li>تراكم تراب وأتربة أعلاف يسبب تتبع سطحي وقصر</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c2" data-t="لوحة تحكم الموتورات (MCC) Motor Control Center (MCC)">
+  <figure><img src="img/mcc.jpg" alt="Motor Control Center (MCC)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Motor_control_center_(MCC).jpg" target="_blank" rel="noopener">Ami Abdul-rahman</a> — CC0</figcaption></figure>
+  <div class="body">
+    <div class="num">03</div>
+    <h3>لوحة تحكم الموتورات (MCC)<span>Motor Control Center (MCC)</span></h3>
+    <p class="what">لوحة فيها عدد كبير من خلايا التشغيل: كل خلية فيها قاطع، كونتاكتور، أوفرلود (حماية حرارية)، ووحدة تحكم. النسخة الحديثة بتستخدم درايفات VFD جوه اللوحة بدل الكونتاكتور.</p>
+    <p><b>دوره في المصنع:</b> منها بيتشغل كل موتور في المصنع: الهامر ميل، البلت ميل، السيور، الليفت، الكولر، ومراوح الفلاتر. وهي المكان اللي بتبان فيه أحمال الموتورات وأعطالها.</p>
+    <p><b>مكانه في الخط:</b> غرفة الكهرباء، بعد لوحة التوزيع الرئيسية وقبل الكابلات اللي رايحة للماكينات.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قراءة التيار لكل موتور ومقارنته بتيار اللوحة (Nameplate)</li><li>ضبط الأوفرلود على تيار الخدمة الفعلية، مش على التيار المقنن بس</li><li>حرارة الكونتاكتورات والأطراف، وعلامات اسمرار</li><li>عمل مؤقتات التشغيل والتتابع (Interlock) بين الموتورات</li><li>تنظيف مراوح اللوحة والفلتر، والتأكد من تبريد كافي</li><li>اختبار دوائر الإنذار والأطفاء والتأمين (Emergency stop)</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>أوفرلود فاصل بسبب ضبط غلط أو حمل ميكانيكي زايد</li><li>كونتاكتور محروق من تكرار التشغيل أو من تراب</li><li>فصل متكرر بسبب انخفاض جهد عند بدء موتور كبير</li><li>تلف كارت التحكم بسبب رطوبة أو حرارة داخل اللوحة</li><li>عدم انتظام تتابع التشغيل ما يسبب انسداد في السيور والليفت</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c3" data-t="كابلات القوى Power Cables">
+  <figure><img src="img/cable.jpg" alt="Power Cables" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Power_cables.jpg" target="_blank" rel="noopener">Pawarbhushan</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">04</div>
+    <h3>كابلات القوى<span>Power Cables</span></h3>
+    <p class="what">كابلات نحاس أو ألومنيوم بجهد منخفض (0.6/1 ك.ف) أو متوسط (حتى 11–22 ك.ف)، بعزل XLPE أو PVC، بمقطع من 1.5 مم² للدوائر الصغيرة لحد 240 مم² وأكثر للتغذية الرئيسية.</p>
+    <p><b>دوره في المصنع:</b> بتنقل الكهرباء من اللوحات للماكينات. اختيار المقطع بيحدد الفقد في الجهد وحرارة الكابل وقدرته على تحمل تيار البدء.</p>
+    <p><b>مكانه في الخط:</b> من اللوحات في غرف الكهرباء، في تراي أو مواسير، لحد صناديق الأطراف على الماكينات.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>اختبار العزل (Megger) قبل التشغيل وبعد أي إصلاح</li><li>حساب هبوط الجهد للخطوط الطويلة والتأكد إنه في الحدود</li><li>سلامة الأطراف والكوسات (Lugs) وربطها بالعزم الصحيح</li><li>حالة الغلاف الخارجي: تشققات، حرارة، تعرض لشمس أو مواد كيميائية</li><li>تسمية الكابلات من الطرفين (Tag) وتطابقها مع المخطط</li><li>مراعاة الفصل بين كابلات القوى والكابلات الضعيفة (Signal)</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>انخفاض عزل بسبب رطوبة أو أطراف غير محكمة</li><li>سخانة الكابل بسبب مقطع صغير أو تحميل زيادة</li><li>قطع ميكانيكي من معدات أو حفر</li><li>تداخل كهربي على كابلات الحساسات بسبب مدها جنب كابلات القوى</li><li>تلف الغلاف من أشعة الشمس أو من ملامسة أسطح ساخنة</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c4" data-t="حوامل الكابلات (التراي) Cable Trays">
+  <figure><img src="img/tray.jpg" alt="Cable Trays" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Cable_tray_with_cables.jpg" target="_blank" rel="noopener">Wikimedia Commons contributor</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">05</div>
+    <h3>حوامل الكابلات (التراي)<span>Cable Trays</span></h3>
+    <p class="what">ممرات معدنية مجلفنة أو سلكية (Ladder / Perforated / Wire mesh) بتتحمل عليها الكابلات بدل ما تترمي على الأرض أو في الهوا. بتتميز بعرض 100 لـ 900 مم.</p>
+    <p><b>دوره في المصنع:</b> بتحمي الكابلات وبتخلي الصيانة وإضافة كابل جديد سهلة. كمان بتفصل مسارات القوى عن مسارات التيار الخفيف.</p>
+    <p><b>مكانه في الخط:</b> على ارتفاع 3–7 متر في الممرات بين الماكينات، وفي صواعد رأسية (Drops) نازلة على الماكينات.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>تثبيت الحوامل والمسامير والمساند كل 1.5–2 متر</li><li>تأريض التراي نفسه وتوصيله بالأرضي العام (Bonding)</li><li>تغطية الحوادث الحادة والحفاظ على نصف قطر انحناء الكابل</li><li>ترتيب الكابلات وعدم تكدسها فوق بعضها (Derating)</li><li>ترك مسافة فاصلة عن مواسير البخار والساخن</li><li>مراجعة الغطا في المناطق المكشوفة أو المعرضة للمياه</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>صدأ وتآكل في المناطق الرطبة أو الجو المالح</li><li>اهتزاز وارتخاء المساند في المصانع اللي فيها معدات بتتحرك</li><li>احتكاك الكابل بالحواف الحادة عند السحب، ما يسبب تلف العزل</li><li>سخانة الكابلات لو التراي مليان زيادة عن المسموح</li><li>فقدان التأريض بسبب وصلة مرتخية</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c5" data-t="نظام الأرضي (Earthing) Earthing System">
+  <figure><img src="img/earth.jpg" alt="Earthing System" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Digital_Earth_resistance_tester.jpg" target="_blank" rel="noopener">Powerfox</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">06</div>
+    <h3>نظام الأرضي (Earthing)<span>Earthing System</span></h3>
+    <p class="what">أقطاب نحاسية أو مجلفنة بتندف في الأرض، بتوصلها بشبكة من المواسير والشرائط النحاسية اللي بتوصل لكل لوحة وماكينة. المقاومة المستهدفة في المصانع عادة أقل من 1–5 أوم.</p>
+    <p><b>دوره في المصنع:</b> بيحمي الإنسان من الصعقة عند أي تسريب، وبيخلي أجهزة الحماية (قواطع التسريب والفرق) تفصل بسرعة، وبيحمي المعدات من فروق الجهد والصواعق.</p>
+    <p><b>مكانه في الخط:</b> شبكة أرضية تحت المبنى، وأقطاب في بئر أرضي جنب غرفة الكهرباء، وبارات أرضي في كل لوحة.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قياس مقاومة الأرضي بجهاز Earth Tester مرة في السنة على الأقل</li><li>التأكد من ربط كل لوحة وموتور وتراي بالأرضي (Bonding)</li><li>حالة الوصلات والأطراف وعدم صدأها</li><li>فصل وقياس كل قطب على حدة لو الشبكة كبيرة</li><li>مراجعة أرضي المولد والمحول والمانع الأرضي</li><li>التحقق من فصل الأرضي عن النيوترال إلا في نقطة واحدة (MEN)</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>مقاومة أرضي عالية بسبب جفاف التربة أو صغر القطب</li><li>صدأ وفصل الوصلة، فيبقى الجهاز مش متأرض فعليًا</li><li>أرضي غير متصل بلوحة جديدة اتضافت</li><li>ربط النيوترال بالأرضي في أكثر من نقطة، ما يسبب تيارات مرتجعة</li><li>أقطاب قريبة من خزانات أو مواسير مياه مسببة تآكل</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c6" data-t="مولد الطوارئ (ديزل) Standby Diesel Generator">
+  <figure><img src="img/generator.jpg" alt="Standby Diesel Generator" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Kirloskar_-_Silent_Diesel_Generator_Set_-_Mathura.jpg" target="_blank" rel="noopener">Rashmi Saletify</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">07</div>
+    <h3>مولد الطوارئ (ديزل)<span>Standby Diesel Generator</span></h3>
+    <p class="what">مولد ديزل بقدرة تغطي الأحمال الحيوية (أو المصنع كله)، مع لوحة تحويل (ATS) تفصل شبكة الكهرباء وتوصل المولد في ثواني.</p>
+    <p><b>دوره في المصنع:</b> بيخلي المصنع يقدر يفضّي الماكينات بأمان ويعمل وردية جزئية وقت انقطاع الكهرباء، وبيمنع تلف الداي والبلت ميل من التوقف المفاجئ.</p>
+    <p><b>مكانه في الخط:</b> غرفة مولدات خارجية أو حاوية (Canopy) جنب غرفة الكهرباء، وكابلها رايح على لوحة التحويل ثم لوحة الطوارئ.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>تشغيل تجريبي أسبوعي على حمل، وتسجيل الحرارة والضغط والجهد والتردد</li><li>مستوى الزيت والزيت والفلاتر وساعات التشغيل</li><li>حالة البطارية والشاحن، وتجربة البدء على البطارية</li><li>مستوى الديزل وجودته وتاريخ آخر تعبئة</li><li>عمل لوحة ATS والتحويل والرجوع، وتجربة الإنذارات</li><li>تهوية الغرفة ومخرج العادم ومانع الصوت</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>عدم بدء بسبب بطارية ضعيفة أو شاحن تالف</li><li>سخونة أو انخفاض ضغط زيت عند التحميل الكامل</li><li>تردد غير ثابت (Governor) ما يسبب مشاكل في الدرايفات</li><li>انسداد فلتر ديزل أو وجود مياه في الخزان</li><li>ATS بايظ فبيخلي التحويل يدوي، ووقت الانقطاع بيطول</li></ul></div>
+    </div>
+  </div>
+</article></section><section id="sb"><div class="sechead"><h2>التحكم والتشغيل</h2><span>PLC ودرايفات وكابينة</span></div>
+<article class="card" id="c7" data-t="وحدة التحكم المنطقي (PLC) Programmable Logic Controller (PLC)">
+  <figure><img src="img/plc.jpg" alt="Programmable Logic Controller (PLC)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:S7300.JPG" target="_blank" rel="noopener">Ulli1105</a> — CC BY-SA 2.5</figcaption></figure>
+  <div class="body">
+    <div class="num">08</div>
+    <h3>وحدة التحكم المنطقي (PLC)<span>Programmable Logic Controller (PLC)</span></h3>
+    <p class="what">كمبيوتر صناعي فيه CPU ووحدات دخل/خرج (DI/DO/AI/AO) بتقرأ الحساسات وبتشغل الكونتاكتورات والدرايفات. أشهر العائلات: Siemens S7، Allen-Bradley، Delta، Mitsubishi.</p>
+    <p><b>دوره في المصنع:</b> بينفذ خطوات التشغيل: ترتيب بدء الماكينات، تتابع الأقفال (Interlock)، جرعات الوزن، التحكم في البلت ميل، والإنذارات. البرنامج هو اللي بيحدد سلوك المصنع.</p>
+    <p><b>مكانه في الخط:</b> جوه كابينة التحكم في غرفة التحكم أو جنب خط الإنتاج، وبيتوصل بالحساسات بكابلات Signal.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>نسخة احتياطية من البرنامج (Backup) بعد أي تعديل</li><li>حالة لمبات الدخل/الخرج ومطابقتها للحساسات</li><li>حرارة الكابينة والتهوية وسلامة مصدر التغذية UPS</li><li>شد أطراف التوصيل وفحص كابلات الشبكة (Profinet/Modbus)</li><li>مراجعة الإنذارات المسجلة وأسباب التوقفات</li><li>بطارية الـ CPU أو الذاكرة إن وجدت</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>مدخل أو مخرج محروق بسبب ماس كهربي أو تحميل زيادة</li><li>فقدان برنامج أو إعدادات بعد انقطاع كهرباء بدون UPS</li><li>تشويش على كابلات الإشارة يسبب قراءات غلط</li><li>توقف PLC في وضع STOP بسبب خطأ برمجي أو وحدة معطلة</li><li>حرارة عالية داخل الكابينة تسبب توقفات متكررة</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c8" data-t="كابينة التحكم وشاشة التشغيل Control Cabinet &amp; HMI">
+  <figure><img src="img/cabinet.jpg" alt="Control Cabinet &amp; HMI" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Electrical-engineer-control-plc.jpg" target="_blank" rel="noopener">Combustion2016</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">09</div>
+    <h3>كابينة التحكم وشاشة التشغيل<span>Control Cabinet &amp; HMI</span></h3>
+    <p class="what">كابينة معدنية جواها PLC، مصادر تغذية 24 فولت، ريليهات، قواطع صغيرة، طرف توصيل، ومفاتيح اختيار، وشاشة HMI (Touch panel).</p>
+    <p><b>دوره في المصنع:</b> هي واجهة المشغل: منها يشغل ويوقف الخط ويشوف الإنذارات والقراءات. وجواها بيتوزع التحكم على كل الماكينات.</p>
+    <p><b>مكانه في الخط:</b> غرفة التحكم أو منصة التشغيل جنب الخط، بأبواب زجاجية ومؤشرات واضحة.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>نظافة الكابينة وسلامة مراوح التهوية أو التكييف</li><li>عمل مصدر 24V والاحتياطي، وقياس الجهد تحت الحمل</li><li>تسمية الأسلاك والريليهات ومراجعة المخططات</li><li>اختبار أزرار الطوارئ والإيقاف، والتأكد إنها بتفصل فعليًا</li><li>عمل شاشة HMI واللمس، ونسخة إعداداتها</li><li>إحكام أبواب الكابينة (IP) في الأماكن الترابية</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>تراكم تراب أعلاف داخل الكابينة يسبب حرارة وقصر</li><li>مصدر 24V محروق فيوقف الحساسات كلها</li><li>لمس الشاشة مش شغال أو كابلاتها مرتخية</li><li>أزرار طوارئ متوصلة بشكل غلط ومش بتفصل الماكينة</li><li>رطوبة داخل الكابينة تسبب صدأ وتلامس</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c9" data-t="الدرايف (VFD / إنفرتر) Variable Frequency Drive (VFD)">
+  <figure><img src="img/vfd.jpg" alt="Variable Frequency Drive (VFD)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Variable_Frequency_Drive_(VFD)_-_7.jpeg" target="_blank" rel="noopener">Suyash.dwivedi</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">10</div>
+    <h3>الدرايف (VFD / إنفرتر)<span>Variable Frequency Drive (VFD)</span></h3>
+    <p class="what">جهاز بيحوّل الكهرباء الثابتة (50 هرتز) لتردد متغير لضبط سرعة الموتور. فيه دايرة قدرة (Rectifier + DC bus + IGBT) ودايرة تحكم، ومخرجاته 0–50 هرتز أو أكثر.</p>
+    <p><b>دوره في المصنع:</b> بيتحكم في سرعة السيور والليفت والتغذية للبلت ميل، وبيوفر طاقة، وبيقلل صدمة البدء. وفي البلت ميل بيمنع انسداد الداي.</p>
+    <p><b>مكانه في الخط:</b> جوه لوحة MCC أو على حامل جنب الماكينة، بكابل تغذية وكابل موتور وكابل تحكم.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قراءة التيار والجهد والتردد وساعات التشغيل</li><li>حرارة المشتت والمراوح ونظافة فلاتر التبريد</li><li>شد أطراف كابل الموتور (أشهر سبب لتلف الدرايف)</li><li>إعدادات الرامب (وقت التسارع والتباطؤ) والحد الأقصى للتيار</li><li>تأريض الكابل الدرع من الطرفين حسب التصميم</li><li>نسخة من الإعدادات (Parameters) محفوظة</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>خطأ Overcurrent عند بدء حمل ثقيل أو رامب قصير</li><li>خطأ Overvoltage عند التباطؤ السريع</li><li>تلف IGBT بسبب ماس أو سوء تأريض</li><li>سخونة وتوقف بسبب تراب على المشتت</li><li>تشويش على الحساسات من كابل موتور غير مدرع</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c10" data-t="سوفت ستارتر Soft Starter">
+  <figure><img src="img/soft.jpg" alt="Soft Starter" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Siemens_soft_starter.jpg" target="_blank" rel="noopener">ZianMan</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">11</div>
+    <h3>سوفت ستارتر<span>Soft Starter</span></h3>
+    <p class="what">جهاز بيقلل تيار بدء الموتور عن طريق تقليل الجهد تدريجيًا في أول ثواني التشغيل، وبعدين بيدّي جهد كامل (أو بيتجاوز نفسه Bypass).</p>
+    <p><b>دوره في المصنع:</b> بيستخدم مع الموتورات الكبيرة اللي مش محتاجة تغيير سرعة مستمر، زي مراوح كبيرة أو سيور، عشان يقلل هبوط الجهد وصدمة الميكانيكا.</p>
+    <p><b>مكانه في الخط:</b> جوه لوحة MCC، وبيبقى بديل أرخص من الدرايف في الموتورات الثابتة السرعة.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>ضبط وقت الرامب وتيار البدء المناسبين للحمل</li><li>حرارة الجهاز والتهوية حواليه</li><li>حالة الكونتاكتور الـ Bypass إن وجد</li><li>شد أطراف الدخل والخرج</li><li>قراءة الأعطال المسجلة بعد كل توقف</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>فصل على Overload بسبب ضبط تيار البدء غلط</li><li>Bypass مش بيلقط فيفضل الجهاز سخن ويقف</li><li>تلف الثايرستور من حرارة أو ماس</li><li>بدء متقطع بسبب إشارة تحكم مرتخية</li></ul></div>
+    </div>
+  </div>
+</article></section><section id="sc"><div class="sechead"><h2>الماكينات والموتورات</h2><span>قلب خط الإنتاج</span></div>
+<article class="card" id="c11" data-t="الموتور الحثي ثلاثي الأوجه Three-Phase Induction Motor">
+  <figure><img src="img/motor.jpg" alt="Three-Phase Induction Motor" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Silniki_by_Zureks.jpg" target="_blank" rel="noopener">Zureks</a> — CC BY-SA 3.0</figcaption></figure>
+  <div class="body">
+    <div class="num">12</div>
+    <h3>الموتور الحثي ثلاثي الأوجه<span>Three-Phase Induction Motor</span></h3>
+    <p class="what">الموتور اللي بيلف الماكينات: 380–400 فولت، 50 هرتز، قدرات من 1.5 ك.و لحد 250 ك.و وأكثر. بيتركب مع صندوق أطراف (Terminal box) وجيربوكس أو سير.</p>
+    <p><b>دوره في المصنع:</b> هو العضلة في كل خط: بيلف الهامر ميل، البلت ميل، السيور، الليفت، الكولر ومراوح الفلاتر. أي مشكلة فيه بتوقف خط كامل.</p>
+    <p><b>مكانه في الخط:</b> ملزوق على الماكينة نفسها أو على قاعدة جنبها، وبيتغذى من لوحة MCC بكابل مباشر أو من درايف.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قراءة التيار لكل فاز ومقارنته بالتيار المقنن على اللوحة</li><li>حرارة الجسم والبيرنج باللمس أو بمسدس حراري</li><li>صوت واهتزاز البيرنج، وحالة الشحم (Lubrication)</li><li>عزل الملفات (Megger) عند الشك، وقبل التشغيل بعد إصلاح</li><li>شد أطراف صندوق الأطراف وسلامة الكابل والجوانات</li><li>اتجاه الدوران وتوافق الموتور مع الحمل (Belt alignment)</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>سخونة زيادة بسبب تحميل أو تهوية مسدودة بالتراب</li><li>انخفاض عزل الملفات بسبب رطوبة أو قدم العمر</li><li>تلف بيرنج من عدم تشحيم أو عدم توازن الحمل</li><li>اهتزاز من سوء استقامة الكبل أو ارتخاء القاعدة</li><li>تيار غير متوازن على الفازات بسبب مشكلة في التغذية أو الملف</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c12" data-t="الهامر ميل (الطاحونة) Hammermill">
+  <figure><img src="img/hammer.jpg" alt="Hammermill" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Hammer_Mill_Feed_Grinder.jpg" target="_blank" rel="noopener">RICHI Machinery</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">13</div>
+    <h3>الهامر ميل (الطاحونة)<span>Hammermill</span></h3>
+    <p class="what">طاحونة بمطارق دوارة جوه غرفة سحق، بتحول الحبوب والكسب لمادة ناعمة بمقاس محدد حسب الغربال (Sieve) المتركب.</p>
+    <p><b>دوره في المصنع:</b> أول مرحلة في التصنيع: بتحضّر الخامة الناعمة اللي هتتخلط وتتضغط بعد كده. نعومة الطحن بتأثر على جودة البلت وعلى حمل البلت ميل.</p>
+    <p><b>مكانه في الخط:</b> أول الخط بعد استلام الخامات والصوامع، وغالبًا فوقها مغناطيس وشريحة تنظيف.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>حالة المطارق والغربال: تآكل، ثقوب، اتزان</li><li>شد مسامير المطارق واتزان الروتور</li><li>حرارة بيرنجات عمود الروتور</li><li>تيار الموتور ومقارنته بالحمل الطبيعي</li><li>عمل الفيدر (Feeder) وانتظام التغذية</li><li>حالة الفلتر والشفط (Aspiration) ونظافة مجرى الهوا</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>اهتزاز شديد من عدم اتزان المطارق أو كسر مطرقة</li><li>سخانة بيرنج من زيادة التغذية أو قلة التشحيم</li><li>تلف الغربال واختلاف نعومة الطحن</li><li>توقف الموتور على أوفرلود بسبب تغذية زائدة أو جسم غريب</li><li>انسداد مجرى الهوا وتراكم التراب في الغرفة</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c13" data-t="المكيّف (إضافة البخار) Conditioner (Steam Conditioning)">
+  <figure><img src="img/conditioner.jpg" alt="Conditioner (Steam Conditioning)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Pellet_mill.jpg" target="_blank" rel="noopener">RICHI Machinery</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">14</div>
+    <h3>المكيّف (إضافة البخار)<span>Conditioner (Steam Conditioning)</span></h3>
+    <p class="what">أسطوانة أفقية بتدخلها المادة الناعمة وتتعرض لبخار مباشر، فترتفع الحرارة والرطوبة وتطرى النشا قبل الضغط.</p>
+    <p><b>دوره في المصنع:</b> من غير التكييف البلت بيطلع مفتت وغباره كتير. البخار بيلين الخامة وبيخلي الضغط في الداي أنجح وأقل استهلاكًا للطاقة.</p>
+    <p><b>مكانه في الخط:</b> فوق البلت ميل مباشرة، وبيغذيها بمادة مكيفة عبر ناقل أو بالسقوط المباشر.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>ضغط وحرارة البخار الداخل ودرجة حرارة الخروج من المكيف</li><li>سلامة صمام البخار ومصيدة التكثيف (Steam trap)</li><li>سرعة عمود التقليب وشد الريش</li><li>عدم وجود تكثيف مياه يخلي المادة تعجن</li><li>حرارة وضغط البويلر أو مصدر البخار</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>بخار مبلل أو قليل يسبب بلت ضعيف ومفتت</li><li>مصيدة تكثيف بايظة تسبب مياه في الخامة</li><li>انسداد مدخل البخار بالشوائب</li><li>تسريب بخار من الجوانات والحشو</li><li>سخانة زيادة تجعل الخامة تلتصق وتنسد</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c14" data-t="البلت ميل (مكبس الأعلاف) Pellet Mill">
+  <figure><img src="img/pelletmill.jpg" alt="Pellet Mill" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Animal_Feed_Pellet_Machine.jpg" target="_blank" rel="noopener">RICHI Machinery</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">15</div>
+    <h3>البلت ميل (مكبس الأعلاف)<span>Pellet Mill</span></h3>
+    <p class="what">ماكينة ضغط كبيرة: داي دائري (Ring die) بيلف وبضغط البكرات (Rollers) على الخامة جواه، فبتخرج من الثقوب بليت أسطواني، ويتقص بمقص على طول محدد.</p>
+    <p><b>دوره في المصنع:</b> قلب مصنع الأعلاف: بيحوّل الخامة الناعمة لمنتج نهائي متماسك. هنا بيتحدد إنتاج المصنع بالطن/ساعة وجودة البلت.</p>
+    <p><b>مكانه في الخط:</b> آخر مرحلة التصنيع قبل التبريد والتعبئة، وفوقها المكيف وتحتها مباشرة الكولر.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>حالة الداي: سماكة الجدار، انسداد الثقوب، التآكل</li><li>حالة البكرات وضبط الخلوص بينها وبين الداي</li><li>شد وضبط سكاكين القص وطول البلت</li><li>تيار الموتور الرئيسي كأفضل مؤشر للحمل</li><li>التزييت المركزي وحالة الشحوم في البكرات</li><li>التغذية والمكيف قبل البدء: أي بدء على داي بارد يستهلك تيار عالي</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>انسداد ثقوب الداي بسبب رطوبة أو شوائب</li><li>تلف البكرات من خلوص غلط أو جسم معدني داخل الخامة</li><li>فصل الموتور على Overload بسبب تغذية زائدة</li><li>بلت مفتت بسبب بخار ناقص أو خامة خشنة</li><li>اهتزاز من عدم اتزان الداي أو ارتخاء التثبيت</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c15" data-t="الداي والبكرات (قطع التلامس) Ring Die &amp; Rollers">
+  <figure><img src="img/die.jpg" alt="Ring Die &amp; Rollers" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Ring_die_on_pellet_mill.jpg" target="_blank" rel="noopener">RICHI Manufacture</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">16</div>
+    <h3>الداي والبكرات (قطع التلامس)<span>Ring Die &amp; Rollers</span></h3>
+    <p class="what">الداي أسطوانة ستانلس سميكة مثقبة بثقوب بمقاسات مختلفة (2–8 مم)، والبكرات بيلفوا على السطح الداخلي للداي.</p>
+    <p><b>دوره في المصنع:</b> هم القطعة اللي بتحدد شكل البلت ومعدل الإنتاج، وبيتغيروا حسب نوع العلف ومقاس البلت المطلوب.</p>
+    <p><b>مكانه في الخط:</b> جوه البلت ميل، وبيتفكوا لصيانة دورية كل فترة حسب ساعات التشغيل.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قياس سماكة جدار الداي وقطر الثقوب</li><li>فحص البكرات: تآكل السطح، دوران حر بدون خشونة</li><li>ضبط الخلوص بين البكرة والداي حسب دليل الشركة</li><li>تسجيل ساعات التشغيل لكل داي لمقارنة الإنتاجية</li><li>التخزين الصحيح للداي الاحتياطي (زيوت واقية، مكان جاف)</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>تآكل الداي وزيادة استهلاك الطاقة مع نقص الإنتاج</li><li>انسداد جزء من الثقوب فيقل الإنتاج ويعلو التيار</li><li>تلف سطح البكرة من حرارة أو خلوص قليل</li><li>كسر سن أو مسمار في الداي بسبب جسم معدني</li><li>تآكل غير متساوٍ بسبب توزيع تغذية غير منتظم</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c16" data-t="الكولر (تبريد البلت) Counterflow Cooler">
+  <figure><img src="img/cooler.jpg" alt="Counterflow Cooler" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Pellet_Cooler.jpg" target="_blank" rel="noopener">RICHI Manufacture</a> — CC BY 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">17</div>
+    <h3>الكولر (تبريد البلت)<span>Counterflow Cooler</span></h3>
+    <p class="what">برج أو صندوق تبريد بيهوا الجو عكس اتجاه حركة البلت الساخن، فبيبرد البلت تدريجيًا وبيشيل الرطوبة الزائدة.</p>
+    <p><b>دوره في المصنع:</b> البلت بيطلع من المكبس بحرارة 70–90° م ورطوبة عالية. من غير تبريد صح، البلت بيتكسر في التخزين وبيتعفن.</p>
+    <p><b>مكانه في الخط:</b> تحت البلت ميل مباشرة، وبعده سير ناقل للتعبئة أو الصوامع.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>حرارة البلت الخارج مقارنة بجو المصنع (فرق 5–10° م)</li><li>عمل المراوح واتجاه الهوا وسلامة الشفاط</li><li>حالة الريش المتحركة (Discharge) وانتظام التفريغ</li><li>انسداد فتحات الهوا بغبار البلت</li><li>مستوى التحميل في الكولر ووقت التبريد</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>بلت ساخن بسبب مروحة ضعيفة أو سير مقلوب</li><li>تكسر البلت من تبريد مفاجئ أو تحميل زيادة</li><li>انسداد التفريغ وتكدس البلت</li><li>رطوبة عالية في البلت بسبب هوا رطب أو تبريد غير كافي</li><li>اهتزاز أو صوت في المراوح من اتزان أو بيرنج</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c17" data-t="السير الناقل Belt Conveyor">
+  <figure><img src="img/conveyor.jpg" alt="Belt Conveyor" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Conveyor_system_in_a_factory.jpg" target="_blank" rel="noopener">falco</a> — CC0</figcaption></figure>
+  <div class="body">
+    <div class="num">18</div>
+    <h3>السير الناقل<span>Belt Conveyor</span></h3>
+    <p class="what">سير مطاطي على بكرات (Rollers) بيتحرك بموتور وجيربوكس، وبينقل الخامة أو البلت أفقيًا أو بميل بسيط.</p>
+    <p><b>دوره في المصنع:</b> بيربط مراحل الخط ببعضها: من الطاحونة للخلاط، ومن الكولر للتعبئة. سرعته بتحدد معدل التغذية.</p>
+    <p><b>مكانه في الخط:</b> بين الماكينات على مسارات أفقية، وبيمر على أجهزة وزن أو مغناطيس أحيانًا.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>استقامة السير وعدم ميله لجهة (Tracking)</li><li>شد السير وحالة الوصلات والمسامير</li><li>حالة البكرات ودورانها الحر</li><li>نظافة الأسطوانة (Pulley) وإزالة الخامة الملتصقة</li><li>حالة السكيب (Scraper) وحواف منع التناثر</li><li>تيار الموتور وسرعة السير</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>السير بيميل ويحك في الهيكل بسبب بكرات مش متوازية</li><li>انزلاق السير على الأسطوانة بسبب شد ضعيف أو رطوبة</li><li>تمزق السير من جسم حاد أو حرارة</li><li>توقف البكرات (Seized roller) وزيادة الحمل على الموتور</li><li>تراكم خامة في الأسفل يسبب احتكاك وانسداد</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c18" data-t="الناقل الحلزوني (السكرو) Screw Conveyor (Auger)">
+  <figure><img src="img/screw.jpg" alt="Screw Conveyor (Auger)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Screw_conveyor_auger_screw.jpg" target="_blank" rel="noopener">RICHI Manufacture</a> — CC BY 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">19</div>
+    <h3>الناقل الحلزوني (السكرو)<span>Screw Conveyor (Auger)</span></h3>
+    <p class="what">ماسورة أو حوض فيه حلزون (Auger) بيلف وينقل الخامة للأمام بكمية ثابتة نسبيًا.</p>
+    <p><b>دوره في المصنع:</b> بيستخدم في المسافات القصيرة والتغذية المنتظمة: من الصومعة للطاحونة، أو من الخلاط للماكينة، وبيعتبر مغذي (Feeder) أكتر من ناقل.</p>
+    <p><b>مكانه في الخط:</b> تحت الصوامع والخزانات وأمام الماكينات، وأفقي أو بميل بسيط.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>حالة الحلزون وتآكل الحواف</li><li>الخلوص بين الحلزون والحوض</li><li>حالة البيرنجات ونهايات العمود (End bearings)</li><li>عدم وجود انسداد أو خامة متحجرة</li><li>شد الغطا وسلامة فتحات الفحص</li><li>حرارة واهتزاز الجيربوكس</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>انسداد بسبب خامة رطبة أو تغذية زيادة</li><li>تآكل الحلزون وتراجع معدل النقل</li><li>اهتزاز وتلف بيرنج من عدم استقامة</li><li>تسريب خامة من الجوانات والغطا</li><li>تلف عمود الحلزون عند وجود جسم صلب</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c19" data-t="الليفت (مصعد الدلاء) Bucket Elevator (Leg)">
+  <figure><img src="img/elevator.jpg" alt="Bucket Elevator (Leg)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Bechergurt_BMK.jpg" target="_blank" rel="noopener">BMK</a> — CC BY 3.0</figcaption></figure>
+  <div class="body">
+    <div class="num">20</div>
+    <h3>الليفت (مصعد الدلاء)<span>Bucket Elevator (Leg)</span></h3>
+    <p class="what">برج رأسي فيه سير أو جنزير عليه دلااء (Buckets) بترفع الخامة لفوق وتفرغها في المخرج العلوي بالطرد المركزي.</p>
+    <p><b>دوره في المصنع:</b> بيرفع الخامة والصوامع لأعلى نقطة في المبنى، عشان بعدها تنزل بالجاذبية على الماكينات. أي عطل فيه بيوقف الخط كله.</p>
+    <p><b>مكانه في الخط:</b> من قاعدة البرج (Boot) لفوق (Head)، وأحيانًا بطول المبنى كله.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>شد السير أو الجنزير واستقامته (Alignment)</li><li>حالة الدلااء ومسامير تثبيتها</li><li>حالة البكرة العلوية والسفلية والجوانات</li><li>مفتاح السرعة تحت الصفر (Zero-speed switch)</li><li>عمل مفتاح انحراف السير (Misalignment) ومانع الانفجار</li><li>تنظيف القاعدة وسلامة فتحة التفتيش</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>انزلاق السير على البكرة وعدم رفع الخامة</li><li>تمزق سير الليفت من جسم معدني أو تآكل</li><li>انسداد القاعدة (Choke) بسبب رجوع خامة أو رطوبة</li><li>سخونة بيرنج العلوي واهتزاز</li><li>توقف الليفت بسبب فصل مفتاح السرعة عند الحمل الزائد</li></ul></div>
+    </div>
+  </div>
+</article></section><section id="sd"><div class="sechead"><h2>أجهزة القياس والحساسات</h2><span>اللي بيقيس ويقول</span></div>
+<article class="card" id="c20" data-t="حساسات المستوى Level Sensors &amp; Switches">
+  <figure><img src="img/level.jpg" alt="Level Sensors &amp; Switches" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Ultrasonic_level_sensor_used_in_a_water_treatment_plant.jpg" target="_blank" rel="noopener">Z22</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">21</div>
+    <h3>حساسات المستوى<span>Level Sensors &amp; Switches</span></h3>
+    <p class="what">حساسات بتقيس ارتفاع الخامة في صومعة أو خزان: رادار أو ألتراسونيك للقياس المستمر، وريشة دوارة (Rotary paddle) أو كاباستيف للإنذار عند مستوى معين.</p>
+    <p><b>دوره في المصنع:</b> بتمنع الطفح (Overfill) وبتقول للـ PLC إن الصومعة فاضية أو مليانة، فبتنظم التغذية وتوقف النقل في الوقت الصح.</p>
+    <p><b>مكانه في الخط:</b> على سقف الصوامع والخزانات، والإنذارات على المستوى العالي والقاع.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قراءة الحساس ومقارنتها بقياس يدوي</li><li>نظافة السطح الحساس من الغبار</li><li>ضبط نقطة الإنذار واختبارها برفع/تنزيل يدوي</li><li>سلامة الكابل وتوصيله بالـ PLC</li><li>حالة الريشة الدوارة وموتورها (لو موجودة)</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>قراءة ثابتة أو غلط بسبب تراكم غبار على السطح</li><li>إنذار كاذب من اهتزاز أو ضبط حساس زيادة</li><li>ريشة دوارة واقفة بسبب خامة متحجرة</li><li>كابل مقطوع أو طرف مرتخي في صندوق التوصيل</li><li>تداخل من كابلات القوى القريبة</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c21" data-t="حساس/ناقل الضغط Pressure Transmitter">
+  <figure><img src="img/pressure.jpg" alt="Pressure Transmitter" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Pressure_transmitter_SIEMENS.jpg" target="_blank" rel="noopener">ZianMan</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">22</div>
+    <h3>حساس/ناقل الضغط<span>Pressure Transmitter</span></h3>
+    <p class="what">جهاز بيحول الضغط لاشارة 4–20 مللي أمبير أو 0–10 فولت للـ PLC. بيستخدم لقياس ضغط الهوا في الفلاتر، ضغط البخار، وضغط الهوا المضغوط.</p>
+    <p><b>دوره في المصنع:</b> بيراقب ضغط فلاتر الغبار (لما يزيد يبقى الفلتر مسدود)، وضغط البخار للمكيف، وضغط شبكة الهوا المضغوط اللي بتشغل الصمامات.</p>
+    <p><b>مكانه في الخط:</b> على ماسورة أو على جسم الفلتر، وبيتوصل بكابل Signal للكابينة.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قراءة الجهاز ومقارنتها بمقياس ميكانيكي (Gauge) جنبه</li><li>تصفير الجهاز (Zero) عند عدم وجود ضغط</li><li>حالة وصلة الضغط (Impulse line) وعدم سددها</li><li>سلامة الكابل والإشارة عند الـ PLC</li><li>معايرة الجهاز (Calibration) سنويًا</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>قراءة صفر ثابت بسبب وصلة مسدودة أو صمام مقفول</li><li>قراءة عالية كاذبة من رطوبة أو تلف الديافرام</li><li>إشارة متقطعة من كابل مرتخي</li><li>انحراف المعايرة مع الوقت</li><li>تلف الجهاز من ضغط أعلى من المدى</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c22" data-t="حساس القرب الحثي Inductive Proximity Switch">
+  <figure><img src="img/proximity.jpg" alt="Inductive Proximity Switch" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Pepperl%2BFuchs_inductive_proximity_switch_3RG4113-3AG33-PF.jpg" target="_blank" rel="noopener">Lucasbosch</a> — CC BY-SA 3.0</figcaption></figure>
+  <div class="body">
+    <div class="num">23</div>
+    <h3>حساس القرب الحثي<span>Inductive Proximity Switch</span></h3>
+    <p class="what">حساس بدون تلامس بيكشف وجود جسم معدني في مدى صغير (2–15 مم) وبيطلع إشارة للـ PLC. النسخة الحثية للمعادن، والسعوية (Capacitive) للمواد الأخرى.</p>
+    <p><b>دوره في المصنع:</b> بيعدّ البلت أو الأكياس، وبيتحقق من دوران عمود أو وجود جسم في مكانه، وبيوقف الخط لو حاجة مش موجودة.</p>
+    <p><b>مكانه في الخط:</b> مثبت على هيكل الماكينة قريب من هدف معدني بيدور أو بيعدي.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>مسافة التثبيت عن الهدف (Sensing distance)</li><li>نظافة السطح وعدم تراكم غبار أو شحم</li><li>عمل لمبة الحساس عند مرور الهدف</li><li>سلامة الكابل والموصل (M12)</li><li>ضبط الحساس على PLC ومقارنة القراءة بالواقع</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>إشارة متقطعة بسبب مسافة كبيرة أو هدف غير مناسب</li><li>تلف الحساس من مطرقة أو حرارة أو ماس</li><li>تراكم تراب يمنع الإحساس</li><li>كابل مقطوع عند الموصل بسبب الحركة المتكررة</li><li>تداخل مع حساس آخر قريب (Mutual interference)</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c23" data-t="عدّاد التصرف (Flow Meter) Flow Meter">
+  <figure><img src="img/flow.jpg" alt="Flow Meter" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%81%D1%85%D0%BE%D0%B4%D0%BE%D0%BC%D0%B5%D1%80_%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%B0%D0%B3%D0%BD%D0%B8%D1%82%D0%BD%D1%8B%D0%B9.jpg" target="_blank" rel="noopener">ASDFS</a> — CC BY-SA 3.0</figcaption></figure>
+  <div class="body">
+    <div class="num">24</div>
+    <h3>عدّاد التصرف (Flow Meter)<span>Flow Meter</span></h3>
+    <p class="what">جهاز بيقيس كمية السائل أو الغاز اللي بيمر في ماسورة في وحدة الزمن: كهرومغناطيسي، تربيني، أو كتلي حسب التطبيق.</p>
+    <p><b>دوره في المصنع:</b> في مصنع الأعلاف بيستخدم لقياس مياه الترطيب أو البخار أو الديزل، وبيتحول لجرعة (Liters per batch) في وصفات الخلط.</p>
+    <p><b>مكانه في الخط:</b> على ماسورة التغذية، بشرط مسافة مستقيمة قبل وبعد الجهاز حسب دليل الشركة.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قراءة العدّاد الكلي والتصرف اللحظي</li><li>التأكد إن الماسورة مليانة سائل ومفيش هوا</li><li>معايرة الجهاز بمقارنة حجم معروف</li><li>سلامة التأريض (مهم جدًا في الكهرومغناطيسي)</li><li>حالة البطارية في العدادات المستقلة</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>قراءة صفر بسبب هوا في الماسورة أو انسداد</li><li>قراءة غير منتظمة من تأريض ضعيف</li><li>انحراف المعايرة مع الوقت</li><li>تلف بطانة الجهاز من مواد كيميائية</li><li>تسريب من الجوانات</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c24" data-t="حساس الحرارة (RTD / ثيرموكابل) RTD / Thermocouple (Temperature)">
+  <figure><img src="img/rtd.jpg" alt="RTD / Thermocouple (Temperature)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:3_wire_PT100_Sensor.jpg" target="_blank" rel="noopener">Suyash Dwivedi</a> — CC BY-SA 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">25</div>
+    <h3>حساس الحرارة (RTD / ثيرموكابل)<span>RTD / Thermocouple (Temperature)</span></h3>
+    <p class="what">حساس حرارة بمقاومة بلاتينية (Pt100/Pt1000) أو ثيرموكابل، بيركب في غلاف معدني (Thermowell) وبيقرأ للـ PLC أو مؤشر.</p>
+    <p><b>دوره في المصنع:</b> بيراقب حرارة البخار، حرارة البلت ميل، حرارة الموتورات الكبيرة، وحرارة الزيت في المحول.</p>
+    <p><b>مكانه في الخط:</b> في الماسورة أو جسم الماكينة، والكابل بيمشي في مسار منفصل عن القوى.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>قراءة الحساس ومقارنتها بترمومتر مرجعي</li><li>سلامة الغلاف (Thermowell) وعدم تلامسه مع جسم ساخن</li><li>مقاومة الحساس (100 أوم عند 0° لـ Pt100) للتأكد من سلامته</li><li>نظافة الأطراف في صندوق التوصيل</li><li>عزل الكابل وتأريض الدرع من ناحية واحدة</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>قراءة غير منطقية (مفتوح أو قصر) بسبب كابل مقطوع</li><li>انحراف القراءة بسبب تلامس الحساس بجسم غير مقصود</li><li>استجابة بطيئة بسبب غلاف سميك أو ملوث</li><li>تلف الحساس من حرارة أعلى من المدى</li><li>تداخل كهربي يسبب قراءات متقطعة</li></ul></div>
+    </div>
+  </div>
+</article></section><section id="se"><div class="sechead"><h2>المرافق والإضاءة</h2><span>الصوامع والغبار والنور</span></div>
+<article class="card" id="c25" data-t="إضاءة المصنع (High Bay) Industrial Lighting">
+  <figure><img src="img/lighting.jpg" alt="Industrial Lighting" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Walmart_Supercenter_in_Staunton,_Virginia_during_lighting_upgrade_02.jpg" target="_blank" rel="noopener">Ben Schumin</a> — CC BY-SA 2.0</figcaption></figure>
+  <div class="body">
+    <div class="num">26</div>
+    <h3>إضاءة المصنع (High Bay)<span>Industrial Lighting</span></h3>
+    <p class="what">وحدات إضاءة LED عالية (High bay) أو فلود لايت، بتعلق على ارتفاع 4–10 متر وبتدي إضاءة قوية في المساحات الكبيرة.</p>
+    <p><b>دوره في المصنع:</b> الإضاءة الصح بتقلل الحوادث وبتخلي رؤية أجزاء الماكينة والحساسات واضحة، وهي مطلوبة بمستوى إضاءة محدد (Lux) في كل منطقة.</p>
+    <p><b>مكانه في الخط:</b> معلقة في سقف الصالة والممرات، في دوائر منفصلة عن دوائر الماكينات.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>مستوى الإضاءة (Lux) في مناطق العمل والممرات</li><li>عمل الوحدات وعدد المحروق منها</li><li>حالة التعليق والسلاسل وعدم وجود اهتزاز</li><li>سلامة التغذية والحماية (قاطع مستقل لكل دائرة)</li><li>نظافة العدسة والغبار عليها</li><li>الإضاءة الاحتياطية على مخارج الطوارئ</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>وحدات مطفية بسبب درايف داخلي تالف</li><li>وميض بسبب مصدر تغذية أو توصيل مرتخي</li><li>انخفاض شدة الإضاءة من تراكم الغبار</li><li>حرارة زيادة بسبب تعليق في مكان محصور التهوية</li><li>فصل الدائرة بسبب رطوبة أو ماس في التعليق</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c26" data-t="الصوامع والخزانات Silos &amp; Storage">
+  <figure><img src="img/silo.jpg" alt="Silos &amp; Storage" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Gifford,_IL_silo_and_grain_elevator.jpg" target="_blank" rel="noopener">TheTechnician27</a> — CC0</figcaption></figure>
+  <div class="body">
+    <div class="num">27</div>
+    <h3>الصوامع والخزانات<span>Silos &amp; Storage</span></h3>
+    <p class="what">صوامع صاج مجلفن أو خرسانية لتخزين الحبوب والخامات، بترتفع لمستوى عالي عشان الخامة تنزل بالجاذبية للماكينات.</p>
+    <p><b>دوره في المصنع:</b> بتخزن الخامات بكميات كبيرة وبتدي تغذية منتظمة للخط. فوقها حساسات مستوى وفلتر تنفيس، وتحتها سكرو أو بوبيل فيدر.</p>
+    <p><b>مكانه في الخط:</b> برج التخزين في أول المصنع وأحيانًا فوق الماكينات مباشرة.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>حالة الصومعة من ناحية الصدأ والتسريب</li><li>عمل حساس المستوى وفلتر التنفيس (Vent filter)</li><li>حالة السكرو أو الفيدر تحت الصومعة</li><li>سلامة السلالم والحواجز والحماية من السقوط</li><li>فحص الخامة من حيث الرطوبة والتعفن</li><li>تأريض الصومعة والحماية من الصواعق</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>انسداد مخرج الصومعة بسبب رطوبة أو تحجر الخامة</li><li>تسريب مياه من الفتحات أو السقف</li><li>صدأ في الألواح المجلفنة يسبب ثقوب</li><li>حساس مستوى بايظ يسبب طفح أو تغذية مقطوعة</li><li>تراكم تراب على فلتر التنفيس يسبب ضغط وانسداد</li></ul></div>
+    </div>
+  </div>
+</article>
+<article class="card" id="c27" data-t="فلتر الغبار (Bag Filter) Dust Collector (Bag Filter)">
+  <figure><img src="img/dust.jpg" alt="Dust Collector (Bag Filter)" loading="lazy">
+    <figcaption>صورة: <a href="https://commons.wikimedia.org/wiki/File:Pulse_Dust_Collector.jpg" target="_blank" rel="noopener">RICHI Manufacture</a> — CC BY 4.0</figcaption></figure>
+  <div class="body">
+    <div class="num">28</div>
+    <h3>فلتر الغبار (Bag Filter)<span>Dust Collector (Bag Filter)</span></h3>
+    <p class="what">فلتر بأكياس قماشية أو كارتريدج، بيسحب الهوا من الماكينات وبيحبس الغبار، وبيتنضف بضربات هوا مضغوط (Pulse jet).</p>
+    <p><b>دوره في المصنع:</b> الغبار في مصنع الأعلاف خطر انفجار وبيضر صحة العاملين. الفلتر بيحافظ على بيئة العمل وبيحمي المراوح والماكينات من التراب.</p>
+    <p><b>مكانه في الخط:</b> على أسطح الصوامع والطاحونة ومناطق الخلط، وبيتوصل بالماكينات بمواسير شفط.</p>
+    <div class="cols">
+      <div class="col ok"><h4>المهندس بيتأكد من إيه</h4><ul><li>فرق الضغط (Differential pressure) قبل وبعد الفلتر</li><li>عمل صمامات الهوا المضغوط والتوقيت بين الضربات</li><li>حالة الأكياس وعدد الممزق منها</li><li>تنزيل الغبار من الحوض (Hopper) وعدم تراكمه</li><li>ضغط الهوا المضغوط وسلامة الفلتر الرئيسي</li><li>سلامة مانع الشرر والانفجار إن وجد</li></ul></div>
+      <div class="col bad"><h4>أعطال شائعة</h4><ul><li>فرق ضغط عالي بسبب أكياس مسدودة أو رطوبة</li><li>غبار خارج من الفلتر بسبب كيس ممزق أو تثبيت سايب</li><li>توقف التنظيف بسبب صمام أو تايمر بايظ</li><li>تراكم غبار في الحوض يسبب انسداد وحرائق</li><li>اهتزاز المروحة أو تآكلها من الغبار</li></ul></div>
+    </div>
+  </div>
+</article></section>
+<div class="credits"><h2>مصادر الصور</h2>
+<p>كل الصور من Wikimedia Commons بتراخيص حرة (CC BY / CC BY-SA / CC0 / Public Domain)، والمصوّر والترخيص مكتوبين تحت كل صورة. الصور توضيحية للأجزاء، مش صور من مصنع بعينه.</p>
+<ul><li><a href="https://commons.wikimedia.org/wiki/File:Essential_Energy_(NSW)_pad_mount_distribution_transformer.jpg" target="_blank" rel="noopener">Radiotrefoil</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Motor_Control_Center_480_Volt.jpg" target="_blank" rel="noopener">Wtshymanski</a> — CC BY-SA 3.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Motor_control_center_(MCC).jpg" target="_blank" rel="noopener">Ami Abdul-rahman</a> — CC0</li><li><a href="https://commons.wikimedia.org/wiki/File:Power_cables.jpg" target="_blank" rel="noopener">Pawarbhushan</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Cable_tray_with_cables.jpg" target="_blank" rel="noopener">Wikimedia Commons contributor</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Digital_Earth_resistance_tester.jpg" target="_blank" rel="noopener">Powerfox</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Kirloskar_-_Silent_Diesel_Generator_Set_-_Mathura.jpg" target="_blank" rel="noopener">Rashmi Saletify</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:S7300.JPG" target="_blank" rel="noopener">Ulli1105</a> — CC BY-SA 2.5</li><li><a href="https://commons.wikimedia.org/wiki/File:Electrical-engineer-control-plc.jpg" target="_blank" rel="noopener">Combustion2016</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Variable_Frequency_Drive_(VFD)_-_7.jpeg" target="_blank" rel="noopener">Suyash.dwivedi</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Siemens_soft_starter.jpg" target="_blank" rel="noopener">ZianMan</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Silniki_by_Zureks.jpg" target="_blank" rel="noopener">Zureks</a> — CC BY-SA 3.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Hammer_Mill_Feed_Grinder.jpg" target="_blank" rel="noopener">RICHI Machinery</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Pellet_mill.jpg" target="_blank" rel="noopener">RICHI Machinery</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Animal_Feed_Pellet_Machine.jpg" target="_blank" rel="noopener">RICHI Machinery</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Ring_die_on_pellet_mill.jpg" target="_blank" rel="noopener">RICHI Manufacture</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Pellet_Cooler.jpg" target="_blank" rel="noopener">RICHI Manufacture</a> — CC BY 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Conveyor_system_in_a_factory.jpg" target="_blank" rel="noopener">falco</a> — CC0</li><li><a href="https://commons.wikimedia.org/wiki/File:Screw_conveyor_auger_screw.jpg" target="_blank" rel="noopener">RICHI Manufacture</a> — CC BY 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Bechergurt_BMK.jpg" target="_blank" rel="noopener">BMK</a> — CC BY 3.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Ultrasonic_level_sensor_used_in_a_water_treatment_plant.jpg" target="_blank" rel="noopener">Z22</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Pressure_transmitter_SIEMENS.jpg" target="_blank" rel="noopener">ZianMan</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Pepperl%2BFuchs_inductive_proximity_switch_3RG4113-3AG33-PF.jpg" target="_blank" rel="noopener">Lucasbosch</a> — CC BY-SA 3.0</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%81%D1%85%D0%BE%D0%B4%D0%BE%D0%BC%D0%B5%D1%80_%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%B0%D0%B3%D0%BD%D0%B8%D1%82%D0%BD%D1%8B%D0%B9.jpg" target="_blank" rel="noopener">ASDFS</a> — CC BY-SA 3.0</li><li><a href="https://commons.wikimedia.org/wiki/File:3_wire_PT100_Sensor.jpg" target="_blank" rel="noopener">Suyash Dwivedi</a> — CC BY-SA 4.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Walmart_Supercenter_in_Staunton,_Virginia_during_lighting_upgrade_02.jpg" target="_blank" rel="noopener">Ben Schumin</a> — CC BY-SA 2.0</li><li><a href="https://commons.wikimedia.org/wiki/File:Gifford,_IL_silo_and_grain_elevator.jpg" target="_blank" rel="noopener">TheTechnician27</a> — CC0</li><li><a href="https://commons.wikimedia.org/wiki/File:Pulse_Dust_Collector.jpg" target="_blank" rel="noopener">RICHI Manufacture</a> — CC BY 4.0</li></ul></div>
+</div>
+<footer>إعداد وتصميم <b>Eng Mostafa Ghanem</b> — دليل هندسي لمكونات الكهرباء في مصانع الأعلاف</footer>
+</body></html>
