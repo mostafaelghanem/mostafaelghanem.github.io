@@ -103,8 +103,8 @@ details[open] summary:before{content:"▾ "}
 <body>
 <header>
   <h1>Live Location Beacon</h1>
-  <p class="sub">تشارك مكانك مع ١٠ أشخاص انت تختارهم — لوحدهم، ومن غير ما تدوس حاجة</p>
-  <p class="note">كل فتحة بيحدد مكانك ويبعت للعشرة <b>تلقائي</b>. وفيه <b>رحلة</b>: تبدأها مرة، وتحفظ مكانين (مثال: البيت والمدرسة، أو الشغل والبيت)، وهو يبلغ لوحده لما توصل أو تخرج منهم، ويسيب سجل لليوم كله.</p>
+  <p class="sub">تشارك مكانك مع ١٠ أشخاص انت تختارهم — يدويًا من واتساب، أو بمحاولة إرسال آلية غير مضمونة</p>
+  <p class="note">كل مرة يحدد التطبيق موقعك. عند تفعيل الإرسال الآلي يحاول إرسال الرسالة للمفعّلين، لكن لا يستطيع تأكيد وصولها. المشاركة اليدوية تفتح واتساب لتراجع الرسالة وتضغط إرسال من رقمك. وفيه <b>رحلة</b>: تبدأها مرة، وتحفظ مكانين (مثال: البيت والمدرسة، أو الشغل والبيت)، والتطبيق يسجل الخروج والوصول ويحاول إرسال تنبيه، مع سجل لليوم كله.</p>
 </header>
 
 <nav>
@@ -127,7 +127,7 @@ details[open] summary:before{content:"▾ "}
 
   <div class="card">
     <button class="big" id="sendBtn">حدّد موقعي دلوقتي 📍</button>
-    <label class="sw mt"><input type="checkbox" id="autoChk"> أول ما أفتح التطبيق: حدّد الموقع وابعت تلقائي</label>
+    <label class="sw mt"><input type="checkbox" id="autoChk"> أول ما أفتح التطبيق: حدّد الموقع وحاول الإرسال تلقائيًا</label>
   </div>
 
   <div class="card">
@@ -138,7 +138,7 @@ details[open] summary:before{content:"▾ "}
       <button class="act" id="tripBtn">ابدأ رحلة 🚩</button>
       <button class="act ghost" id="tripEnd">اقفل الرحلة</button>
     </div>
-    <p class="sub" style="margin:8px 0 0" id="tripInfo">الرحلة = يوم بيتكرر: بيبلغ العشرة لوحده لما تخرج من مكان وتوصل التاني، ويسيب سجل بالوقت.</p>
+    <p class="sub" style="margin:8px 0 0" id="tripInfo">الرحلة = يوم بيتكرر: التطبيق يسجل الخروج والوصول ويحاول إرسال تنبيه للعشرة. وصول الرسائل غير مضمون.</p>
     <div id="placesBox" class="mt"></div>
     <div id="timelineBox" class="mt"></div>
     <button class="act ghost wide mt" id="sendTrip">ابعت سجل الرحلة للعشرة</button>
@@ -162,7 +162,7 @@ details[open] summary:before{content:"▾ "}
         <button class="act ghost wide" id="wakeBtn" style="padding:10px 8px;font-size:13px">خليها منورة</button>
       </div>
     </div>
-    <p class="sub" style="margin:8px 0 0">التحديث بيتبعت لوحده وانت في الطريق. لازم التطبيق يفضل مفتوح — لو قفلته، التتبع بيقف.</p>
+    <p class="sub" style="margin:8px 0 0">التطبيق يحاول إرسال تحديثات وأنت في الطريق. لازم يفضل مفتوح — لو قفلته، التتبع بيقف. الإرسال نفسه مش مضمون.</p>
     <div id="trailBox" class="mt"></div>
   </div>
 
@@ -177,8 +177,9 @@ details[open] summary:before{content:"▾ "}
 </section>
 <section id="tab-auto">
   <div class="card">
-    <h2>إرسال من غير أي نقرة <small id="cbState" dir="ltr">0 / 10</small></h2>
-    <p class="sub" style="margin:0">الطريق الافتراضي <b>CallMeBot</b>: بوت واتساب مجاني، من غير حساب بزنس ولا توكن. بيبعت رسالة لكل واحد من العشرة على واتسابه، والرسالة بتفضل محفوظة عند واتساب لحد ما يفتح موبايله لو كان مقفول.</p>
+    <div class="warnbox" style="margin-top:0"><b>تحذير مهم للخصوصية والأمان:</b> CallMeBot خدمة مجانية غير رسمية وغير تابعة لواتساب، وموقعها يذكر أن واجهتها المجانية للاستخدام الشخصي فقط. عند محاولة الإرسال، ينتقل نص الرسالة وإحداثيات موقعك ومفتاح الخدمة ضمن رابط الطلب إلى خوادم CallMeBot، وهي جهة خارجية. الصفحة لا تستطيع تأكيد وصول الرسالة، ومحاولة الإرسال التلقائي غير مضمونة. لا تعتمد عليها لمتابعة طفل أو كوسيلة الأمان الوحيدة. الأوثق أن تفتح واتساب بنفسك، تراجع المستلمين وتضغط إرسال من رقمك، ثم تتحقق من حالة الرسالة في واتساب. مجرد فتح التطبيق أو ظهور رد من الخدمة لا يثبت أن المستلم استلمها.</div>
+    <h2 style="margin-top:12px">محاولة إرسال تلقائي <small id="cbState" dir="ltr">0 / 10</small></h2>
+    <p class="sub" style="margin:0">الطريق الافتراضي <b>CallMeBot</b>: خدمة واتساب مجانية غير رسمية، من غير حساب بزنس ولا توكن. التطبيق يرسل طلبًا لكل شخص مفعّل، لكن الخدمة والصفحة لا تؤكدان وصول الرسالة.</p>
     <div id="cbInfo" class="mt"></div>
   </div>
 
@@ -200,12 +201,12 @@ details[open] summary:before{content:"▾ "}
   <div class="card">
     <h2>مفاتيح العشرة <small id="keysCount"></small></h2>
     <div id="keyList"><div class="empty">ضيف الأشخاص الأول من تبويب «الأشخاص».</div></div>
-    <p class="sub mt">زر «اختبر» بيفتح رد CallMeBot في تاب جديد: لو المفتاح صح هيكتب <span dir="ltr">Message sent</span>، ولو غلط <span dir="ltr">APIKey is invalid</span>. ده أضمن تأكيد لأن الصفحة نفسها مش بتقدر تقرا رد الخدمة.</p>
+    <p class="sub mt">زر «اختبر» بيفتح رد CallMeBot في تاب جديد: لو المفتاح صح هيظهر <span dir="ltr">Message sent</span>، ولو غلط <span dir="ltr">APIKey is invalid</span>. ظهور «Message sent» رد من الخدمة على الطلب، مش تأكيد إن المستلم استلم الرسالة؛ الصفحة لا تستطيع قراءة الرد أو تأكيد الوصول.</p>
   </div>
 
   <details>
-    <summary>Meta WhatsApp Cloud API (المتقدم — رسمي وبيتأكد من التسليم)</summary>
-    <p class="sub" style="margin:8px 0 0">الطريق الرسمي من واتساب نفسه: بيبعت من رقم بزنس، والتطبيق بيشوف نتيجة كل رسالة. محتاج حساب Meta Business وتوكن دائم وقالب معتمد بعد ٢٤ ساعة.</p>
+    <summary>Meta WhatsApp Cloud API (رسمي، ويعرض نتيجة طلب الإرسال)</summary>
+    <p class="sub" style="margin:8px 0 0">الطريق الرسمي من واتساب نفسه: يرسل من رقم بزنس ويعرض رد Meta على طلب الإرسال. هذا الرد لا يثبت أن المستلم استلم الرسالة. محتاج حساب Meta Business وتوكن دائم وقالب معتمد بعد ٢٤ ساعة.</p>
     <div id="apiInfo" class="mt"></div>
     <label class="f mt">Phone number ID</label>
     <input id="apiPhoneId" dir="ltr" placeholder="123456789012345" inputmode="numeric">
@@ -266,14 +267,14 @@ details[open] summary:before{content:"▾ "}
     <h2>إيه اللي تلقائي وإيه اللي مش ممكن</h2>
     <div class="kv"><span>تحديد الموقع بدقة عالية</span><b style="direction:rtl;color:var(--good)">تلقائي ✓</b></div>
     <div class="kv"><span>العنوان المكتوب</span><b style="direction:rtl;color:var(--good)">تلقائي ✓</b></div>
-    <div class="kv"><span>الإرسال للعشرة من غير أي نقرة</span><b style="direction:rtl;color:var(--good)">تلقائي ✓ (CallMeBot)</b></div>
-    <div class="kv"><span>الرسالة توصل لو موبايله مقفول</span><b style="direction:rtl;color:var(--good)">✓ واتساب بيحتفظ بيها</b></div>
-    <div class="kv"><span>تحديث الموقع كل فترة</span><b style="direction:rtl;color:var(--good)">✓ والتطبيق فاتح بس</b></div>
-    <div class="kv"><span>تنبيه الخروج والوصول</span><b style="direction:rtl;color:var(--good)">✓ والتطبيق فاتح بس</b></div>
+    <div class="kv"><span>محاولة الإرسال للعشرة من غير نقرة</span><b style="direction:rtl;color:var(--warn)">يحاول CallMeBot — من غير تأكيد وصول</b></div>
+    <div class="kv"><span>وصول الرسالة لو موبايله مقفول</span><b style="direction:rtl;color:var(--warn)">غير مضمون</b></div>
+    <div class="kv"><span>محاولة تحديث الموقع كل فترة</span><b style="direction:rtl;color:var(--warn)">يحاول، والتطبيق لازم يفضل فاتح</b></div>
+    <div class="kv"><span>تنبيه الخروج والوصول</span><b style="direction:rtl;color:var(--warn)">يسجل الحدث ويحاول الإرسال؛ الوصول غير مضمون</b></div>
     <div class="kv"><span>سجل الرحلة بالوقت</span><b style="direction:rtl;color:var(--good)">تلقائي ✓</b></div>
     <div class="kv"><span>الموقع الحي بنقطة بتتحرك</span><b style="direction:rtl;color:var(--warn)">مش ممكن من أي API</b></div>
-    <div class="kv"><span>الإرسال من رقمك الشخصي</span><b style="direction:rtl;color:var(--warn)">لأ — من رقم البوت</b></div>
-    <p class="sub mt">اللي مش ممكن خالص: واتساب عنده ميزة «الموقع الحي» اللي بتبعت نقطة بتتحرك لمدة ساعة جوه المحادثة — دي بتتبعت من جوه واتساب بإيدك (📎 ← الموقع ← الموقع الحي)، ومفيش API في الدنيا بيبعتها بدالك. اللي التطبيق بيعمله بدالها: رسالة جديدة كل فترة فيها مكانك الجديد ولينك خرائط.</p>
+    <div class="kv"><span>الإرسال من رقمك الشخصي</span><b style="direction:rtl;color:var(--warn)">يدويًا من واتساب؛ آليًا من الخدمة</b></div>
+    <p class="sub mt">واتساب عنده ميزة «الموقع الحي» اللي بتبعت نقطة بتتحرك لمدة ساعة جوه المحادثة — دي بتتبعت من جوه واتساب بإيدك (📎 ← الموقع ← الموقع الحي)، ومفيش API في الدنيا بيبعتها بدالك. التطبيق يحاول بدلها إرسال رسالة جديدة كل فترة فيها مكانك الجديد ولينك خرائط، لكنه لا يؤكد وصول الرسالة.</p>
   </div>
 
   <div class="card">
@@ -281,8 +282,8 @@ details[open] summary:before{content:"▾ "}
     <ol class="steps">
       <li>في البيت: دوس <b>«احفظ مكاني هنا»</b> جنب «البيت».</li>
       <li>في المدرسة (أو أي مكان بيتردد عليه): احفظه جنب «المدرسة» — أو غيّر الاسم لأي حاجة: الشغل، النادي، بيت الجدة.</li>
-      <li>الصبح: دوس <b>«ابدأ رحلة»</b> — الرسالة بتوصل للعشرة إن اليوم بدأ.</li>
-      <li>لما يخرج من البيت، ولما يوصل، ولما يرجع — التنبيه بيوصل لوحده، ومعاه سجل اليوم بالوقت.</li>
+      <li>الصبح: دوس <b>«ابدأ رحلة»</b> — التطبيق يحاول إرسال رسالة بداية اليوم، لكن لا يقدر يؤكد وصولها.</li>
+      <li>لما يخرج من البيت أو يوصل أو يرجع — التطبيق يسجل الحدث ويحاول إرسال تنبيه. ده مش وسيلة أمان وحيدة لمتابعة طفل، وتحقق من الرسالة في واتساب.</li>
       <li>آخر اليوم: دوس <b>«اقفل الرحلة»</b> أو خليه يقفل لوحده لما يوصل البيت.</li>
     </ol>
     <p class="sub mt">نفس الحاجة تنفع لأي حد: انت ماشي مشوار، والدك بيروح الدكتور، حد من العيلة مسافر — أي مكانين وخلاص.</p>
@@ -290,10 +291,10 @@ details[open] summary:before{content:"▾ "}
 
   <div class="card">
     <h2>اللي لازم تعرفه عن CallMeBot</h2>
-    <p class="sub" style="margin:0 0 6px">• خدمة مجانية مش تابعة لواتساب، بتبعت من رقم بوت. واتساب بيحظر بوتاتها ساعات، والحد الأقصى للرسايل بيتغير. لو الرسايل وقفت، ابعت للبوت كلمة <span dir="ltr">Resume</span>.</p>
-    <p class="sub" style="margin:0 0 6px">• التطبيق بيعمل سقف <b>20 رسالة لكل شخص في اليوم</b> عشان مايتحظرش. العداد ظاهر جنب كل اسم في تبويب «تلقائي».</p>
-    <p class="sub" style="margin:0 0 6px">• الصفحة مش بتقدر تقرا رد CallMeBot (الخدمة مش بتسمح للمتصفح يقرا الرد)، فالتأكيد الحقيقي إن اللي قدامك يقولك وصلته — أو جرّب على رقمك انت بزر «اختبر».</p>
-    <p class="sub" style="margin:0">• الرسالة بتيجي من رقم البوت مش من رقمك، وبتظهر في محادثة اسمها CallMeBot.</p>
+    <p class="sub" style="margin:0 0 6px">• خدمة مجانية غير تابعة لواتساب، وموقع CallMeBot يذكر أن الواجهة المجانية للاستخدام الشخصي فقط. الخدمة ترسل من رقم بوت؛ وقد تتوقف أو تتغير حدودها. عند إرسال الموقع، نص الرسالة والإحداثيات ومفتاح الخدمة يمرون ضمن رابط الطلب إلى خوادم CallMeBot.</p>
+    <p class="sub" style="margin:0 0 6px">• التطبيق يضع سقفًا قدره <b>20 محاولة لكل شخص في اليوم</b>، والعداد ظاهر جنب كل اسم في تبويب «تلقائي»؛ هذا لا يعني أن الرسائل وصلت.</p>
+    <p class="sub" style="margin:0 0 6px">• الصفحة لا تستطيع قراءة رد CallMeBot أو تأكيد وصول الرسالة. ظهور <span dir="ltr">Message sent</span> يعني ردًا من الخدمة على الطلب، وليس إثبات استلام. للتأكد، تحقق من واتساب أو اسأل المستلم.</p>
+    <p class="sub" style="margin:0">• الرسالة تأتي من رقم البوت، لا من رقمك. والطريقة الأوثق للتحقق من الإرسال هي أن تراجع الرسالة وتضغط إرسال من رقمك داخل واتساب.</p>
   </div>
 
   <div class="card">
@@ -302,7 +303,7 @@ details[open] summary:before{content:"▾ "}
       <li><b>الأشخاص:</b> ضيف العشرة (اسم + رقم بكود الدولة).</li>
       <li><b>تلقائي:</b> ابعت لكل واحد رسالة التفعيل (زر «انسخ رسالة التفعيل»)، وكل واحد يبعت للبوت ويجيبلك مفتاحه.</li>
       <li>الصق المفاتيح جنب الأسماء، ودوس «اختبر» على مفتاحك انت الأول.</li>
-      <li>ارجع لتبويب <b>الموقع</b>: من هنا ورايح كل فتحة بتحدد مكانك وتبعت لوحدها لكل اللي مفعّل.</li>
+      <li>ارجع لتبويب <b>الموقع</b>: في كل فتحة يحاول التطبيق تحديد موقعك وإرسال رسالة للمفعّلين. لا تعتمد على المحاولة الآلية كدليل على الوصول.</li>
       <li>لو عايز متابعة مستمرة: شغّل «تتبع مستمر» واختار كل قد إيه، وابدأ «رحلة» لو عايز تنبيهات الوصول والخروج.</li>
     </ol>
   </div>
@@ -612,13 +613,13 @@ async function doRound(kind,evtOverride){
   if(kind!=="tick"){ renderApiBox(); renderFast(); renderQueue(); renderResults(); }
   renderKeys();
   var bits=[];
-  if(r.okApi) bits.push(r.okApi+" تلقائي مؤكد");
-  if(r.sentCb) bits.push(r.sentCb+" اتبعت تلقائي");
+  if(r.okApi) bits.push(r.okApi+" طلب API قُبل، وليس تأكيد وصول");
+  if(r.sentCb) bits.push(r.sentCb+" محاولة CallMeBot");
   if(r.capped) bits.push(r.capped+" خلص سقفهم النهاردة");
-  if(r.wait) bits.push(r.wait+" اتبعتلهم من ثواني");
+  if(r.wait) bits.push(r.wait+" تخطي محاولة مكررة، من ثوانٍ");
   if(r.tap.length) bits.push(r.tap.length+" محتاجين نقرة واتساب");
-  if(bits.length) setState(r.tap.length?"warn":"on","تم ✓ — "+bits.join(" · "));
-  else setState("warn","مفيش حد اتبعتله — ضيف مفاتيح من تبويب «تلقائي».");
+  if(bits.length) setState(r.tap.length?"warn":"on","انتهت محاولة الإرسال، والتطبيق لا يؤكد الوصول: "+bits.join(" · "));
+  else setState("warn","لم تبدأ أي محاولة إرسال — راجع إعدادات الأشخاص ومفاتيحهم.");
 
   S.log.unshift({ts:ts,lat:lat,lon:lon,acc:acc,addr:addr,people:S.contacts.length,auto:r.okApi+r.sentCb,kind:kind,label:evt?evt.label:""});
   S.log=S.log.slice(0,30); save(); renderLog();
@@ -629,8 +630,8 @@ function renderApiBox(){
   var box=$("apiBox"), withKey=S.contacts.filter(function(c){return !!c.key;}).length;
   if(!apiReady() && !withKey){ box.innerHTML=""; return; }
   var txt=apiReady()
-    ? "الإرسال التلقائي متظبط على Meta Cloud API ✓ — كل رسالة بيتأكد من وصولها."
-    : ("مفعّل تلقائي لـ "+withKey+" من "+S.contacts.length+" عن طريق CallMeBot — الباقي هيظهر تحت بنقرة واتساب.");
+    ? "الإرسال مهيأ على Meta Cloud API — تعرض الصفحة رد الطلب، وليس تأكيد استلام الرسالة."
+    : ("مهيأ لمحاولة الإرسال لـ "+withKey+" من "+S.contacts.length+" عن طريق CallMeBot — لا يمكن تأكيد الوصول؛ الباقي هيظهر تحت للمشاركة اليدوية في واتساب.");
   box.innerHTML='<div class="okbox">'+txt+'</div>';
 }
 function renderFast(){
@@ -639,7 +640,7 @@ function renderFast(){
   var n=S.contacts.length;
   box.innerHTML='<div class="card"><h2>ابعت للعشرة بنقرة <small>لو لسه فيه مفاتيح ناقصة</small></h2>'+
     '<a class="big wa" href="'+waAllLink(f.text)+'" target="_blank" rel="noopener">افتح واتساب للعشرة</a>'+
-    '<p class="sub" style="margin:8px 0 0">هيفتح قائمة الأشخاص في واتساب والرسالة جاهزة — اختار الـ'+n+' وابعت. الرسالة بتيجي من رقمك انت.</p>'+
+    '<p class="sub" style="margin:8px 0 0">هيفتح قائمة الأشخاص في واتساب والرسالة جاهزة — راجع المستلمين واضغط إرسال. الرسالة بتتبعت من رقمك انت، وتقدر تراجع حالتها في واتساب؛ مجرد فتح واتساب مش تأكيد إرسال أو استلام.</p>'+
     '<button class="act ghost wide mt" id="copyBtn">انسخ الرسالة</button></div>';
   var cb=$("copyBtn");
   cb.addEventListener("click",function(){
@@ -682,7 +683,7 @@ function renderResults(){
   var ids=Object.keys(roundResults);
   $("resCount").textContent=ids.length?("("+ids.length+")"):"";
   if(!ids.length){ $("results").innerHTML='<div class="empty">لسه مفيش إرسال في الفتحة دي.</div>'; return; }
-  var map={ok:["ok","تلقائي مؤكد ✓"],sent:["ok","تلقائي ✓"],cap:["bad","خلص السقف"],fail:["bad","فشل"],wait:["tap","من ثواني"],opened:["tap","فتحت ✓"],tap:["tap","لسه"]};
+  var map={ok:["tap","رد API إيجابي، لا يؤكد الاستلام"],sent:["tap","محاولة تلقائية، غير مؤكدة"],cap:["bad","خلص السقف"],fail:["bad","فشل الطلب"],wait:["tap","تخطي مكرر"],opened:["tap","واتساب اتفتح، لم يتم تأكيد الإرسال"],tap:["tap","مطلوب إرسال يدوي"]};
   $("results").innerHTML=S.contacts.filter(function(c){return roundResults[c.id];}).map(function(c){
     var m=map[roundResults[c.id]]||["tap","لسه"];
     return '<div class="res"><span class="nm">'+esc(c.name)+'</span><span class="st '+m[0]+'">'+m[1]+'</span></div>';
@@ -741,7 +742,7 @@ function renderKeys(){
   $("cbState").textContent=withKey+" / "+n;
   $("keysCount").textContent="("+withKey+"/"+n+" مفعّل)";
   var info;
-  if(withKey===n&&n>0) info='<div class="okbox">كل العشرة مفعّلين ✓ — من هنا ورايح كل فتحة بتبعت لوحدها.</div>';
+  if(withKey===n&&n>0) info='<div class="warnbox">كل العشرة مفعّلين. عند فتح التطبيق سيحاول إرسال رسالة تلقائيًا، لكن لا يمكن تأكيد وصولها.</div>';
   else if(withKey) info='<div class="warnbox">'+withKey+' مفعّلين، والباقي لسه. اللي مافعلش هيتحط في قايمة النقرة تحت في تبويب «الموقع».</div>';
   else info='<div class="warnbox">لسه مفيش مفاتيح — دلوقتي الإرسال بنقرة واتساب. ابدأ بمفتاحك انت وجرّبه.</div>';
   $("cbInfo").innerHTML=info;
@@ -794,7 +795,7 @@ function renderApi(){
     info='<div class="kv"><span>رقم البزنس</span><b dir="ltr">'+esc(S.api.phoneId)+'</b></div>'+
       '<div class="kv"><span>طريقة الرسالة</span><b style="direction:rtl">'+(S.api.mode==="location"?"موقع على الخريطة":(S.api.mode==="text"?"نص فيه اللينك":"قالب: "+esc(S.api.tpl)))+'</b></div>';
   }else{
-    info='<p class="sub" style="margin:0">مش متظبط — وده عادي، CallMeBot فوق بيكفي.</p>';
+    info='<p class="sub" style="margin:0">مش متظبط — CallMeBot فوق متاح كمحاولة إرسال غير مضمونة، ولا يؤكد الاستلام.</p>';
   }
   $("apiInfo").innerHTML=info;
 }
@@ -824,7 +825,7 @@ $("apiTest").addEventListener("click",async function(){
   if(!c){ alert("ضيف شخص الأول"); return; }
   if(!apiReady()){ alert("ظبط Meta الأول"); return; }
   if(!S.last){ alert("دوس «حدّد موقعي» الأول"); return; }
-  try{ await waApiSend(c.phone,S.last.text); alert("اتبعتت لـ"+c.name+" ✓ — شوف واتساب عنده"); }
+  try{ await waApiSend(c.phone,S.last.text); alert("قبلت Meta طلب الإرسال لـ"+c.name+" ✓ — هذا لا يؤكد الاستلام؛ تحقق من واتساب عنده."); }
   catch(e){ alert("فشلت: "+(e.message||e)); }
 });
 
@@ -912,7 +913,7 @@ $("sendTrip").addEventListener("click",async function(){
   setState("warn","<span class='spin'></span> بنبعت السجل…");
   var r=await sendToAll(text);
   roundQueue=r.tap; renderFast(); renderQueue(); renderResults(); renderKeys();
-  setState(r.tap.length?"warn":"on","تم ✓ — السجل اتبعت لـ"+(r.okApi+r.sentCb)+(r.wait?" · "+r.wait+" اتبعتلهم من ثواني":"")+(r.tap.length?" · "+r.tap.length+" محتاجين نقرة":"")+".");
+  setState(r.tap.length?"warn":"on","انتهى طلب إرسال السجل، وليس تأكيد وصوله: "+(r.okApi+r.sentCb)+" محاولة عبر الخدمة"+(r.wait?" · "+r.wait+" تخطي مكرر":"")+(r.tap.length?" · "+r.tap.length+" محتاجين نقرة":"")+".");
 });
 /* ---------- moving location ---------- */
 function renderTrail(){
@@ -979,7 +980,7 @@ function renderLog(){
     return '<div class="logrow"><div class="t">'+esc(cairoTime(l.ts))+' <span class="tag">'+kind+'</span></div>'+
       '<div class="d">'+Number(l.lat).toFixed(5)+' , '+Number(l.lon).toFixed(5)+' · ±'+Math.round(l.acc)+'م</div>'+
       '<div style="font-size:11.5px">'+esc(l.addr||"بدون عنوان")+'</div>'+
-      '<div style="font-size:11.5px;color:var(--ink2)">'+(l.people||0)+' شخص · تلقائي '+(l.auto||0)+'</div></div>';
+      '<div style="font-size:11.5px;color:var(--ink2)">'+(l.people||0)+' شخص · محاولات آلية '+(l.auto||0)+'</div></div>';
   }).join("");
 }
 $("clearLog").addEventListener("click",function(){
