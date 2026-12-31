@@ -134,6 +134,7 @@ footer{margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#
 .vwarn{display:flex;flex-direction:column;gap:4px;background:#2a2213;border:1px solid #6b5520;border-radius:12px;padding:9px 11px;margin-bottom:9px}
 .vwarn b{font-size:12.5px;color:#ffd98a}
 .vwarn span{font-size:11px;color:#e6d5a8;line-height:1.55}
+.sunline{font-size:10.5px;color:#7d90a9;margin-top:7px;min-height:12px}
 .vwbtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
 .vwarn button{background:#3a3016;border:1px solid #6b5520;color:#ffe6a8;font-family:inherit;font-size:11.5px;font-weight:800;border-radius:9px;padding:7px 10px}
 .vwarn button.ghost{background:#241d10;color:#d9c48a}
@@ -183,6 +184,7 @@ footer{margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#
   <div class="topbar">
     <button class="pill" id="testBtn">جرّب الصوت</button>
   </div>
+  <div class="sunline" id="sunLine"></div>
 </header>
 
 <main>
@@ -281,7 +283,7 @@ footer{margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
-var S = { lat:null, lon:null, acc:null, place:'', picked:false, stops:[], map:null, marker:null, stopLayer:null, ready:false };
+var S = { lat:null, lon:null, acc:null, place:'', picked:false, stops:[], map:null, marker:null, stopLayer:null, ready:false, sunset:null, sunFromApi:false };
 
 /* ---------------- helpers ---------------- */
 function toast(msg){
@@ -611,6 +613,7 @@ function applyPlace(lat, lon, name, acc, picked){
   $('placeSub').textContent = sub.join(' · ');
   setMarker(lat, lon);
   updateHeadline();
+  if(!S.sunset) loadSunset(lat, lon);
   $('relocate').classList.toggle('hidden', !picked);
   loadNearby(lat, lon);
 }
@@ -762,21 +765,20 @@ var TTS = { on:true, supported:true };
 try{ TTS.on = localStorage.getItem('tts') !== '0'; }catch(e){}
 
 var CLIP = {
-  hello:'audio/hello.mp3',
-  ask:'audio/ask.mp3',
+  day:'audio/day.mp3',
+  night:'audio/night.mp3',
   uber:'audio/open-uber.mp3',
   nearby:'audio/nearby.mp3',
   again:'audio/again.mp3'
 };
 var CLIP_TEXT = {
-  hello:'أهلاً. أنا معاك.',
-  ask:'محتاج إيه دلوقتي؟ عايز أي طريقة مواصلات؟',
+  day:'نهارك سعيد. قولي محتاج أي مواصلة.',
+  night:'مساءك زي الفل. قولي محتاج أي مواصلة.',
   uber:'تمام. بفتح أوبر من مكانك.',
   nearby:'دي أقرب حاجات حواليك على الشاشة.',
   again:'معلش، ممكن تعيد تاني؟'
 };
-var ASK_TEXT = CLIP_TEXT.ask, UBER_TEXT = CLIP_TEXT.uber, AGAIN_TEXT = CLIP_TEXT.again;
-var HELLO_TEXT = CLIP_TEXT.hello, NEARBY_TEXT = CLIP_TEXT.nearby;
+var UBER_TEXT = CLIP_TEXT.uber, AGAIN_TEXT = CLIP_TEXT.again, NEARBY_TEXT = CLIP_TEXT.nearby;
 var CLIP_FOR = {};
 Object.keys(CLIP_TEXT).forEach(function(k){ CLIP_FOR[CLIP_TEXT[k]] = k; });
 
@@ -831,7 +833,46 @@ function syncTtsBtn(){
   b.classList.toggle('off', !TTS.on);
   b.setAttribute('aria-label', TTS.on ? 'اقفل الصوت' : 'شغّل الصوت');
 }
-function speakTest(){ if(!TTS.on){ TTS.on = true; try{ localStorage.setItem('tts','1'); }catch(e){} syncTtsBtn(); } stopSay(); playClip('hello'); }
+function fmtTime(d){
+  var h = d.getHours(), m = d.getMinutes();
+  var s = (h >= 12) ? 'م' : 'ص';
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return ar(h12) + ':' + ar((m < 10 ? '0' : '') + m) + ' ' + s;
+}
+function isDayNow(){ return S.sunset ? (new Date() < S.sunset) : (new Date().getHours() < 18); }
+function updateSunLine(){
+  var el = $('sunLine'); if(!el) return;
+  if(!S.sunset){ el.textContent = ''; return; }
+  el.textContent = 'الغروب النهاردة ' + fmtTime(S.sunset) + '، فالصوت دلوقتي ' + (isDayNow() ? 'نهار' : 'مساء') + (S.sunFromApi ? '' : ' (تقديري ٦:٠٠ م)');
+}
+function loadSunset(lat, lon){
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&daily=sunset&timezone=auto';
+  var fallback = function(){ var d = new Date(); d.setHours(18,0,0,0); S.sunset = d; S.sunFromApi = false; updateSunLine(); };
+  if(!lat || !lon){ fallback(); return; }
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var to = setTimeout(function(){ if(ctl) ctl.abort(); }, 8000);
+  fetch(url, {signal: ctl ? ctl.signal : undefined}).then(function(r){
+    clearTimeout(to);
+    if(!r.ok) throw new Error('sun ' + r.status);
+    return r.json();
+  }).then(function(d){
+    var str = d && d.daily && d.daily.sunset && d.daily.sunset[0];
+    if(!str) throw new Error('no sunset');
+    var dt = new Date(str);
+    if(isNaN(dt.getTime())) throw new Error('bad sunset');
+    S.sunset = dt; S.sunFromApi = true;
+    updateSunLine();
+    V.asked = false;              // greeting is time-based, allow it to play now
+    if(V.touched) greetOnce();
+  }).catch(fallback);
+}
+function greetOnce(){
+  if(V.asked || !TTS.on) return;
+  V.asked = true;
+  stopSay();
+  playClip(isDayNow() ? 'day' : 'night');
+}
+function speakTest(){ if(!TTS.on){ TTS.on = true; try{ localStorage.setItem('tts','1'); }catch(e){} syncTtsBtn(); } stopSay(); playClip(isDayNow() ? 'day' : 'night'); }
 function nearbySummary(){
   return CLIP_TEXT.nearby;
 }
@@ -883,7 +924,7 @@ function startListening(){
   try{ rec.start(); }catch(e){ setListening(false); }
 }
 function speakPlace(){
-  say(ASK_TEXT);
+  greetOnce();
 }
 function nearbySummary(list){
   if(!list || !list.length) return 'مفيش بيانات مواصلات قريبة في الخريطة.';
@@ -906,7 +947,8 @@ function startVoiceSession(){
   }
   V.active = true; V.retry = false; V.asked = true;
   stopSay();
-  say(ASK_TEXT, function(){ startListening(); });
+  greetOnce();
+  startListening();
 }
 function handleSpeech(text){
   var t = (text || '').trim();
@@ -977,7 +1019,7 @@ function firstTouch(){
   V.touched = true;
   document.removeEventListener('touchstart', firstTouch);
   document.removeEventListener('click', firstTouch);
-  if(!V.asked && TTS.on && S.lat != null){ V.asked = true; speakPlace(true); }
+  if(!V.asked && TTS.on){ greetOnce(); }
 }
 document.addEventListener('touchstart', firstTouch, {passive:true});
 document.addEventListener('click', firstTouch);
