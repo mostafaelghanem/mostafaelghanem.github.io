@@ -837,7 +837,7 @@ function fmtTime(d){
   var h = d.getHours(), m = d.getMinutes();
   var s = (h >= 12) ? 'م' : 'ص';
   var h12 = h % 12; if(h12 === 0) h12 = 12;
-  return ar(h12) + ':' + ar((m < 10 ? '0' : '') + m) + ' ' + s;
+  return h12 + ':' + (m < 10 ? '0' : '') + m + ' ' + s;
 }
 function isDayNow(){ return S.sunset ? (new Date() < S.sunset) : (new Date().getHours() < 18); }
 function updateSunLine(){
