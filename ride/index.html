@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0f18">
 <meta name="description" content="مساعد مواصلات من أي مكان: أوبر وكريم وتاكسي ومواصلات عامة، واللي حواليك على الخريطة.">
-<title>مواصلات من مكاني — Ride From Here</title>
+<title>مواصلات من مكاني | Ride From Here</title>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -649,21 +649,21 @@ function openSheet(kind, dest){
   var title = '', sub = '', body = '', acts = [];
   if(kind === 'careem'){
     title = 'كريم';
-    sub = 'إرشاد — مفيش لينك عام موثوق لفتح كريم من صفحة ويب';
+    sub = 'إرشاد، مفيش لينك عام موثوق لفتح كريم من صفحة ويب';
     body = 'كريم مش منزّل لينك عام موثّق يفتح الرحلة من صفحة ويب، فمش هحط زرار بيفتح حاجة مش مضمونة.' +
            '<ol><li>افتح تطبيق <b>كريم</b> من موبايلك.</li><li>حدد المكان' + (S.picked && S.place ? ' (<b>' + S.place + '</b>)' : ' الحالي') + '، وحط وجهتك' + (d ? ' (<b>' + d + '</b>)' : '') + '.</li><li>اختار العربية وأكد.</li></ol>' +
            'لو مش منزّل كريم، نزّله من App Store أو Google Play.';
     acts.push({t:'تمام', cls:'ghost'});
   }else if(kind === 'taxi'){
     title = 'تاكسي';
-    sub = 'إرشاد — من غير لينك مش متأكد منه';
+    sub = 'إرشاد، من غير لينك مش متأكد منه';
     body = 'التاكسي في مصر بيتطلب من الشارع أو من تطبيق تاكسي.' +
            '<ol><li>انزل على أقرب شارع رئيسي وارفع إيدك.</li><li>اتفق على الفيمة أو العداد قبل ما تركب.</li><li>لو عايز تعرف السعر التقريبي الأول، شوف أوبر أو كريم قبل الحجز.</li></ol>' +
            'مفيش لينك عام موثّق بيطلب تاكسي من صفحة ويب، عشان كده مش هحط زرار وهمي.';
     acts.push({t:'تمام', cls:'ghost'});
   }else{
     title = 'مواصلات عامة / مشي';
-    sub = 'بيفتح جوجل ماب — مسار حقيقي';
+    sub = 'بيفتح جوجل ماب، مسار حقيقي';
     if(d){
       body = 'هفتحلك المسار من <b>' + (S.place || 'مكانك') + '</b> إلى <b>' + d + '</b>. اختار مواصلات عامة أو مشي.';
       acts.push({t:'مواصلات عامة (مترو / أتوبيس)', cls:'act', href: mapsTransit(d)});
@@ -797,28 +797,28 @@ function setListening(on){
 }
 function startListening(){
   if(!SR){
-    toast('المتصفح ده مش بيدعم الكلام — دوس على الاختيارات اللي فوق');
-    cap('الصوت مش متاح هنا — استخدم الاختيارات', true);
+    toast('المتصفح ده مش بيدعم الكلام، دوس على الاختيارات اللي فوق');
+    cap('الصوت مش متاح هنا، استخدم الاختيارات', true);
     return;
   }
   if(listening){ try{ rec.stop(); }catch(e){} return; }
-  try{ rec = new SR(); }catch(e){ toast('مش قادر أشغّل الميكروفون — استخدم الاختيارات'); return; }
+  try{ rec = new SR(); }catch(e){ toast('مش قادر أشغّل الميكروفون، استخدم الاختيارات'); return; }
   rec.lang = 'ar-EG'; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
   rec.onstart = function(){ setListening(true); cap('🎤 بسمعك…', true); };
   rec.onerror = function(e){
     setListening(false);
     var c = e && e.error;
     if(c === 'not-allowed' || c === 'service-not-allowed'){
-      cap('🎤 الميكروفون مرفوض — اسمح به، أو استخدم الاختيارات', true);
-      toast('الميكروفون مرفوض — اسمح به، أو استخدم الاختيارات');
+      cap('🎤 الميكروفون مرفوض، اسمح به، أو استخدم الاختيارات', true);
+      toast('الميكروفون مرفوض، اسمح به، أو استخدم الاختيارات');
     }else if(c === 'no-speech'){
-      cap('مسمعتش حاجة — دوس «كلمني» وجرّب تاني', true);
+      cap('مسمعتش حاجة، دوس «كلمني» وجرّب تاني', true);
     }else if(c === 'network'){
-      cap('التعرف على الكلام محتاج إنترنت — استخدم الاختيارات', true);
+      cap('التعرف على الكلام محتاج إنترنت، استخدم الاختيارات', true);
     }else if(c === 'aborted'){
       cap('', true);
     }else{
-      cap('الصوت مش شغّال دلوقتي — دوس «كلمني» أو استخدم الاختيارات', true);
+      cap('الصوت مش شغّال دلوقتي، دوس «كلمني» أو استخدم الاختيارات', true);
     }
   };
   rec.onend = function(){ setListening(false); };
@@ -850,8 +850,8 @@ function nearbySummary(list){
 }
 function startVoiceSession(){
   if(!SR){
-    toast('الصوت مش متاح على المتصفح ده — استخدم الاختيارات');
-    cap('الصوت مش متاح هنا — استخدم الاختيارات', true);
+    toast('الصوت مش متاح على المتصفح ده، استخدم الاختيارات');
+    cap('الصوت مش متاح هنا، استخدم الاختيارات', true);
     return;
   }
   V.active = true; V.retry = false; V.asked = true;
@@ -889,7 +889,7 @@ function handleSpeech(text){
     runMode(r.mode, r.dest || '');
   }else{
     say('كتبت الوجهة ' + r.dest + '. اختار طريقة المواصلات.');
-    toast('كتبت الوجهة: ' + r.dest + ' — اختار طريقة المواصلات');
+    toast('كتبت الوجهة: ' + r.dest + '، اختار طريقة المواصلات');
     V.active = false;
   }
 }
@@ -900,7 +900,7 @@ $('ttsBtn').addEventListener('click', function(){
   TTS.on = !TTS.on;
   try{ localStorage.setItem('tts', TTS.on ? '1' : '0'); }catch(e){}
   syncTtsBtn();
-  if(!TTS.on){ stopSay(); cap('الصوت مقفول — النص على الشاشة', true); }
+  if(!TTS.on){ stopSay(); cap('الصوت مقفول، النص على الشاشة', true); }
   else { if(!TTS.voice) pickVoice(); say('الصوت شغّال'); }
 });
 document.querySelectorAll('.opt').forEach(function(b){
