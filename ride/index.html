@@ -128,6 +128,21 @@ footer{margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#
 .tts:active{transform:scale(.97)}
 .tts.off{opacity:.5}
 .cap{min-height:17px;font-size:11.5px;color:#a8d3ff;line-height:1.45;text-align:center;padding:0 4px 6px;overflow-wrap:anywhere}
+.topbar{display:flex;gap:8px;justify-content:center;margin-top:9px}
+.pill{background:#16233a;border:1px solid #2b3d55;color:#cfe2ff;font-family:inherit;font-size:11.5px;font-weight:700;border-radius:20px;padding:7px 12px;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill:active{transform:scale(.98)}
+.vwarn{display:flex;flex-direction:column;gap:4px;background:#2a2213;border:1px solid #6b5520;border-radius:12px;padding:9px 11px;margin-bottom:9px}
+.vwarn b{font-size:12.5px;color:#ffd98a}
+.vwarn span{font-size:11px;color:#e6d5a8;line-height:1.55}
+.vwbtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.vwarn button{background:#3a3016;border:1px solid #6b5520;color:#ffe6a8;font-family:inherit;font-size:11.5px;font-weight:800;border-radius:9px;padding:7px 10px}
+.vwarn button.ghost{background:#241d10;color:#d9c48a}
+.vwarn.hide{display:none}
+.vlist{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;max-height:44dvh;overflow:auto}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:right;background:#111a28;border:1px solid #22303f;color:var(--txt);border-radius:10px;padding:9px 10px;font-family:inherit;font-size:12.5px}
+.vrow.on{border-color:var(--ok);background:#12301f}
+.vrow.off{opacity:.5}
+.vrow small{font-size:10px;color:var(--dim);display:block;margin-top:2px}
 .cap.dim{color:#8aa0bb}
 
 /* sheets */
@@ -165,6 +180,9 @@ footer{margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#
 <header>
   <h1>مواصلات من مكاني</h1>
   <div class="en">Ride From Here</div>
+  <div class="topbar">
+    <button class="pill" id="testBtn">جرّب الصوت</button>
+  </div>
 </header>
 
 <main>
@@ -230,6 +248,15 @@ footer{margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#
   <p class="sh-sub" id="shSub"></p>
   <div class="sh-body" id="shBody"></div>
   <div id="shActs"></div>
+</div>
+
+<div class="sheet" id="voiceSheet" role="dialog" aria-modal="true">
+  <h3>الصوت</h3>
+  <p class="sh-sub" id="vCur"></p>
+  <p class="sh-body" id="vHint"></p>
+  <div class="vlist" id="vList"></div>
+  <button class="act" id="vTest">جرّب الصوت</button>
+  <button class="act ghost" id="vClose">قفل</button>
 </div>
 
 <div class="sheet" id="picker" role="dialog" aria-modal="true">
@@ -551,7 +578,7 @@ function renderStops(list){
     host.appendChild(b);
   });
   setStopMarkers(list);
-  if(TTS.on && (V.asked || V.active)) say(nearbySummary(list));
+  if(TTS.on && V.active) say(NEARBY_TEXT);
 }
 function loadNearby(lat, lon){
   $('stopsChip').textContent = 'بيدور…';
@@ -639,7 +666,7 @@ function locate(){
 function destVal(){ return $('dest').value.trim(); }
 function doUber(dest){
   var d = dest || destVal();
-  say('تمام، بفتح أوبر من ' + (S.picked ? (S.place || 'المكان المحدد') : 'مكانك') + '.');
+  say(UBER_TEXT);
   go(buildUberUrl(d));
   toast(d ? ('بفتح أوبر: إلى ' + d) : 'بفتح أوبر من ' + (S.picked ? S.place : 'مكانك') + '…');
   buzz(15);
@@ -730,59 +757,83 @@ function useCoords(){
   toast('اتحدد: ' + lat.toFixed(4) + ' , ' + lon.toFixed(4));
 }
 
-/* ---------------- speech output (TTS) ---------------- */
-var TTS = { on:true, supported:('speechSynthesis' in window), voice:null, speaking:false, queue:[] };
+/* ---------------- speech output: pre-recorded clips ---------------- */
+var TTS = { on:true, supported:true };
 try{ TTS.on = localStorage.getItem('tts') !== '0'; }catch(e){}
-function pickVoice(){
-  if(!TTS.supported) return;
-  var vs = [], i;
-  try{ vs = speechSynthesis.getVoices() || []; }catch(e){}
-  TTS.voice = null;
-  for(i=0;i<vs.length;i++){ if(/^ar[-_]?eg/i.test(vs[i].lang)){ TTS.voice = vs[i]; break; } }
-  if(!TTS.voice) for(i=0;i<vs.length;i++){ if(/^ar/i.test(vs[i].lang)){ TTS.voice = vs[i]; break; } }
-}
-if(TTS.supported){
-  pickVoice();
-  try{ speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
-  try{ setTimeout(pickVoice, 800); }catch(e){}
+
+var CLIP = {
+  hello:'audio/hello.mp3',
+  ask:'audio/ask.mp3',
+  uber:'audio/open-uber.mp3',
+  nearby:'audio/nearby.mp3',
+  again:'audio/again.mp3'
+};
+var CLIP_TEXT = {
+  hello:'أهلاً. أنا معاك.',
+  ask:'محتاج إيه دلوقتي؟ عايز أي طريقة مواصلات؟',
+  uber:'تمام. بفتح أوبر من مكانك.',
+  nearby:'دي أقرب حاجات حواليك على الشاشة.',
+  again:'معلش، ممكن تعيد تاني؟'
+};
+var ASK_TEXT = CLIP_TEXT.ask, UBER_TEXT = CLIP_TEXT.uber, AGAIN_TEXT = CLIP_TEXT.again;
+var HELLO_TEXT = CLIP_TEXT.hello, NEARBY_TEXT = CLIP_TEXT.nearby;
+var CLIP_FOR = {};
+Object.keys(CLIP_TEXT).forEach(function(k){ CLIP_FOR[CLIP_TEXT[k]] = k; });
+
+var players = {}, playing = null;
+function initAudio(){
+  Object.keys(CLIP).forEach(function(k){
+    try{
+      var a = new Audio(CLIP[k]);
+      a.preload = 'auto';
+      players[k] = a;
+    }catch(e){}
+  });
 }
 function cap(text, dim){
   var c = $('cap'); if(!c) return;
   c.textContent = text || '';
   c.className = 'cap' + (dim ? ' dim' : '');
 }
-function sayNow(text, cb){
-  if(!TTS.on || !TTS.supported){ cap('🔇 ' + text, true); if(cb) setTimeout(cb, 220); return; }
-  try{ speechSynthesis.cancel(); }catch(e){}
-  var u;
-  try{ u = new SpeechSynthesisUtterance(text); }catch(e){ cap('🔇 ' + text, true); if(cb) setTimeout(cb, 220); return; }
-  if(TTS.voice) u.voice = TTS.voice;
-  u.lang = (TTS.voice && TTS.voice.lang) || 'ar-EG';
-  u.rate = 1; u.pitch = 1; u.volume = 1;
+function playClip(key, cb){
+  var text = CLIP_TEXT[key] || '';
+  var a = players[key];
+  if(!TTS.on || !a){ cap('🔇 ' + text, true); if(cb) setTimeout(cb, 120); return; }
+  try{ if(playing && playing !== a){ playing.pause(); playing.currentTime = 0; } }catch(e){}
   var done = false;
-  var fin = function(){ if(done) return; done = true; TTS.speaking = false; if(cb) cb(); };
-  u.onend = fin; u.onerror = fin;
-  TTS.speaking = true;
+  var fin = function(){ if(done) return; done = true; if(playing === a) playing = null; if(cb) cb(); };
+  try{ a.pause(); a.currentTime = 0; }catch(e){}
+  a.onended = fin;
+  a.onerror = fin;
+  playing = a;
   cap('🔊 ' + text);
-  try{ speechSynthesis.speak(u); }catch(e){ fin(); return; }
-  setTimeout(fin, Math.min(18000, 1600 + text.length * 100));
+  try{
+    var pr = a.play();
+    if(pr && pr.catch) pr.catch(function(){ fin(); });
+  }catch(e){ fin(); return; }
+  setTimeout(fin, 12000);
 }
-function say(text, cb){ TTS.queue.push({t:text, cb:cb}); pump(); }
-function pump(){
-  if(TTS.speaking || !TTS.queue.length) return;
-  var it = TTS.queue.shift();
-  sayNow(it.t, function(){ if(it.cb) it.cb(); pump(); });
+// only the five fixed sentences are spoken; names, distances and places stay on screen
+function say(text, cb){
+  var key = CLIP_FOR[text];
+  if(!key){ cap('🔇 ' + text, true); if(cb) setTimeout(cb, 120); return; }
+  playClip(key, cb);
 }
 function stopSay(){
-  TTS.queue = [];
-  try{ speechSynthesis.cancel(); }catch(e){}
-  TTS.speaking = false;
+  Object.keys(players).forEach(function(k){
+    try{ players[k].pause(); players[k].currentTime = 0; }catch(e){}
+  });
+  playing = null;
 }
 function syncTtsBtn(){
   var b = $('ttsBtn'); if(!b) return;
   b.textContent = TTS.on ? '🔊' : '🔇';
   b.classList.toggle('off', !TTS.on);
   b.setAttribute('aria-label', TTS.on ? 'اقفل الصوت' : 'شغّل الصوت');
+}
+function speakTest(){ if(!TTS.on){ TTS.on = true; try{ localStorage.setItem('tts','1'); }catch(e){} syncTtsBtn(); } stopSay(); playClip('hello'); }
+function nearbySummary(){
+  return CLIP_TEXT.nearby;
 }
 
 /* ---------------- speech input ---------------- */
@@ -831,9 +882,8 @@ function startListening(){
   };
   try{ rec.start(); }catch(e){ setListening(false); }
 }
-function speakPlace(ask){
-  var p = S.place || (S.picked ? 'المكان اللي اخترته' : 'مكانك');
-  say('إنت في ' + p + '. ' + (ask === false ? '' : 'محتاج إيه دلوقتي؟'));
+function speakPlace(){
+  say(ASK_TEXT);
 }
 function nearbySummary(list){
   if(!list || !list.length) return 'مفيش بيانات مواصلات قريبة في الخريطة.';
@@ -855,15 +905,13 @@ function startVoiceSession(){
     return;
   }
   V.active = true; V.retry = false; V.asked = true;
-  if(!TTS.voice) pickVoice();
   stopSay();
-  speakPlace(true);
-  say('قول: عايز أوبر، أو كريم، أو تاكسي، أو مواصلات.', function(){ startListening(); });
+  say(ASK_TEXT, function(){ startListening(); });
 }
 function handleSpeech(text){
   var t = (text || '').trim();
   if(!t){
-    if(V.active && !V.retry){ V.retry = true; say('معلش، تقصد إيه؟', function(){ startListening(); }); }
+    if(V.active && !V.retry){ V.retry = true; say(AGAIN_TEXT, function(){ startListening(); }); }
     else { say('مش سامعك. اختار من الاختيارات اللي على الشاشة.'); V.active = false; }
     return;
   }
@@ -871,7 +919,7 @@ function handleSpeech(text){
   if(!r.mode && !r.dest){
     if(V.active && !V.retry){
       V.retry = true;
-      say('معلش، تقصد إيه؟ قول أوبر أو كريم أو تاكسي أو مواصلات.', function(){ startListening(); });
+      say(AGAIN_TEXT, function(){ startListening(); });
     }else{
       say('مش واضح. اختار من الاختيارات اللي على الشاشة.');
       toast('اختار من الاختيارات اللي على الشاشة');
@@ -896,12 +944,13 @@ function handleSpeech(text){
 
 /* ---------------- wiring ---------------- */
 $('micBtn').addEventListener('click', startVoiceSession);
+$('testBtn').addEventListener('click', speakTest);
 $('ttsBtn').addEventListener('click', function(){
   TTS.on = !TTS.on;
   try{ localStorage.setItem('tts', TTS.on ? '1' : '0'); }catch(e){}
   syncTtsBtn();
   if(!TTS.on){ stopSay(); cap('الصوت مقفول، النص على الشاشة', true); }
-  else { if(!TTS.voice) pickVoice(); say('الصوت شغّال'); }
+  else { say(HELLO_TEXT); }
 });
 document.querySelectorAll('.opt').forEach(function(b){
   b.addEventListener('click', function(){
@@ -943,6 +992,7 @@ window.__pick = pickPoint;
 
 initMap();
 locate();
+initAudio();
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
